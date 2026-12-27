@@ -219,7 +219,20 @@ body.dumping #dock{bottom:auto;z-index:18;top:calc(var(--vvh)*.42);max-width:620
 #gate p{margin:0 auto 20px;max-width:44ch;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
 #gate .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.pri{color:var(--on-accent)}
-body.gated :is(#bar,#dock,#zoom,#done,#modehint){display:none}
+/* "wait" keeps the board in sight and the typing box usable while it loads; "full" and "out" cover everything */
+#gate.wait:not(.full){background:none;place-items:start center;padding-top:76px}#gate.wait h1{font-size:17px;color:var(--soft);animation:late 1s both}
+#gate.wait:not(.full) h1{background:var(--panel);box-shadow:var(--shadow);border-radius:12px;padding:9px 16px}
+@keyframes late{0%,60%{opacity:0}}
+body.full :is(#bar,#dock,#zoom,#done,#modehint){display:none}
+body.out :is(#bar,#name,#dock,#zoom,#done,#modehint,#vp,#list,#toasts,#dump){display:none}
+#gate.login{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px}
+#gate.login>div{background:var(--panel);border-radius:22px;box-shadow:var(--lift);padding:34px 28px 26px;width:min(400px,100%)}
+#gate .bits{display:flex;justify-content:center;gap:8px;margin-bottom:18px}
+#gate .bits i{width:58px;height:34px;border-radius:9px;background:hsl(42,var(--t-s),var(--t-l));box-shadow:inset 0 0 0 1px hsl(42,55%,var(--t-line));transform:rotate(-5deg)}
+#gate .bits i:nth-child(2){background:hsl(210,var(--t-s),var(--t-l));box-shadow:inset 0 0 0 1px hsl(210,55%,var(--t-line));transform:translateY(-6px) rotate(3deg)}
+#gate .bits i:nth-child(3){background:hsl(140,var(--t-s),var(--t-l));box-shadow:inset 0 0 0 1px hsl(140,55%,var(--t-line));transform:rotate(6deg)}
+.goog{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 20px;background:#fff;color:#1f1f1f;border:1px solid #747775;font-size:16px}.goog:hover{background:#f2f5fa}
+#gate .fine{font-size:13.5px;margin:22px auto 0}
 .say a{color:var(--accent);overflow-wrap:anywhere}
 .say h3{font-size:14px;margin:18px 0 6px}
 .busy .share,.busy .acts{opacity:.5;pointer-events:none}
@@ -402,8 +415,11 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 'use strict';
 const KEY='braindump.board', VKEY='braindump.view', BKEY='braindump.lastBackup', NKEY='braindump.nudged', IKEY='braindump.boards', TKEY='braindump.templates', UKEY='braindump.ui';
 // Goes up by 0.0001 with every change. Add a line to NEWS each time.
-const VERSION='1.0003';
-const NEWS=[['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
+const VERSION='1.0004';
+const NEWS=[['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
+// The web version needs a login. A downloaded copy, opened as a file, works alone.
+const canShare=/^https?:$/.test(location.protocol);
+if(canShare)document.body.classList.add('gated','out');
 const W=180, GAP=12, PAD=20, HEAD=40, G=20, LOOSE=42;
 const HUES=[210,140,330,268,178,14,75];
 // Section backgrounds as hue, strength and a small lightness shift. Themes set the base strength and lightness.
@@ -454,15 +470,20 @@ function clean(o,loose){
 const mem=new Map(), store={get(k){try{const v=localStorage.getItem(k);if(v!==null)return v}catch(e){}return mem.has(k)?mem.get(k):null},set(k,v){try{localStorage.setItem(k,v);mem.delete(k);return true}catch(e){mem.set(k,v);return false}},del(k){mem.delete(k);try{localStorage.removeItem(k)}catch(e){}}};
 const readJ=k=>{try{return JSON.parse(store.get(k))}catch(e){return null}};
 // The first board keeps the key that version 1.0 used, so an existing board carries over untouched.
-let boardId='main';
+let boardId='main', user; // user: undefined until we know, null when signed out
 const bkey=id=>id==='main'?KEY:KEY+'.'+id, vkey=id=>id==='main'?VKEY:VKEY+'.'+id;
-function boards(){const x=readJ(IKEY),l=x&&Array.isArray(x.list)?x.list.filter(b=>b&&typeof b.id==='string'):[];return{cur:x&&x.cur,list:l.length?l:[{id:'main',name:'Brain dump',created:Date.now()}]}}
-function editBoards(f){const x=boards();f(x);store.set(IKEY,JSON.stringify(x))}
+// Boards that wait in this browser for an account are marked with whose they are, so another person signing in here doesn't get them.
+const listed=()=>{const x=readJ(IKEY);return{cur:x&&x.cur,list:x&&Array.isArray(x.list)?x.list.filter(b=>b&&typeof b.id==='string'):[]}}, yours=b=>!b.by||!user||b.by===user.uid;
+function boards(){const x=listed(),l=x.list.filter(yours);return{cur:x.cur,list:l.length?l:[{id:x.list.length?'own'+user.uid:'main',name:'Brain dump',created:Date.now(),...(user?{by:user.uid}:{})}]}}
+function editBoards(f){const x=boards();f(x);store.set(IKEY,JSON.stringify({...x,list:[...x.list,...listed().list.filter(b=>!yours(b))]}))}
 const board=()=>boards().list.find(b=>b.id===boardId)||{id:boardId,name:'Brain dump'};
-const templates=()=>{const t=readJ(TKEY);return Array.isArray(t)?t.filter(x=>x&&x.data):[]};
+// Templates in this browser, then the ones in the account. Those are read when they're needed.
+const allLocal=()=>{const t=readJ(TKEY);return Array.isArray(t)?t.filter(x=>x&&x.data):[]}, localTpl=()=>allLocal().filter(yours);
+const setLocalTpl=l=>store.set(TKEY,JSON.stringify([...l,...allLocal().filter(t=>!yours(t))]));
+const templates=()=>[...localTpl(),...lists?[...lists.boards].filter(([,b])=>isTpl(b)).map(([cid,b])=>({id:cid,cid,name:b.name.slice(1)})):[]];
 const EMPTY=()=>({v:1,tiles:[],sections:[],stamps:[],font:null,size:null});
 function readBoard(id){const raw=store.get(bkey(id));if(!raw)return EMPTY();try{return clean(JSON.parse(raw))}catch(e){return null}}
-function write(){clearTimeout(saveT);saveT=0;const good=store.set(bkey(boardId),JSON.stringify(S)),n=S.tiles.length,first=n?Math.min(...S.tiles.map(t=>t.created)):0,b=board();
+function write(){clearTimeout(saveT);saveT=0;if(gone||canShare&&!user)return;const good=store.set(bkey(boardId),JSON.stringify(S)),n=S.tiles.length,first=n?Math.min(...S.tiles.map(t=>t.created)):0,b=board();
   if(b.n!==n||b.first!==first)editBoards(x=>{const c=x.list.find(q=>q.id===boardId);if(c){c.n=n;c.first=first}});
   if(!good&&!broken)toast('This browser isn’t letting Brain dump save. Download a backup before you close it.','Back up',backup,15000);broken=!good;pushSoon()}
 // Copies a board's contents with new ids, so two boards never share one.
@@ -494,7 +515,7 @@ function applyView(){V.z=clamp(V.z,.2,2.5);vp.classList.toggle('far',V.z<.5);wor
   let g=G*V.z;while(g<11)g*=2;vp.style.backgroundSize=`${g}px ${g}px`;vp.style.backgroundPosition=`${V.x}px ${V.y}px`;
   const p=$('#pct');if(p)p.textContent=Math.round(V.z*100)+'%';
   clearTimeout(viewT);viewT=setTimeout(saveView,300)}
-function saveView(){clearTimeout(viewT);store.set(vkey(boardId),JSON.stringify({...V,mode,grid}))}
+function saveView(){clearTimeout(viewT);if(gone||canShare&&!user)return;store.set(vkey(boardId),JSON.stringify({...V,mode,grid}))}
 function zoomAt(cx,cy,z){z=clamp(z,.2,2.5);const w=toWorld(cx,cy);V.z=z;V.x=cx-w.x*z;V.y=cy-w.y*z;applyView()}
 function fit(){const r=[...live().map(rect),...S.sections,...S.stamps.filter(p=>!p.on).map(p=>({x:p.x-p.s/2,y:p.y-p.s/2,w:p.s,h:p.s}))];if(!r.length){V={x:0,y:0,z:1};applyView();return}
   const x0=Math.min(...r.map(a=>a.x)),y0=Math.min(...r.map(a=>a.y)),x1=Math.max(...r.map(a=>a.x+a.w)),y1=Math.max(...r.map(a=>a.y+a.h)),n=inset(),aw=innerWidth-n.l-n.r-8,ah=innerHeight-n.t-n.b-14;
@@ -696,10 +717,10 @@ function dockAdd(list){const a=list.map(l=>addThought(l)).filter(Boolean);if(!a.
   if(document.body.classList.contains('dumping')){dumped+=a.length;$('#dump p').textContent=`${plural(dumped,'thought')} out of your head`;
     const g=h('div',{class:'gone'},a.length>1?plural(a.length,'thought'):t.text);$('#dump').append(g);g.animate([{opacity:.9,transform:'none'},{opacity:0,transform:calm.matches?'none':'translateY(-90px) scale(.9)'}],{duration:1100,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove();return}
   if(mode==='board')reveal(rect(t));else listEl.scrollTop=0}
-dock.addEventListener('submit',e=>{e.preventDefault();const v=dockIn.value;dockIn.value='';dockIn.focus();dockAdd([v]);waitAsk()});
+dock.addEventListener('submit',e=>{e.preventDefault();if(gated()){sendLater=true;return}const v=dockIn.value;dockIn.value='';dockIn.focus();dockAdd([v]);waitAsk()});
 // Some keyboards confirm a word with Enter; that must not send the thought.
 dockIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault();else if(e.key==='Escape'){if(document.body.classList.contains('dumping'))dumpMode(false);else dockIn.blur()}});
-dockIn.addEventListener('paste',e=>{const s=e.clipboardData.getData('text');if(lines(s).length>1){e.preventDefault();dockAdd(lines(s))}});
+dockIn.addEventListener('paste',e=>{const s=e.clipboardData.getData('text');if(lines(s).length>1&&!gated()){e.preventDefault();dockAdd(lines(s))}});
 function dumpMode(on){endDraft(true);shutMenu();setMode(null);showDone(false);document.body.classList.toggle('dumping',on);sky(on);if(on){dumped=0;$('#dump p').textContent='One thought at a time. You’ll sort them later.';drawAsk();dockIn.focus();waitAsk()}else{hideAsk();dockIn.blur();render();if(mode==='board'&&dumped){const t=live()[live().length-1];if(t)reveal(rect(t))}}}
 // A slow night sky. It only runs while dump mode is open, and stays still for people who prefer less motion.
 let skyT=0;
@@ -890,7 +911,7 @@ function moveSection(id,to){commit();const s=sec(id),d=readBoard(to),name=boards
   const x={to,part,back:false};if(!passSection(x)){passSection({...x,back:true});return toast('This browser wouldn’t save the move, so the section is still here')}
   S.sections=S.sections.filter(o=>o.id!==id);S.tiles=S.tiles.filter(t=>!k.has(t.id));S.tiles.forEach(t=>{t.needs=t.needs.filter(n=>!k.has(n));if(k.has(t.from))t.from=null});S.stamps=S.stamps.filter(p=>p.on!==id&&!k.has(p.on));sel.clear();commit();undoS[undoS.length-1]={j:undoS[undoS.length-1],x:{...x,back:true}};
   toast(`Moved “${short(s.name||'Unnamed section',24)}” to “${short(name,24)}”.${cut?` ${plural(cut,'connection')} to tiles that stayed ${cut===1?'was':'were'} removed.`:''}`,'Undo',undo,12000)}
-function sendMenu(id,x,y){menu(x,y,[{note:'Move this section to'},...boards().list.filter(b=>b.id!==boardId&&(!b.cloud||net&&user&&store.get(bkey(b.id)))).map(b=>({i:b.cloud?'people':'board',t:b.name,f:()=>moveSection(id,b.id)})),{i:'plus',t:'A new whiteboard…',f:()=>askText('Name the new whiteboard',sec(id).name,v=>moveSection(id,addBoard(v||'Whiteboard '+(boards().list.length+1),EMPTY())))}])}
+function sendMenu(id,x,y){menu(x,y,[{note:'Move this section to'},...boards().list.filter(b=>b.id!==boardId&&(!b.cloud||online())).map(b=>({i:b.shared?'people':'board',t:b.name,f:()=>b.cloud?freshCopy(b).then(()=>moveSection(id,b.id),()=>toast('That whiteboard couldn’t be reached. Check your connection.')):moveSection(id,b.id)})),{i:'plus',t:'A new whiteboard…',f:()=>askText('Name the new whiteboard',sec(id).name,v=>moveSection(id,addBoard(v||'Whiteboard '+(boards().list.length+1),EMPTY())))}])}
 
 /* ---------- menus ---------- */
 let menuEl=null,menuFrom=null;
@@ -909,45 +930,50 @@ $('#bakBtn').addEventListener('click',e=>drop(e.currentTarget,bakItems()));
 $('#menuBtn').addEventListener('click',e=>{const n=narrow.matches,l=mode==='list';drop(e.currentTarget,[
   {i:l?'board':'list',t:l?'Show as a board':'Show as a list',f:()=>{setView(l?'board':'list');if(l&&n)fitPhone()}},
   n&&{i:'dump',t:'Dump mode',f:()=>dumpMode(true)},n&&{i:'sec',t:'Add a section',f:newSection},n&&{i:'join',t:'Connect two tiles',f:startConnect},n&&{i:'text',t:'Font and size…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([]))}},n&&{i:'stamp',t:'Stamp emojis…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,stampItems())}},n&&!l&&{i:'grid',t:grid?'Turn grid off':'Turn grid on',f:toggleGrid},
-  !l&&{i:'tidy',t:'Tidy unsorted tiles',f:()=>tidy()},shared()&&{i:'person',t:filter==='@me'?'Show everyone’s tasks':'Show only my tasks',f:onlyMine},n&&{i:'people',t:board().cloud?'People on this whiteboard…':'Share this whiteboard…',f:openShare},{i:'redo',t:'Redo',f:redo},{i:'trash',t:'Delete all…',bad:1,f:deleteAll},...(n?['-',...bakItems()]:[]),'-',{i:'help',t:'How it works',f:help},{i:'spark',t:'What’s new',f:news},{note:'Version '+VERSION}])});
+  !l&&{i:'tidy',t:'Tidy unsorted tiles',f:()=>tidy()},shared()&&{i:'person',t:filter==='@me'?'Show everyone’s tasks':'Show only my tasks',f:onlyMine},n&&{i:'people',t:shared()?'People on this whiteboard…':'Share this whiteboard…',f:openShare},{i:'redo',t:'Redo',f:redo},{i:'trash',t:'Delete all…',bad:1,f:deleteAll},...(n?['-',...bakItems()]:[]),'-',{i:'help',t:'How it works',f:help},{i:'spark',t:'What’s new',f:news},user&&{i:'out',t:'Sign out…',f:askSignOut},user&&{note:'Signed in as '+user.email},{note:'Version '+VERSION}])});
 function news(){say('What’s new',NEWS.flatMap(([v,l])=>[h('h3',{style:'margin:14px 0 0'},'Version '+v),h('ul',{},l.map(x=>h('li',{},x)))]),'Got it')}
 
 /* ---------- whiteboards and templates ---------- */
-function drawName(){const n=board().name;$('#name').replaceChildren(...board().cloud?[ic('people')]:[],h('b',{},n),ic('chev'));$('#name').setAttribute('aria-label','Whiteboard: '+n+'. Switch or manage whiteboards');document.title=n==='Brain dump'?n:n+' · Brain dump';layoutBar()}
-$('#name').addEventListener('click',e=>{const x=boards();drop(e.currentTarget,[{note:'Your whiteboards'},...x.list.map(b=>({i:b.id===boardId?'check':b.cloud?'people':'board',t:b.name,f:()=>{if(want)dropWant();if(b.id!==boardId)switchBoard(b.id)}})),'-',
-  !gated()&&{i:'people',t:board().cloud?'People on this whiteboard…':'Share this whiteboard…',f:openShare},canShare&&!user&&{i:'person',t:'See whiteboards shared with me…',f:openSignIn},
-  {i:'plus',t:'New whiteboard…',f:newBoard},!gated()&&{i:'pen',t:'Rename this one',f:()=>askText('Rename this whiteboard',board().name,v=>{v=v.slice(0,80);if(v)editBoards(x=>x.list.find(b=>b.id===boardId).name=v);if(v&&C.ready)net.setMeta(C.cid,{name:v}).catch(()=>toast('The new name couldn’t be saved online'));drawName()})},!gated()&&{i:'copy',t:'Save as a template…',f:saveTemplate},...(gated()?[]:['-',{i:'trash',t:'Delete all…',bad:1,f:deleteAll},C.ready?board().own?{i:'x',t:'Delete for everyone…',bad:1,f:deleteBoard}:{i:'x',t:'Leave this whiteboard…',bad:1,f:askLeave}:!board().cloud&&x.list.length>1&&{i:'x',t:'Delete this whiteboard…',bad:1,f:deleteBoard}])])});
+function drawName(){const n=board().name;$('#name').replaceChildren(...board().shared?[ic('people')]:[],h('b',{},n),ic('chev'));$('#name').setAttribute('aria-label','Whiteboard: '+n+'. Switch or manage whiteboards');document.title=n==='Brain dump'?n:n+' · Brain dump';layoutBar()}
+$('#name').addEventListener('click',e=>{const x=boards();drop(e.currentTarget,[{note:'Your whiteboards'},...x.list.map(b=>({i:b.id===boardId?'check':b.shared?'people':'board',t:b.name,f:()=>{if(want)dropWant();if(b.id!==boardId)switchBoard(b.id)}})),'-',
+  !gated()&&{i:'people',t:shared()?'People on this whiteboard…':'Share this whiteboard…',f:openShare},
+  {i:'plus',t:'New whiteboard…',f:newBoard},!gated()&&{i:'pen',t:'Rename this one',f:()=>askText('Rename this whiteboard',board().name,v=>{v=v.slice(0,80);if(v)editBoards(x=>x.list.find(b=>b.id===boardId).name=v);if(v&&C.ready)net.setMeta(C.cid,{name:v}).catch(()=>toast('The new name couldn’t be saved online'));drawName()})},!gated()&&{i:'copy',t:'Save as a template…',f:saveTemplate},...(gated()?[]:['-',{i:'trash',t:'Delete all…',bad:1,f:deleteAll},C.ready?board().own?x.list.length>1&&{i:'x',t:shared()?'Delete for everyone…':'Delete this whiteboard…',bad:1,f:deleteBoard}:{i:'x',t:'Leave this whiteboard…',bad:1,f:askLeave}:!board().cloud&&x.list.length>1&&{i:'x',t:'Delete this whiteboard…',bad:1,f:deleteBoard}])])});
 function leave(){stampSel=null;endDraft(true);if(dlg.open)dlg.close();setMode(null);if(JSON.stringify(S)!==last||saveT)commit();saveView()}
 function enter(id){closeCloud();boardId=id;editBoards(x=>x.cur=id);toasts.replaceChildren();S=readBoard(id);const bad=!S;if(bad){store.set(bkey(id)+'.unreadable',store.get(bkey(id)));S=EMPTY()}last=JSON.stringify(S);undoS=[];redoS=[];sel.clear();caret=null;fresh.clear();
   [els,secEls].forEach(m=>{m.forEach(e=>{e._going=0;e.remove()});m.clear()});tilesEl.replaceChildren();stampEls.clear();stampsEl.replaceChildren();if(filter){filter='';findIn.value='';document.body.classList.remove('finding')}
   const v=readJ(vkey(id));if(v&&[v.x,v.y,v.z].every(Number.isFinite)){V={x:v.x,y:v.y,z:v.z};applyView();render()}else{V={x:0,y:0,z:1};applyView();render();fit()}
   listEl.scrollTop=0;write();openCloud();drawName();if(bad)toast('That whiteboard couldn’t be read, so it’s empty now. If you have a backup, load it.',null,null,15000)}
 function switchBoard(id){leave();enter(id)}
-function addBoard(name,data){const id=uid();store.set(bkey(id),JSON.stringify(data));editBoards(x=>x.list.push({id,name:name.slice(0,80),created:Date.now(),n:data.tiles.length,first:data.tiles.length?Math.min(...data.tiles.map(t=>t.created)):0}));return id}
+// Signed in, a new board goes straight into the account, even offline: Firestore sends it when it can.
+function addBoard(name,data){const id=uid(),cid=online()?net.newId():'';name=name.slice(0,80);store.set(bkey(id),JSON.stringify(data));editBoards(x=>x.list.push({id,name,created:Date.now(),n:data.tiles.length,first:data.tiles.length?Math.min(...data.tiles.map(t=>t.created)):0,...(cid?{cloud:cid,own:true}:user?{by:user.uid}:{})}));if(cid)put(cid,name,data);return id}
 function newBoard(){const nm=h('input',{class:'fld','aria-label':'Name',placeholder:'Name, such as Work',maxlength:80,onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ask.querySelector('.pri').click()}}}),box=h('div');let pickd='';
-  const opt=(id,name,sub)=>{const i=h('input',{type:'radio',name:'tpl',value:id,onchange:()=>pickd=id});i.checked=id===pickd;return h('div',{class:'pick'},h('label',{},i,h('span',{},name,h('small',{},sub))),id&&h('button',{class:'icon',title:'Delete this template','aria-label':'Delete template '+name,onclick:e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.style.cssText='width:auto;padding:0 10px;color:var(--danger)';b.textContent='Delete?';return}store.set(TKEY,JSON.stringify(templates().filter(t=>t.id!==id)));if(pickd===id)pickd='';draw()}},ic('trash')))};
-  const draw=()=>{const t=templates();box.replaceChildren(h('h3',{style:'font-size:14px;margin:16px 0 6px'},'Start from'),opt('','Blank','An empty whiteboard'),...t.map(x=>opt(x.id,x.name,`${plural(x.data.sections.length,'section')}, ${plural(x.data.tiles.length,'tile')}`)),t.length?'':h('p',{class:'hint'},'Save any whiteboard as a template to see it here.'))};draw();
-  say('New whiteboard',[nm,box],'Create',()=>{const t=templates().find(x=>x.id===pickd);let d=EMPTY();if(t)try{d=reid(clean(t.data));const now=Date.now();d.tiles.forEach(k=>{k.created=now;k.subs.forEach(b=>b.created=now)})}catch(e){toast('That template couldn’t be read');return}
+  const opt=(id,name,sub)=>{const i=h('input',{type:'radio',name:'tpl',value:id,onchange:()=>pickd=id});i.checked=id===pickd;return h('div',{class:'pick'},h('label',{},i,h('span',{},name,h('small',{},sub))),id&&h('button',{class:'icon',title:'Delete this template','aria-label':'Delete template '+name,onclick:e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.style.cssText='width:auto;padding:0 10px;color:var(--danger)';b.textContent='Delete?';return}const t=templates().find(t=>t.id===id);if(pickd===id)pickd='';b.disabled=true;Promise.resolve(t&&dropTemplate(t)).then(()=>setTimeout(draw,50),()=>toast('That template couldn’t be deleted. Check your connection.'))}},ic('trash')))};
+  const draw=()=>{const t=templates();box.replaceChildren(h('h3',{style:'font-size:14px;margin:16px 0 6px'},'Start from'),opt('','Blank','An empty whiteboard'),...t.map(x=>opt(x.id,x.name,x.data?`${plural(x.data.sections.length,'section')}, ${plural(x.data.tiles.length,'tile')}`:'Your template')),t.length?'':h('p',{class:'hint'},'Save any whiteboard as a template to see it here.'))};draw();
+  say('New whiteboard',[nm,box],'Create',async()=>{const t=templates().find(x=>x.id===pickd);let d=EMPTY();if(t)try{d=reid(clean(t.data||await fetchBoard(t.cid)));const now=Date.now();d.tiles.forEach(k=>{k.created=now;k.subs.forEach(b=>b.created=now)})}catch(e){toast('That template couldn’t be read');return}
     const id=addBoard(nm.value.trim()||(t?t.name:'Whiteboard '+(boards().list.length+1)),d);switchBoard(id)});nm.focus()}
 // A template is a clean start: finished tiles are left out and every subtask is unchecked.
 function saveTemplate(){if(!S.sections.length&&!live().length&&!S.stamps.length)return toast('Add some sections or tiles first, then save it as a template');const nm=h('input',{class:'fld','aria-label':'Template name',value:board().name,maxlength:80});
   const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
-    const good=store.set(TKEY,JSON.stringify([...templates(),{id:uid(),name,created:Date.now(),data:d}]));toast(good?`Saved the template “${short(name,30)}”. Pick it when you make a new whiteboard.`:'This browser wouldn’t save the template')};
+    addTemplate(name,d).then(good=>toast(good?`Saved the template “${short(name,30)}”. Pick it when you make a new whiteboard.`:'This browser wouldn’t save the template'))};
   say('Save as a template',[nm,h('p',{style:'margin-top:12px'},'Finished tiles are left out, and subtasks start unchecked.')],live().length?'Save sections and tiles':'Save',()=>save(true),live().length&&S.sections.length?['Sections only',()=>save(false)]:null);nm.focus();nm.select()}
+async function addTemplate(name,d){if(!online())return setLocalTpl([...localTpl(),{id:uid(),name,created:Date.now(),data:d,...(user?{by:user.uid}:{})}]);put(net.newId(),TPL+name.slice(0,79),d);return true}
+async function dropTemplate(t){if(!t.cid)return setLocalTpl(localTpl().filter(x=>x.id!==t.id));const d=await fetchBoard(t.cid);scrap(t.cid,d)}
 function deleteAll(){const n=S.tiles.length,m=S.sections.length,k=S.stamps.length;if(!n&&!m&&!k)return toast('This whiteboard is already empty');const d=n-live().length;
   say('Delete everything on this whiteboard?',[h('p',{},`This clears ${plural(n,'tile')}${d?` (${d} done)`:''}${k?',':''} ${k?'':'and '}${plural(m,'section')}${k?` and ${plural(k,'stamp')}`:''} from “${board().name}”${shared()?' for everyone on it':''}. ${boards().list.length>1?'Your other whiteboards stay as they are.':''}`)],'Delete all',()=>{if(dlg.open)dlg.close();sel.clear();S.tiles=[];S.sections=[];S.stamps=[];commit();V={x:0,y:0,z:1};applyView();toast('Everything is cleared','Undo',undo,12000)})}
 const snapAll=()=>({i:boards(),t:store.get(TKEY),cur:boardId,b:boards().list.map(b=>[b.id,store.get(bkey(b.id)),store.get(vkey(b.id))])});
-function putBack(z){boards().list.forEach(b=>{if(!z.b.some(q=>q[0]===b.id)){store.del(bkey(b.id));store.del(vkey(b.id))}});z.b.forEach(([id,d,v])=>{d===null?store.del(bkey(id)):store.set(bkey(id),d);v===null?store.del(vkey(id)):store.set(vkey(id),v)});z.t===null?store.del(TKEY):store.set(TKEY,z.t);store.set(IKEY,JSON.stringify(z.i));enter(z.cur);if(lists)onLists(lists)}
-function deleteBoard(){const b=board();if(b.cloud)return say(`Delete “${b.name}” for everyone?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away for all the people on it. This can’t be undone. To keep a private copy, use Stop sharing instead.`)],'Delete for everyone',()=>takeDown(false));say(`Delete “${b.name}”?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away. Your other whiteboards stay.`)],'Delete whiteboard',()=>{leave();const z=snapAll(),id=boardId;editBoards(x=>x.list=x.list.filter(q=>q.id!==id));store.del(bkey(id));store.del(vkey(id));enter(boards().list[0].id);toast(`Deleted “${short(b.name,30)}”`,'Undo',()=>putBack(z),12000)})}
+function putBack(z){boards().list.forEach(b=>{if(!z.b.some(q=>q[0]===b.id)){store.del(bkey(b.id));store.del(vkey(b.id))}});z.b.forEach(([id,d,v])=>{d===null?store.del(bkey(id)):store.set(bkey(id),d);v===null?store.del(vkey(id)):store.set(vkey(id),v)});z.t===null?store.del(TKEY):store.set(TKEY,z.t);store.set(IKEY,JSON.stringify(z.i));enter(z.cur)}
+function deleteBoard(){const b=board();if(b.cloud&&!shared())return say(`Delete “${b.name}”?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away on all your devices. Your other whiteboards stay.`)],'Delete whiteboard',()=>{leave();flush();const d=reid(S);removeHere(b);scrap(b.cloud,null,b);toast(`Deleted “${short(b.name,30)}”`,'Undo',()=>{leave();enter(addBoard(b.name,d))},12000)});if(b.cloud)return say(`Delete “${b.name}” for everyone?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away for all the people on it. This can’t be undone. To keep it for yourself, use Stop sharing instead.`)],'Delete for everyone',takeDown);say(`Delete “${b.name}”?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away. Your other whiteboards stay.`)],'Delete whiteboard',()=>{leave();const z=snapAll(),id=boardId;editBoards(x=>x.list=x.list.filter(q=>q.id!==id));store.del(bkey(id));store.del(vkey(id));enter(boards().list[0].id);toast(`Deleted “${short(b.name,30)}”`,'Undo',()=>putBack(z),12000)})}
 
 /* ---------- sharing ---------- */
-// A shared whiteboard lives in Firestore, one document per tile, section and stamp. Its copy in this browser is only a cache.
-// share.js holds the Google and Firestore code. It loads when someone uses sharing, so private boards never touch the network.
-const WEB='https://ohcn4p.github.io/brain-dump/', RULES='https://console.firebase.google.com/project/brain-dump-7e38b/firestore/rules', SKEY='braindump.signedin', canShare=/^https?:$/.test(location.protocol);
-let net=null, netP=null, netErr=false, user, lists=null, noRules=false, want='', busy=new Set(), shareBox=null, shareMsg='', gateMsg=''; // user: undefined until we know, null when signed out
+// On the web every whiteboard lives in the person's account in Firestore, one document per tile, section and stamp. The copy in this browser is only a cache.
+// A private board is one with nobody invited: the access rules let only its owner read it. A template is a private board whose name starts with TPL.
+// share.js holds the Google and Firestore code.
+const WEB='https://ohcn4p.github.io/brain-dump/', RULES='https://console.firebase.google.com/project/brain-dump-7e38b/firestore/rules', SKEY='braindump.signedin', TPL='\u2063';
+let net=null, netP=null, netErr=false, lists=null, noRules=false, want='', busy=new Set(), shareBox=null, shareMsg='', gateMsg='', gone=false, moving=false, letIn=false, letT=0, sendLater=false;
 // The open shared whiteboard. base holds every item as the database last had it, so our edits and other people's can be told apart.
-const C={cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:'',push:0,wait:0};
-const shared=()=>!!C.cid, me=()=>user?user.email:'';
+const C={cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:'',push:0,wait:0,tries:0};
+const online=()=>!!(canShare&&net&&user&&!noRules), isTpl=b=>b.name[0]===TPL, gotOthers=(b,own)=>!own||b.members.length>0;
+const shared=()=>!!(C.cid&&C.meta&&user)&&gotOthers(C.meta,C.meta.owner===user.uid), me=()=>user?user.email:'';
 const KINDS={tile:'tiles',section:'sections',stamp:'stamps'};
 const flat=o=>JSON.stringify(Object.fromEntries(Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1)));
 const pieces=d=>new Map(Object.entries(KINDS).flatMap(([kind,k])=>d[k].map(o=>[o.id,{kind,str:flat(o)}])));
@@ -959,35 +985,71 @@ const sameJ=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 function readItem(id,v){const k=KINDS[v.kind];if(!k)return null;try{const o=clean({tiles:[],sections:[],stamps:[],[k]:[{...JSON.parse(v.data),id}]},true)[k][0];return o?{kind:v.kind,obj:o,str:flat(o)}:null}catch(e){return null}}
 
 function loadNet(){return netP||=import('./share.js?v='+VERSION).then(m=>{m.start({onUser,onLists,onListError});return m.ready().then(()=>{net=m})}).then(()=>{drawGate();drawShare();listen();findWanted()}).catch(e=>{console.error(e);netErr=true;drawGate();drawShare()})}
-function onUser(u){const other=!u||user&&user.uid!==u.uid;user=u;lists=null;noRules=false;gateMsg='';if(u)store.set(SKEY,'1');else store.del(SKEY);if(other&&C.stop){C.stop();C.stop=null;C.ready=false}drawGate();drawShare();if(net){listen();findWanted()}}
-function onListError(e){if(e.code==='permission-denied')noRules=true;else if(C.cid&&!C.ready)C.err=e.code;drawGate();drawShare()}
+function onUser(u){if(gone)return;if(user&&(!u||u.uid!==user.uid)){gone=true;location.reload();return}
+  // Someone else signed in before, without signing out: their copies go before anything shows.
+  const was=store.get(SKEY);if(u&&was&&was.length>1&&was!==u.uid)listed().list.filter(b=>b.cloud).forEach(b=>[bkey(b.id),vkey(b.id),bkey(b.id)+'.unsent'].forEach(store.del));
+  if(u){const x=listed(),drop=was&&was.length>1&&was!==u.uid;store.set(IKEY,JSON.stringify({...x,list:x.list.filter(b=>!(drop&&b.cloud)).map(b=>b.cloud||b.by?b:{...b,by:u.uid})}));setBy(u.uid);store.set(SKEY,u.uid)}
+  user=u;lists=null;noRules=false;gateMsg='';
+  if(u){const l=boards().list;enter(l.some(b=>b.id===boardId)?boardId:l[0].id);clearTimeout(letT);letT=setTimeout(()=>{letIn=true;drawGate()},12000)}
+  drawGate();drawShare();if(net){listen();findWanted()}}
+const setBy=id=>{const t=allLocal();if(t.some(x=>!x.by))store.set(TKEY,JSON.stringify(t.map(x=>x.by?x:{...x,by:id})))};
+function onListError(e){if(e.code==='permission-denied'){if(!noRules)toast('You’re signed in, but the database’s access rules haven’t been published, so your whiteboards are only in this browser for now.',null,null,20000);noRules=true}else if(C.cid&&!C.ready)C.err=e.code;drawGate();drawShare()}
 // Keeps the list of whiteboards in step with what this person owns or is invited to.
-function onLists(l){lists=l;const have=boards().list.filter(b=>b.cloud);let added=null;
-  l.boards.forEach((b,cid)=>{if(busy.has(cid))return;const e=have.find(q=>q.cloud===cid),own=b.owner===user.uid;
-    if(!e){const n={id:uid(),name:b.name,created:Date.now(),n:0,first:0,cloud:cid,own};editBoards(x=>x.list.push(n));if(!own)added={...n,from:b.ownerEmail}}
-    else if(e.name!==b.name||e.own!==own)editBoards(x=>{const q=x.list.find(q=>q.id===e.id);if(q){q.name=b.name;q.own=own}})});
+function onLists(l){const first=!lists;lists=l;const have=boards().list.filter(b=>b.cloud);let added=null;
+  [...l.boards].filter(([,b])=>!isTpl(b)).sort((a,b)=>(a[1].created?.toMillis()??9e15)-(b[1].created?.toMillis()??9e15)).forEach(([cid,b])=>{if(busy.has(cid)||boards().list.some(q=>q.moving===cid))return;const e=have.find(q=>q.cloud===cid),own=b.owner===user.uid,sh=gotOthers(b,own);
+    if(!e){const n={id:uid(),name:b.name,created:Date.now(),n:0,first:0,cloud:cid,own,shared:sh};editBoards(x=>x.list.push(n));if(!own)added={...n,from:b.ownerEmail}}
+    else if(e.name!==b.name||e.own!==own||!!e.shared!==sh)editBoards(x=>{const q=x.list.find(q=>q.id===e.id);if(q){q.name=b.name;q.own=own;q.shared=sh}})});
   if(l.sure)have.forEach(b=>{if(!l.boards.has(b.cloud)&&!busy.has(b.cloud))lost(b)});
-  drawName();findWanted();if(added&&!want&&added.id!==boardId&&l.sure)toast(`${called(added.from)} shared “${short(added.name,30)}” with you`,'Open',()=>switchBoard(added.id),12000)}
+  if(l.sure)moveIn();drawName();findWanted();drawGate();if(added&&!first&&!want&&added.id!==boardId&&l.sure)toast(`${called(added.from)} shared “${short(added.name,30)}” with you`,'Open',()=>switchBoard(added.id),12000)}
 function forget(b){editBoards(x=>x.list=x.list.filter(q=>q.id!==b.id));[bkey(b.id),vkey(b.id),bkey(b.id)+'.unsent'].forEach(store.del)}
+// Where to go when the open board is gone. There is always at least one.
+function firstBoard(){const l=boards().list;return listed().list.some(b=>b.id===l[0].id)||!online()?l[0].id:addBoard('Brain dump',EMPTY())}
+function removeHere(b){C.ready=false;busy.add(b.cloud);closeCloud();forget(b);enter(firstBoard())}
+const fail1=()=>toast('That couldn’t be saved online. Check your connection.',null,null,9000);
+const put=(cid,name,d)=>{net.put(cid,{name,font:d.font,size:d.size,members:[]},sets(d)).catch(fail1)};
+// Deletes a private board from the account. Its item list comes from d, or from the database.
+function scrap(cid,d){busy.add(cid);(d?net.scrap(cid,[...pieces(d).keys()]):net.destroy(cid)).catch(fail1)}
+function assemble(map,meta){const d=EMPTY(),base=new Map();map.forEach((v,id)=>{const o=readItem(id,v);if(o){base.set(id,o);d[KINDS[o.kind]].push(JSON.parse(o.str))}});d.font=meta.font??null;d.size=meta.size??null;return{d,base}}
+async function fetchBoard(cid){const{meta,items}=await net.fetchBoard(cid);return clean(assemble(items,meta).d)}
+async function freshCopy(b){try{store.set(bkey(b.id),JSON.stringify(await fetchBoard(b.cloud)))}catch(e){if(!store.get(bkey(b.id)))throw e}}
+
+// Moves boards and templates that were only in this browser into the account. Each keeps its place here until the database has all of it.
+// The account id is written down first, so an interrupted move picks up where it was instead of making a second copy.
+async function moveIn(){if(moving||!online()||!lists?.sure)return;const todo=()=>boards().list.filter(b=>!b.cloud);if(!todo().length&&!localTpl().length)return;
+  moving=true;drawGate();const run=async()=>{leave();let go='';const names=new Set(boards().list.filter(b=>b.cloud).map(b=>b.name));
+    for(const b of todo()){let d=readBoard(b.id);if(!d){const raw=store.get(bkey(b.id));store.set(bkey(b.id)+'.unreadable',raw);d=EMPTY()}
+      if(!b.moving&&b.name==='Brain dump'&&!d.tiles.length&&!d.sections.length&&!d.stamps.length&&(names.size||todo().length>1)){forget(b);continue}
+      if([...pieces(d)].some(([id,p])=>!/^[\w-]+$/.test(id)||p.str.length>2e5)){d=reid(d);if([...pieces(d)].some(([,p])=>p.str.length>2e5)){toast(`“${short(b.name,30)}” has a tile with too much text to save online, so it stays in this browser. Shorten it, then reload.`,null,null,15000);continue}store.set(bkey(b.id),JSON.stringify(d))}
+      let name=b.name,i=2;while(names.has(name))name=`${b.name.slice(0,74)} (${i++})`;const cid=b.moving||net.newId();if(!b.moving)editBoards(x=>{const q=x.list.find(q=>q.id===b.id);q.moving=cid});
+      await net.upload(cid,{name,font:d.font,size:d.size,members:[]},sets(d),lists.boards.has(cid));names.add(name);
+      const id=uid(),v=store.get(vkey(b.id));store.set(bkey(id),JSON.stringify(d));if(v)store.set(vkey(id),v);editBoards(x=>{const q=x.list.find(q=>q.id===b.id);delete q.moving;delete q.by;Object.assign(q,{id,name,cloud:cid,own:true})});store.del(bkey(b.id));store.del(vkey(b.id));if(b.id===boardId)go=id}
+    for(const t of localTpl()){const cid=t.moving||net.newId(),d=reid(clean(t.data));if(!t.moving)setLocalTpl(localTpl().map(x=>x.id===t.id?{...x,moving:cid}:x));await net.upload(cid,{name:TPL+t.name.slice(0,79),font:d.font,size:d.size,members:[]},sets(d),lists.boards.has(cid));setLocalTpl(localTpl().filter(x=>x.id!==t.id))}
+    if(go||!boards().list.some(b=>b.id===boardId))enter(go||firstBoard())};
+  try{navigator.locks?await navigator.locks.request('braindump.move',run):await run()}catch(e){console.error(e);letIn=true;toast('Some whiteboards are still only in this browser. They’ll move to your account when the connection is back.',null,null,12000)}
+  moving=false;if(boards().list.some(b=>!b.cloud))letIn=true;drawGate();drawName();findWanted()}
+addEventListener('online',()=>moveIn());
 function lost(b){if(!boards().list.some(q=>q.id===b.id))return;const here=b.id===boardId;if(here){C.ready=false;endDraft(false);if(document.body.classList.contains('dumping'))dumpMode(false);setMode(null);if(dlg.open)dlg.close();if(shareBox&&ask.open)ask.close()}
-  forget(b);if(here)enter(boards().list[0].id);toast(b.own?`“${short(b.name,30)}” was deleted on another device`:`You no longer have access to “${short(b.name,30)}”`,null,null,9000)}
+  forget(b);if(here)enter(firstBoard());toast(b.own?`“${short(b.name,30)}” was deleted on another device`:`You no longer have access to “${short(b.name,30)}”`,null,null,9000)}
 // Someone opened a link to a shared whiteboard. The link only says which one: the database still checks who is asking.
 function findWanted(){if(!want)return;const b=boards().list.find(b=>b.cloud===want);if(user&&b){dropWant();if(b.id!==boardId)switchBoard(b.id)}drawGate()}
 function dropWant(){want='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);drawGate()}
 function readHash(){const m=canShare&&location.hash.match(/^#board=([\w-]{8,40})$/);if(!m)return;want=m[1];drawGate();loadNet().then(findWanted)}
 
-function openCloud(){const b=board();C.cid=canShare&&b.cloud||'';drawGate();if(!C.cid)return;loadNet();listen()}
-function closeCloud(){if(!C.cid)return;flush();if(C.stop)C.stop();clearTimeout(C.wait);clearTimeout(C.push);Object.assign(C,{push:0,cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:''})}
-function listen(){if(!net||!user||!C.cid||C.stop)return;C.err='';C.items=C.meta=null;C.stop=net.openBoard(C.cid,{onMeta,onItems,onError:code=>{C.stop=null;C.ready=false;C.err=code;drawGate()}})}
+function openCloud(){C.cid=canShare&&user&&board().cloud||'';drawGate();listen()}
+function closeCloud(){if(!C.cid)return;flush();if(C.stop)C.stop();clearTimeout(C.wait);clearTimeout(C.push);Object.assign(C,{push:0,tries:0,cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:''})}
+function listen(){if(!net||!user||!C.cid||C.stop)return;C.err='';if(!C.ready)C.items=C.meta=null;const cid=C.cid;C.stop=net.openBoard(C.cid,{blank:()=>!S.tiles.length&&!S.sections.length&&!S.stamps.length,onMeta,onItems,onError:code=>{C.stop=null;
+  // A board made a moment ago, or offline, may be asked for before it reaches the database. Keep going and ask again.
+  if(/permission-denied|not-found/.test(code)&&!noRules&&C.tries<6&&lists?.boards.has(cid)){setTimeout(()=>net.settled(8000).then(()=>{if(C.cid===cid)listen()}),250*2**C.tries++);return}
+  C.ready=false;C.err=code;drawGate()}})}
 function onMeta(m){C.meta=m;const b=board();if(b.name!==m.name)editBoards(x=>x.list.find(q=>q.id===boardId).name=m.name);drawName();drawShare();
   if(!C.ready){begin1();return}
   const was=C.mbase,now={font:m.font??null,size:m.size??null};C.mbase=now;if(!sameJ(was,now))rebase(d=>{for(const k of['font','size'])if(sameJ(d[k],was[k]))d[k]=now[k]});showRemote()}
-function onItems(map,all){if(all)C.items=map;else map.forEach((v,k)=>C.queue.set(k,v));C.ready?takeIn():begin1()}
+function onItems(map,all){if(all){C.tries=0;if(C.ready){C.base.forEach((b,id)=>{if(!map.has(id))C.queue.set(id,null)});map.forEach((v,k)=>C.queue.set(k,v))}else C.items=map}else map.forEach((v,k)=>C.queue.set(k,v));C.ready?takeIn():begin1()}
 // The first full answer replaces the cached copy. Edits that didn't get out before the page closed are put back, unless someone changed the same thing since.
-function begin1(){if(!C.items||!C.meta||C.ready)return;const d=EMPTY(),was=new Map(S.tiles.map((t,i)=>[t.id,i]));C.base=new Map();C.items.forEach((v,id)=>{const o=readItem(id,v);if(o){C.base.set(id,o);d[KINDS[o.kind]].push(JSON.parse(o.str))}});
-  d.tiles.sort((a,b)=>(was.get(a.id)??1e9)-(was.get(b.id)??1e9));C.mbase={font:C.meta.font??null,size:C.meta.size??null};Object.assign(d,C.mbase);const left=readJ(bkey(boardId)+'.unsent');store.del(bkey(boardId)+'.unsent');
+function begin1(){if(!C.items||!C.meta||C.ready)return;const was=new Map(S.tiles.map((t,i)=>[t.id,i])),{d,base}=assemble(C.items,C.meta);C.base=base;
+  d.tiles.sort((a,b)=>(was.get(a.id)??1e9)-(was.get(b.id)??1e9));C.mbase={font:d.font,size:d.size};const left=readJ(bkey(boardId)+'.unsent');store.del(bkey(boardId)+'.unsent');
   if(Array.isArray(left))left.forEach(([id,kind,str,old])=>{const l=d[KINDS[kind]],at=l?l.findIndex(o=>o.id===id):-1;if(!l||(C.base.get(id)?.str||null)!==old)return;if(at>=0)l.splice(at,1);if(str)try{l.push(JSON.parse(str))}catch(e){}});
-  const blankView=!store.get(vkey(boardId));S=clean(d);last=JSON.stringify(S);undoS=[];redoS=[];C.items=null;C.ready=true;C.err='';drawGate();render();mark(true);if(blankView)mode==='board'&&narrow.matches?fitPhone():fit();write();takeIn();drawShare()}
+  const blankView=!store.get(vkey(boardId));S=clean(d);last=JSON.stringify(S);undoS=[];redoS=[];C.items=null;C.ready=true;C.err='';drawGate();render();mark(true);if(blankView)mode==='board'&&narrow.matches?fitPhone():fit();write();takeIn();drawShare();drawName();if(sendLater){sendLater=false;if(dockIn.value.trim())dock.requestSubmit()}}
 
 // Our edits, sent a moment after they're saved here.
 function pushSoon(){if(C.ready&&!C.push)C.push=setTimeout(flush,350)}
@@ -1020,38 +1082,45 @@ let stale=false;
 function freshen(){const a=document.activeElement,typing=inField(a)&&dlg.contains(a)&&(a.id!=='addSub'&&a.tagName!=='SELECT'||a.value);stale=!!typing;if(typing)return;const f=a&&dlg.contains(a)?a.id:'';drawFocus();if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
 dlg.addEventListener('focusout',()=>{if(stale)setTimeout(()=>{if(stale&&dlg.open)freshen()},250)});
 
-// Covers a shared whiteboard until this person is let in, and says why when they aren't.
-function drawGate(){const el=$('#gate');let t='',p='',b=[];const btn=(x,f,pri)=>h('button',{class:'btn'+(pri?' pri':''),onclick:f},x),cid=want||C.cid,home=want||boards().list.length>1?btn(want?'Go to my whiteboards':'Go to another whiteboard',()=>{if(want)dropWant();else{const o=boards().list.find(b=>!b.cloud)||boards().list.find(b=>b.id!==boardId);o&&switchBoard(o.id)}}):null;
-  if(!cid||!want&&C.ready){}
-  else if(netErr){t='Can’t reach the shared whiteboard';p='Check your internet connection, then try again.';b=[btn('Try again',()=>location.reload(),1),home]}
-  else if(!net||user===undefined){t='Connecting…'}
-  else if(!user){t=want?'Someone shared a whiteboard with you':`Sign in to open “${short(board().name,40)}”`;p='It only opens for the people who were invited. Sign in with the Google account the invitation was for.';b=[btn('Sign in with Google',()=>doSign(m=>{gateMsg=m;drawGate()}),1),home]}
-  else if(noRules){t='Sharing isn’t switched on yet';p=RULESMSG;b=[h('a',{class:'btn pri',href:RULES,target:'_blank',rel:'noopener'},'Open the rules page'),home]}
-  else if(C.err==='resource-exhausted'){t='Today’s free sharing limit is used up';p='Shared whiteboards work again tomorrow. Your private whiteboards aren’t affected.';b=[home]}
-  else if(C.err&&!want||want&&lists&&lists.sure){t='This whiteboard isn’t open to you';p=`You’re signed in as ${me()}. Ask the owner to invite that exact address, or use another account.`;b=[btn('Use another account',()=>doSign(m=>{gateMsg=m;drawGate()}),1),home]}
-  else t='Connecting…';
-  if(gateMsg&&b.length)p=gateMsg+' '+p;el.hidden=!t;if(gated()!==!!t){document.body.classList.toggle('gated',!!t);layoutBar()}el.replaceChildren(h('div',{},h('h1',{},t),p&&h('p',{},p),h('div',{class:'acts'},b)));if(t&&inField(document.activeElement)&&!ask.open)document.activeElement.blur()}
-const RULESMSG='The database refused, which usually means its access rules haven’t been published. Whoever set up this site can paste the rules in and press Publish, then reload this page.';
+// Covers everything until this person is signed in, and an open whiteboard until it's loaded. Says why when it stays shut.
+const GOOGLE='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.700 1.200 9.200 3.600l6.900-6.900A24 24 0 002.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.900c-.6 3-2.300 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.500z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 010-9.200l-8-6.200a24 24 0 000 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200A24 24 0 0024 48z"/></svg>';
+function googleBtn(label,say1){const b=h('button',{class:'btn goog',onclick:()=>doSign(say1)},label);b.insertAdjacentHTML('afterbegin',GOOGLE);return b}
+function drawGate(){if(!canShare)return;const el=$('#gate'),btn=(x,f,pri)=>h('button',{class:'btn'+(pri?' pri':''),onclick:f},x),say1=m=>{gateMsg=m;drawGate()};let t='',p='',b=[],kind='';
+  const other=boards().list.find(b=>b.id!==boardId),back=want?btn('Go to my whiteboards',dropWant):other&&btn('Go to another whiteboard',()=>switchBoard(other.id));
+  if(netErr&&!user){kind='out';t='Can’t connect';p='Brain dump needs the internet to sign you in. Check your connection, then try again.';b=[btn('Try again',()=>location.reload(),1)]}
+  else if(!net||user===undefined){kind='out';t=' '}
+  else if(!user){kind='out login';t=want?'Someone shared a whiteboard with you':'Brain dump';p=want?'Sign in with the Google account the invitation was for.':'Get it out of your head, then sort it.';b=[googleBtn('Sign in with Google',say1)]}
+  else if(moving||!noRules&&!letIn&&!C.cid&&!want){kind='wait full';t='Getting your whiteboards ready…'}
+  else if(want){kind='full';if(noRules){t='Sharing isn’t switched on yet';p=RULESMSG;b=[h('a',{class:'btn pri',href:RULES,target:'_blank',rel:'noopener'},'Open the rules page'),back]}else if(lists?.sure){t='This whiteboard isn’t open to you';p=`You’re signed in as ${me()}. Ask the owner to invite that exact address, or sign out and use another account.`;b=[btn('Sign out',askSignOut,1),back]}else{kind='wait full';t='Opening…'}}
+  else if(C.cid&&!C.ready){kind='full';if(noRules){t='Your whiteboards can’t be reached';p=RULESMSG;b=[h('a',{class:'btn pri',href:RULES,target:'_blank',rel:'noopener'},'Open the rules page'),back]}
+    else if(C.err==='resource-exhausted'){t='Today’s free limit is used up';p='Your whiteboards are safe and open again tomorrow.';b=[back]}
+    else if(C.err){t='This whiteboard can’t be opened';p='It may have been deleted, or you may have lost access. Check your connection and try again.';b=[btn('Try again',()=>location.reload(),1),back]}
+    else{kind='wait';t=navigator.onLine?'Opening…':'You’re offline, and this whiteboard isn’t saved on this device yet'}}
+  if(gateMsg&&b.length)p=gateMsg+' '+p;const was=gated(),out=/out/.test(kind);el.hidden=!t;el.className=kind;document.body.classList.toggle('gated',!!t);document.body.classList.toggle('out',out);document.body.classList.toggle('full',/full|^$/.test(kind)&&!!t);if(was!==!!t)layoutBar();if(out)document.title='Brain dump';
+  el.replaceChildren(h('div',{},/login/.test(kind)&&h('div',{class:'bits','aria-hidden':'true'},h('i'),h('i'),h('i')),h('h1',{},t),p&&h('p',{},p),h('div',{class:'acts'},b),/login/.test(kind)&&h('p',{class:'fine'},'Your whiteboards are saved to your account and follow you to every device. Other people see one only if you invite them.')));
+  if(t&&!/^wait$/.test(kind)&&inField(document.activeElement)&&!ask.open)document.activeElement.blur()}
+const RULESMSG='The database refused, which usually means its access rules haven’t been published. Whoever set up this site can paste the rules in and press Publish, then everyone reloads this page.';
 function doSign(say1){if(!net)return;say1('');net.signIn().then(()=>say1(''),e=>say1({'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this page, then try again.','auth/unauthorized-domain':'This web address isn’t on the approved list for Google sign-in.','auth/operation-not-allowed':'Google sign-in isn’t switched on for this site.','auth/network-request-failed':'No connection. Check your internet, then try again.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''}[e.code]??'Google sign-in didn’t work. Please try again.'))}
-async function signOutHere(){flush();if(C.stop)C.stop();C.ready=false;busy=new Set(boards().list.map(b=>b.cloud).filter(Boolean));const all=boards().list.filter(b=>b.cloud);await net.leaveAccount().catch(()=>{});all.forEach(forget);store.del(SKEY);enter(boards().list[0].id);location.reload()}
+async function askSignOut(){if(ask.open)ask.close();leave();flush();const done=hold('Checking that everything is saved…'),safe=!boards().list.some(b=>!b.cloud)&&!localTpl().length&&await net.settled(5000);done();
+  say(safe?'Sign out?':'Sign out before everything is saved?',[h('p',{},safe?'Your whiteboards are saved to your account. They leave this browser until you sign in again.':'Some changes haven’t reached your account yet. Signing out now would lose them. Check your connection and wait a moment, or save a backup file first.')],safe?'Sign out':'Sign out anyway',signOutHere,safe?null:['Save a backup',backup])}
+async function signOutHere(){hold('Signing out…');gone=true;if(C.stop)C.stop();C.ready=false;await net.leaveAccount().catch(e=>console.error(e));
+  boards().list.forEach(b=>[bkey(b.id),vkey(b.id),bkey(b.id)+'.unsent',bkey(b.id)+'.unreadable'].forEach(store.del));store.set(IKEY,JSON.stringify({cur:null,list:listed().list.filter(b=>!yours(b))}));setLocalTpl([]);[SKEY,BKEY,NKEY].forEach(store.del);location.replace(location.pathname)}
 
 /* ---------- the share window ---------- */
 function openShare(){if(!canShare)return say('Sharing works on the web version',[h('p',{},'This copy is a file on your device, so other people can’t reach it. Open the web version to share a whiteboard:'),h('p',{},h('a',{href:WEB,target:'_blank',rel:'noopener'},WEB.slice(8))),h('p',{},'To bring your whiteboards along, save a backup here and load it there.')],'Got it');
-  shareMsg='';shareBox=h('div',{class:'share'});say(board().cloud?`People on “${short(board().name,40)}”`:`Share “${short(board().name,40)}”`,[shareBox],'Done');drawShare();loadNet()}
-function openSignIn(){shareMsg='';shareBox=h('div',{class:'share','data-only':'1'});say('See whiteboards shared with you',[shareBox],'Done');drawShare();loadNet()}
+  shareMsg='';shareBox=h('div',{class:'share'});say(shared()?`People on “${short(board().name,40)}”`:`Share “${short(board().name,40)}”`,[shareBox],'Done');drawShare();loadNet()}
 const okMail=v=>/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v)&&v.length<=200;
 const why=e=>e.code==='permission-denied'?(noRules=true,''):e.code==='timeout'||e.code==='unavailable'?'No answer from the internet. Check your connection, then try again.':e.code==='resource-exhausted'?'Today’s free sharing limit is used up. Try again tomorrow.':'That didn’t work. Please try again.';
-function drawShare(){if(!shareBox||!ask.open||!shareBox.isConnected)return;const b=board(),out=[],only=shareBox.dataset.only,old=shareBox.querySelector('#mail'),typed=old?old.value:'',had=old&&document.activeElement===old,p=(...x)=>h('p',{},...x),note=m=>{shareMsg=m;drawShare()};
+function drawShare(){if(!shareBox||!ask.open||!shareBox.isConnected)return;const b=board(),out=[],old=shareBox.querySelector('#mail'),typed=old?old.value:'',had=old&&document.activeElement===old,p=(...x)=>h('p',{},...x),note=m=>{shareMsg=m;drawShare()};
   const run=async f=>{if(ask._busy)return;ask._busy=true;shareMsg='';ask.classList.add('busy');let m='';try{m=await f()||''}catch(e){console.error(e);m=why(e)}ask._busy=false;ask.classList.remove('busy');note(m)};
   const mail=(label,fn)=>{const i=h('input',{class:'fld',id:'mail',type:'email','aria-label':'Their Google email',placeholder:'Their Google email',autocomplete:'off',autocapitalize:'off',value:typed}),go=e=>{e.preventDefault();const v=i.value.trim().toLowerCase();if(!okMail(v))return note('Type a full email address, such as name@gmail.com.');if(v===me())return note('That’s you. Type the other person’s email.');if(people().includes(v))return note('They’re already invited.');run(async()=>{const m=await fn(v),x=$('#mail');if(x)x.value='';return m})};
     return h('form',{class:'invite',onsubmit:go,novalidate:true},i,h('button',{class:'btn pri'},label))};
   if(netErr)out.push(p('Can’t reach the sharing service. Check your internet connection, then reload the page.'));
-  else if(!net||user===undefined)out.push(p('Connecting…'));
-  else if(!user)out.push(p(only?'Whiteboards you share or were invited to show up on any device once you sign in.':'Only people you invite can open it, and they sign in with their own Google account. Your other whiteboards stay private in this browser.'),h('button',{class:'btn pri',onclick:()=>doSign(note)},'Sign in with Google'));
+  else if(!net||!user)out.push(p('Connecting…'));
   else if(noRules)out.push(h('h3',{},'Sharing isn’t switched on yet'),p(RULESMSG),p(h('a',{href:RULES,target:'_blank',rel:'noopener'},'Open the rules page')));
-  else if(only)out.push(p(boards().list.some(b=>b.cloud)?'You’re signed in. Your shared whiteboards are in the list under the whiteboard’s name.':'You’re signed in. Nothing is shared with you yet.'));
-  else if(!b.cloud)out.push(p('Type the email of the person to share this with. It has to be the one they use with Google. You can add more people after.'),mail('Share',shareNow),p('You’ll both see changes as they happen. Your other whiteboards stay private in this browser.'));
+  else if(!b.cloud)out.push(p('This whiteboard isn’t in your account yet, so it can’t be shared. It moves there as soon as the connection is back.'));
   else if(!C.meta)out.push(p('Connecting…'));
+  else if(!shared())out.push(p('Type the email of the person to share this with. It has to be the one they use with Google. You can add more people after.'),mail('Share',async v=>{await net.invite(C.cid,v);return`Shared with ${v}. Now send them the link.`}),p('You’ll both see changes as they happen. Your other whiteboards stay private.'));
   else{const own=C.meta.owner===user.uid,link=location.origin+location.pathname+'#board='+C.cid;
     out.push(h('ul',{class:'folk'},people().map(e=>h('li',{},h('span',{},e,h('small',{},[e===me()&&'You',e===C.meta.ownerEmail&&'Owner'].filter(Boolean).join(', '))),own&&e!==me()&&h('button',{class:'btn bad','aria-label':'Remove '+e,onclick:ev=>{const x=ev.currentTarget;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove them?';return}run(async()=>{await net.uninvite(C.cid,e);return`${e} can’t open this whiteboard anymore.`})}},'Remove')))));
     if(own)out.push(mail('Invite',async v=>{await net.invite(C.cid,v);return`${v} is invited. Now send them the link.`}));
@@ -1059,18 +1128,13 @@ function drawShare(){if(!shareBox||!ask.open||!shareBox.isConnected)return;const
     out.push(h('h3',{},'Link to send'),h('div',{class:'invite'},li,h('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(link);note('Link copied.')}catch(e){li.focus();li.select();note('Press Copy to copy the selected link.')}}},'Copy link')),h('p',{class:'hint'},'The app doesn’t send emails, so send the link yourself. It only opens for the people listed here.'));
     out.push(own?h('button',{class:'btn bad',onclick:askStop},'Stop sharing…'):h('button',{class:'btn bad',onclick:askLeave},'Leave this whiteboard…'))}
   const st=h('p',{class:'msg',role:'status'},shareMsg);out.splice(noRules||!user?out.length:Math.min(out.length,2),0,shareMsg&&st);
-  if(user)out.push(h('p',{class:'hint acct'},`Signed in as ${me()} `,h('button',{onclick:()=>{ask.close();say('Sign out of sharing?',[p('Shared whiteboards leave this browser until you sign in again. They stay online for everyone on them. Private whiteboards stay here.')],'Sign out',signOutHere)}},'Sign out')));
   shareBox.replaceChildren(...out.filter(Boolean));if(had&&$('#mail'))$('#mail').focus()}
-// Puts this whiteboard online. The private copy goes only once everything has arrived.
-async function shareNow(email){if(S.tiles.concat(S.sections).some(o=>JSON.stringify(o).length>19e4))return'One tile has very long notes. Shorten them first, then share.';leave();const old=board(),d=reid(S),cid=net.newId();busy.add(cid);
-  try{await net.create(cid,{name:old.name,font:d.font,size:d.size,members:[email]},sets(d))}catch(e){busy.delete(cid);throw e}
-  const id=uid(),v=store.get(vkey(old.id));store.set(bkey(id),JSON.stringify(d));if(v)store.set(vkey(id),v);editBoards(x=>{const i=x.list.findIndex(b=>b.id===old.id);x.list.splice(i,1,{...old,id,cloud:cid,own:true})});store.del(bkey(old.id));store.del(vkey(old.id));busy.delete(cid);enter(id);return`Shared with ${email}. Now send them the link.`}
 const hold=t=>{ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},t)));ask._busy=true;if(!ask.open)ask.showModal();return()=>{ask._busy=false;ask.close()}};
-function askStop(){ask.close();say('Stop sharing this whiteboard?',[h('p',{},'Everyone else loses access right away. You keep a private copy in this browser.')],'Stop sharing',()=>takeDown(true))}
-async function takeDown(keep){leave();const b=board(),done=hold(keep?'Stopping…':'Deleting…');flush();busy.add(b.cloud);const copy=reid(S);C.ready=false;
-  try{await net.destroy(b.cloud);const id=keep?addBoard(b.name,copy):'';if(keep){const v=store.get(vkey(b.id));if(v)store.set(vkey(id),v)}closeCloud();forget(b);enter(id||boards().list[0].id);done();toast(keep?`“${short(b.name,30)}” is private again`:`Deleted “${short(b.name,30)}” for everyone`)}
-  catch(e){console.error(e);done();closeCloud();openCloud();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}busy.delete(b.cloud)}
-function askLeave(){if(ask.open)ask.close();const b=board();say(`Leave “${short(b.name,40)}”?`,[h('p',{},'It goes away for you and stays for everyone else. The owner can invite you again.')],'Leave',async()=>{leave();const done=hold('Leaving…');busy.add(b.cloud);try{await net.leaveBoard(b.cloud);C.ready=false;closeCloud();forget(b);enter(boards().list[0].id);done();toast(`You left “${short(b.name,30)}”`)}catch(e){done();toast('That didn’t go through. '+why(e))}busy.delete(b.cloud)})}
+function askStop(){ask.close();say('Stop sharing this whiteboard?',[h('p',{},'Everyone else loses access right away. It stays in your account, private to you.')],'Stop sharing',async()=>{const done=hold('Stopping…'),cid=C.cid;try{await net.onlyMe(cid);done();toast(`“${short(board().name,30)}” is private again`)}catch(e){done();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}})}
+async function takeDown(){leave();const b=board(),done=hold('Deleting…');flush();busy.add(b.cloud);C.ready=false;
+  try{await net.destroy(b.cloud);removeHere(b);done();toast(`Deleted “${short(b.name,30)}” for everyone`)}
+  catch(e){console.error(e);busy.delete(b.cloud);done();closeCloud();openCloud();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}}
+function askLeave(){if(ask.open)ask.close();const b=board();say(`Leave “${short(b.name,40)}”?`,[h('p',{},'It goes away for you and stays for everyone else. The owner can invite you again.')],'Leave',async()=>{leave();const done=hold('Leaving…');busy.add(b.cloud);try{await net.leaveBoard(b.cloud);removeHere(b);done();toast(`You left “${short(b.name,30)}”`)}catch(e){done();toast('That didn’t go through. '+why(e))}busy.delete(b.cloud)})}
 
 /* ---------- who does what ---------- */
 function give(ids,who){ids.forEach(i=>{const t=T(i);if(t)t.who=who});commit();if(dlg.open)drawFocus()}
@@ -1078,11 +1142,15 @@ function giveMenu(ids,x,y){const now=new Set(ids.map(i=>T(i)?.who||''));menu(x,y
 function onlyMine(){const on=filter==='@me';findIn.value=filter=on?'':'@me';document.body.classList.toggle('finding',!on);render()}
 $('#shareBtn').append(ic('people'),h('span',{class:'t'},'Share'));$('#shareBtn').addEventListener('click',openShare);
 addEventListener('hashchange',readHash);
-addEventListener('offline',()=>{if(shared())toast('You’re offline. Keep going, your changes will sync when you’re back.')});addEventListener('online',()=>{if(shared())toast('Back online')});
+addEventListener('offline',()=>{if(C.cid)toast('You’re offline. Keep going, your changes will sync when you’re back.')});addEventListener('online',()=>{if(C.cid)toast('Back online')});
 
 /* ---------- backup ---------- */
-async function backup(){write();const all=boards().list.filter(b=>!b.cloud||store.get(bkey(b.id))).map(b=>({name:b.name,created:b.created,current:b.id===boardId,...(b.id===boardId?S:readBoard(b.id)||EMPTY())}));const d=new Date(),name=`brain-dump-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,txt=JSON.stringify({app:'brain-dump',version:VERSION,format:2,saved:d.toISOString(),boards:all,templates:templates()},null,1);
-  const mark=()=>{store.set(BKEY,Date.now());render();toast(all.length>1?'Backup file saved, with all your whiteboards. Load it on any device from this menu.':'Backup file saved. Load it on any device from this menu.')};
+async function backup(){write();let missed=0;const all=[],tpl=[];
+  // Boards in the account are read fresh, because the copy here may be old or missing.
+  for(const b of boards().list){let d=b.id===boardId?S:readBoard(b.id);if(b.cloud&&b.id!==boardId)try{d=await fetchBoard(b.cloud)}catch(e){if(!store.get(bkey(b.id)))d=null}if(d)all.push({name:b.name,created:b.created,current:b.id===boardId,...d});else missed++}
+  for(const t of templates())try{tpl.push(t.data?t:{id:t.id,name:t.name,data:await fetchBoard(t.cid)})}catch(e){missed++}
+  const d=new Date(),name=`brain-dump-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,txt=JSON.stringify({app:'brain-dump',version:VERSION,format:2,saved:d.toISOString(),boards:all,templates:tpl},null,1);
+  const mark=()=>{store.set(BKEY,Date.now());render();toast(missed?`Backup file saved, but ${missed===1?'one whiteboard or template':missed+' whiteboards or templates'} couldn’t be reached. Try again when you’re online.`:all.length>1?'Backup file saved, with all your whiteboards. Load it on any device from this menu.':'Backup file saved. Load it on any device from this menu.')};
   if(coarse.matches&&navigator.canShare){try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});mark();return}}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);mark()}
 // Reads both kinds of backup: version 1.0 files hold one board, later ones hold every board and template.
@@ -1090,16 +1158,20 @@ function readBackup(o){if(!o||typeof o!=='object')throw Error('This isn’t a Br
   if(o.format>2)throw Error('This backup came from a newer version of Brain dump.');const nm=v=>typeof v==='string'&&v.trim()?v.trim().slice(0,80):'Whiteboard';const b=o.boards.map(x=>({name:nm(x&&x.name),current:!!(x&&x.current),data:clean(x)}));if(!b.length)throw Error('This backup is empty.');
   return{boards:b,templates:(Array.isArray(o.templates)?o.templates:[]).flatMap(t=>{try{return[{id:uid(),name:nm(t.name),created:Date.now(),data:clean(t.data)}]}catch(e){return[]}})}}
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{n=readBackup(JSON.parse(await f.text()))}catch(x){toast(x instanceof SyntaxError?'That file isn’t a Brain dump backup.':x.message);return}
-  leave();const l=n.boards,one=l.length===1,tiles=l.reduce((a,b)=>a+b.data.tiles.length,0),have=boards().list.filter(b=>!b.cloud),old=have.reduce((a,b)=>a+(b.n||0),0),what=one?plural(tiles,'tile'):`${plural(l.length,'whiteboard')} and ${plural(tiles,'tile')}`;
-  const addT=()=>{const t=templates(),k=new Set(t.map(x=>x.name+JSON.stringify([x.data.sections.map(s=>s.name),x.data.tiles.map(q=>q.text)]))),add=n.templates.filter(x=>!k.has(x.name+JSON.stringify([x.data.sections.map(s=>s.name),x.data.tiles.map(q=>q.text)])));if(add.length)store.set(TKEY,JSON.stringify([...t,...add]))};
+  leave();const l=n.boards,one=l.length===1,tiles=l.reduce((a,b)=>a+b.data.tiles.length,0),have=boards().list.filter(b=>online()?b.own:!b.cloud),old=have.reduce((a,b)=>a+(b.n||0),0),what=one?plural(tiles,'tile'):`${plural(l.length,'whiteboard')} and ${plural(tiles,'tile')}`;
+  const addT=()=>{const t=templates(),k=new Set(t.filter(x=>x.data).map(x=>x.name+JSON.stringify([x.data.sections.map(s=>s.name),x.data.tiles.map(q=>q.text)]))),add=n.templates.filter(x=>!k.has(x.name+JSON.stringify([x.data.sections.map(s=>s.name),x.data.tiles.map(q=>q.text)]))&&!t.some(y=>y.cid&&y.name===x.name));if(online())add.forEach(x=>addTemplate(x.name,reid(x.data)));else if(add.length)setLocalTpl([...localTpl(),...add])};
   const add=()=>{const z=snapAll(),names=new Set(have.map(b=>b.name)),ids=l.map(b=>{let m=b.name,i=2;while(names.has(m))m=`${b.name} (${i++})`;names.add(m);return addBoard(m,reid(b.data))});addT();enter(ids[Math.max(0,l.findIndex(b=>b.current))]);toast(`Added ${what}`,'Undo',()=>putBack(z),12000)};
+  // In an account, a backup is only ever added, so loading one can't wipe boards on other devices. An empty board it lands on is replaced.
+  if(online()){const b=board(),blank=have.length===1&&b.own&&!b.shared&&!S.tiles.length&&!S.sections.length&&!S.stamps.length,names=new Set(have.filter(q=>!blank||q!==have[0]).map(q=>q.name)),put1=()=>{leave();const ids=l.map(q=>{const base=one&&q.name==='Loaded board'?'Brain dump':q.name;let m=base,i=2;while(names.has(m))m=`${base} (${i++})`;names.add(m);return addBoard(m,reid(q.data))});addT();enter(ids[Math.max(0,l.findIndex(q=>q.current))]);if(blank){forget(b);scrap(b.cloud,null,b);drawName()}
+      toast(`Added ${what}`,...(blank?[]:['Undo',()=>{leave();ids.forEach(id=>{const q=boards().list.find(q=>q.id===id);if(q){scrap(q.cloud,readBoard(id),q);forget(q)}});enter(boards().list.some(q=>q.id===b.id)?b.id:firstBoard())}]),12000)};
+    return blank?put1():say('Load this backup?',[h('p',{},`It holds ${what}. ${one?'It becomes a new whiteboard':'They become new whiteboards'} next to the ones you have.`)],one?'Add as a new whiteboard':'Add as new whiteboards',put1)}
   const swap=()=>{const z=snapAll();have.forEach(b=>{store.del(bkey(b.id));store.del(vkey(b.id))});const kept=boards().list.filter(b=>b.cloud);store.set(IKEY,JSON.stringify({cur:null,list:[]}));
     const list=l.map((b,i)=>{const id=i?uid():'main';store.set(bkey(id),JSON.stringify(b.data));return{id,name:one&&b.name==='Loaded board'?'Brain dump':b.name,created:Date.now()}});store.set(IKEY,JSON.stringify({cur:list[0].id,list:[...list,...kept]}));addT();list.forEach((b,i)=>{b.n=l[i].data.tiles.length;b.first=b.n?Math.min(...l[i].data.tiles.map(t=>t.created)):0});store.set(IKEY,JSON.stringify({cur:list[0].id,list:[...list,...kept]}));enter(list[Math.max(0,l.findIndex(b=>b.current))].id);toast(`Loaded ${what}`,'Undo',()=>putBack(z),12000)};
   if(!have.length)return add();if(have.length===1&&have[0].id===boardId&&!S.tiles.length&&!S.sections.length&&!S.stamps.length)return swap();
   say('Load this backup?',[h('p',{},`It holds ${what}. Add it next to what you have, or replace ${have.length>1?`all ${have.length} of your whiteboards`:'your whiteboard'} (${plural(old,'tile')}).${boards().list.some(b=>b.cloud)?' Shared whiteboards stay as they are.':''}`)],one?'Add as a new whiteboard':'Add as new whiteboards',add,['Replace mine',swap])});
 function say(title,body,yes,fn,alt){ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},title),...body,h('div',{class:'acts'},fn&&h('button',{class:'btn',onclick:()=>ask.close()},'Cancel'),alt&&h('button',{class:'btn',onclick:()=>{ask.close();alt[1]()}},alt[0]),h('button',{class:'btn pri',onclick:()=>{ask.close();fn&&fn()}},yes))));ask.showModal();ask.firstChild.focus()}
 function help(){const t=coarse.matches;say('How it works',[h('ul',{},(t?['Type in the bar at the bottom. Each thought becomes a tile.','Tap a tile to open it and break it into subtasks.','Press and hold a tile for quick actions, such as moving it to a section.','Switch to the board from the menu at the top right to drag tiles around.']:
-  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. Everything else is saved in this browser only, so save a backup file to move it or keep it safe.']).map(x=>h('li',{},x)))],'Got it')}
+  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
 
 /* ---------- focus view ---------- */
 let openId=null;
@@ -1187,10 +1259,10 @@ function size(){const v=visualViewport,kb=v?Math.max(0,innerHeight-v.height-v.of
   $('#helloP').textContent=small()?'Type below, one thought at a time. Don’t sort yet, just get it out.':'Just start typing. Press Enter after each thought. Don’t sort yet, just get it out.'}
 if(window.visualViewport){visualViewport.addEventListener('resize',size);visualViewport.addEventListener('scroll',()=>{size();if(visualViewport.scale===1)scrollTo(0,0)})}
 addEventListener('resize',()=>{size()});coarse.addEventListener('change',size);
-addEventListener('pagehide',()=>{if(draft)endDraft(true);if(saveT)write();saveView();noteUnsent()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT)write();noteUnsent()}});
-addEventListener('storage',e=>{if(e.key===IKEY){const l=boards().list;if(!l.some(b=>b.id===boardId))enter(l[0].id);else drawName();return}if(e.key!==bkey(boardId)||!e.newValue||board().cloud)return;try{S=clean(JSON.parse(e.newValue));last=JSON.stringify(S);undoS=[];redoS=[];if(dlg.open&&!T(openId))dlg.close();render()}catch(x){}});
+addEventListener('pagehide',()=>{if(gone||canShare&&!user)return;if(draft)endDraft(true);if(saveT)write();saveView();noteUnsent()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!gone){if(saveT)write();noteUnsent()}});
+addEventListener('storage',e=>{if(gone||canShare&&!user)return;if(e.key===IKEY){const l=boards().list;if(!l.some(b=>b.id===boardId))enter(l[0].id);else drawName();return}if(e.key!==bkey(boardId)||!e.newValue||board().cloud)return;try{S=clean(JSON.parse(e.newValue));last=JSON.stringify(S);undoS=[];redoS=[];if(dlg.open&&!T(openId))dlg.close();render()}catch(x){}});
 load();size();let m0=innerWidth<=700?'list':'board';try{const v=readJ(vkey(boardId));if(v&&[v.x,v.y,v.z].every(Number.isFinite)){V={x:v.x,y:v.y,z:v.z};m0=v.mode==='list'?'list':'board';grid=v.grid!==false}}catch(e){}
-drawGrid();setView(m0);drawName();write();readHash();openCloud();if(canShare&&!C.cid&&store.get(SKEY))loadNet();
+drawGrid();setView(m0);drawName();write();readHash();if(canShare){drawGate();loadNet();if(navigator.serviceWorker)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v='+VERSION).catch(()=>{}))}
 // Tile heights depend on the font, so measure again once the built-in fonts are decoded.
 if(document.fonts&&document.fonts.load)Promise.all(Object.values(FONTS).slice(1).map(f=>document.fonts.load('600 15px '+f[1].split(',')[0]))).then(()=>{els.forEach(e=>e._ss=null);render();mark(true)}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

@@ -1,10 +1,10 @@
-// The online half of sharing: Google sign-in and live whiteboards in Firestore.
-// index.html loads the built file (../share.js) only when someone uses sharing. Build it with: npm run build
+// The online half: Google sign-in, and whiteboards that live in Firestore.
+// index.html loads the built file (../share.js) in the web version. Build it with: npm run build
 import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged } from 'firebase/auth';
 import {
   initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, query, where, onSnapshot, getDocs, setDoc, updateDoc, deleteDoc, writeBatch,
+  collection, doc, query, where, onSnapshot, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch,
   arrayUnion, arrayRemove, serverTimestamp, waitForPendingWrites, terminate, clearIndexedDbPersistence,
 } from 'firebase/firestore';
 
@@ -55,10 +55,12 @@ export function signIn() {
   return signInWithPopup(auth, google);
 }
 
-// Sends what is still waiting, then signs out and wipes the offline copy from this browser.
+// True once every edit made here has reached the database.
+export const settled = ms => within(waitForPendingWrites(db), ms).then(() => true, () => false);
+
+// Signs out and wipes the offline copy from this browser.
 export async function leaveAccount() {
   stopLists();
-  await within(waitForPendingWrites(db), 4000).catch(() => {});
   await signOut(auth);
   await terminate(db).catch(() => {});
   await clearIndexedDbPersistence(db).catch(() => {});
@@ -83,15 +85,17 @@ const flying = new Map();
 const listeners = new Set();
 
 // onItems gets a Map of id to {kind, data, by}, or null for a deleted one. The first call holds everything.
-export function openBoard(id, { onMeta, onItems, onError }) {
+// An empty answer from the offline copy only counts when the board really is new here, or blank() says there's nothing to lose.
+export function openBoard(id, { onMeta, onItems, onError, blank }) {
   const now = new Map();
-  let first = true, over = false;
+  let first = true, over = false, fresh = false, idle = false;
   const stops = [];
   const stop = () => { over = true; listeners.delete(entry); stops.forEach(f => f()); };
   const fail = e => { if (!over) { stop(); onError(e.code || 'unknown'); } };
   const entry = { id, landed: ids => { if (!first && !over) onItems(new Map(ids.map(k => [k, now.get(k) || null])), false); } };
+  const begin = () => { first = false; onItems(new Map(now), true); };
   listeners.add(entry);
-  stops.push(onSnapshot(boardDoc(id), snap => { if (snap.exists()) onMeta(snap.data()); else if (!snap.metadata.fromCache) fail({ code: 'not-found' }); }, fail));
+  stops.push(onSnapshot(boardDoc(id), snap => { if (snap.exists()) { fresh = snap.metadata.hasPendingWrites; onMeta(snap.data()); if (first && idle && fresh) begin(); } else if (!snap.metadata.fromCache) fail({ code: 'not-found' }); }, fail));
   stops.push(onSnapshot(itemsOf(id), { includeMetadataChanges: true }, snap => {
     const changed = [];
     snap.docChanges().forEach(c => {
@@ -99,9 +103,8 @@ export function openBoard(id, { onMeta, onItems, onError }) {
       if (c.type === 'removed') now.delete(c.doc.id); else now.set(c.doc.id, c.doc.data());
     });
     if (first) {
-      if (snap.metadata.fromCache && !snap.size) return;
-      first = false;
-      onItems(new Map(now), true);
+      if (snap.metadata.fromCache && !snap.size && !fresh && (navigator.onLine || !blank())) { idle = true; return; }
+      begin();
     } else {
       const ids = changed.filter(k => !flying.has(id + '/' + k));
       if (ids.length) entry.landed(ids);
@@ -132,20 +135,30 @@ export function write(id, sets, dels) {
   return Promise.all(jobs);
 }
 
-export async function create(id, { name, font, size, members }, sets) {
-  try {
-    await within(setDoc(boardDoc(id), { name, font, size, members, owner: auth.currentUser.uid, ownerEmail: myEmail(), created: serverTimestamp(), updated: serverTimestamp() }), 20000);
-    await within(write(id, sets, []), 60000);
-  } catch (e) {
-    // When the connection timed out the board may still arrive later, so its removal has to wait in line too.
-    if (e.code === 'timeout') deleteDoc(boardDoc(id)).catch(() => {}); else destroy(id).catch(() => {});
-    throw e;
-  }
+const boardData = meta => ({ ...meta, owner: auth.currentUser.uid, ownerEmail: myEmail(), created: serverTimestamp(), updated: serverTimestamp() });
+// A new board. Works offline: both parts wait in line, board first, because the rules need it to accept its items.
+export const put = (id, meta, sets) => Promise.all([setDoc(boardDoc(id), boardData(meta)), write(id, sets, [])]);
+// Copies a board into the account and returns only when the database has it all. Safe to repeat after an interruption.
+export async function upload(id, meta, sets, exists) {
+  let extra = [];
+  if (exists) {
+    const keep = new Set(sets.map(s => s[0]));
+    extra = (await within(getDocs(itemsOf(id)), 20000)).docs.map(d => d.id).filter(k => !keep.has(k));
+  } else await within(setDoc(boardDoc(id), boardData(meta)), 20000);
+  await within(write(id, sets, extra), 60000);
 }
+export async function fetchBoard(id) {
+  const [meta, items] = await within(Promise.all([getDoc(boardDoc(id)), getDocs(itemsOf(id))]), 15000);
+  if (!meta.exists() || (items.metadata.fromCache && !items.size)) throw Object.assign(Error('Not available'), { code: 'unavailable' });
+  return { meta: meta.data(), items: new Map(items.docs.map(d => [d.id, d.data()])) };
+}
+// Deletes a private board whose items are known. Works offline.
+export const scrap = (id, ids) => Promise.all([write(id, [], ids), deleteDoc(boardDoc(id))]);
 const change = (id, patch) => updateDoc(boardDoc(id), { ...patch, updated: serverTimestamp() });
 export const setMeta = change;
 export const invite = (id, email) => within(change(id, { members: arrayUnion(email) }), 20000);
 export const uninvite = (id, email) => within(change(id, { members: arrayRemove(email) }), 20000);
+export const onlyMe = id => within(change(id, { members: [] }), 20000);
 export const leaveBoard = id => within(change(id, { members: arrayRemove(myEmail()) }), 20000);
 
 // Everyone else loses access first. The board goes last, because the rules need it to allow deleting its items.
