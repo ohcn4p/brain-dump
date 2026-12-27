@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// Who can see and change shared whiteboards. The database enforces this itself,
+// so it holds no matter what app or script someone uses.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in with Google, which has confirmed the email address.
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function owns(board) { return signedIn() && board.owner == request.auth.uid; }
+    function invited(board) { return signedIn() && myEmail() in board.members; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    function validBoard(b) {
+      return b.keys().hasOnly(['name', 'owner', 'ownerEmail', 'members', 'font', 'size', 'created', 'updated'])
+        && b.name is string && b.name.size() > 0 && b.name.size() <= 80
+        && b.members is list && b.members.size() <= 20
+        && b.get('font', null) in [null, 'standard', 'inter', 'figtree', 'nunito', 'patrick', 'caveat', 'lora', 'courier', 'anton']
+        && (b.get('size', null) == null || (b.size is number && b.size >= 10 && b.size <= 60))
+        && b.created is timestamp && b.updated == request.time;
+    }
+
+    match /boards/{boardId} {
+      allow read: if owns(resource.data) || invited(resource.data);
+
+      allow create: if signedIn()
+        && validBoard(request.resource.data)
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.ownerEmail == myEmail();
+
+      allow update: if validBoard(request.resource.data)
+        && !changed().hasAny(['owner', 'ownerEmail', 'created'])
+        && (
+          // The owner decides who is invited.
+          owns(resource.data)
+          // Invited people can rename the board and change its text style.
+          || (invited(resource.data) && changed().hasOnly(['name', 'font', 'size', 'updated']))
+          // Invited people can also leave, which removes only themselves.
+          || (invited(resource.data) && changed().hasOnly(['members', 'updated'])
+              && request.resource.data.members == resource.data.members.removeAll([myEmail()]))
+        );
+
+      allow delete: if owns(resource.data);
+
+      // Each tile, section and stamp is its own document, so two people can work at once.
+      match /items/{itemId} {
+        function board() { return get(/databases/$(database)/documents/boards/$(boardId)).data; }
+        function member() { return signedIn() && (board().owner == request.auth.uid || myEmail() in board().members); }
+
+        allow read, delete: if member();
+        allow create, update: if member()
+          && request.resource.data.keys().hasOnly(['kind', 'data', 'by', 'at'])
+          && request.resource.data.kind in ['tile', 'section', 'stamp']
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 200000
+          && request.resource.data.by == myEmail()
+          && request.resource.data.at == request.time;
+      }
+    }
+
+    // Nothing else in the database can be read or written.
+    match /{path=**} { allow read, write: if false; }
+  }
+}

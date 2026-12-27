@@ -1,0 +1,25 @@
+import {initializeTestEnvironment as init,assertFails as no,assertSucceeds as yes} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,deleteDoc,collection,query,where,getDocs,serverTimestamp as now} from 'firebase/firestore';
+import fs from 'fs';
+const env=await init({projectId:'demo-brain-dump',firestore:{host:'127.0.0.1',port:8787,rules:fs.readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')}});
+const who=(uid,email,o={})=>env.authenticatedContext(uid,{email,email_verified:true,firebase:{sign_in_provider:'google.com'},...o}).firestore();
+const own=who('o1','owner@example.com'),pal=who('p1','Pal@Example.com'),str=who('s1','stranger@example.com'),out=env.unauthenticatedContext().firestore();
+const fake=who('f1','pal@example.com',{email_verified:false}),pw=who('w1','pal@example.com',{firebase:{sign_in_provider:'password'}});
+let n=0,bad=0;const t=async(m,p)=>{n++;try{await p}catch(e){bad++;console.log('FAIL',m,String(e.message).slice(0,160))}};
+const B=(o={})=>({name:'Home',owner:'o1',ownerEmail:'owner@example.com',members:['pal@example.com'],created:now(),updated:now(),...o}),b=d=>doc(d,'boards/b1'),it=(d,i='t1')=>doc(d,'boards/b1/items/'+i),I=(by,o={})=>({kind:'tile',data:'{"text":"hi"}',by,at:now(),...o});
+await t('stranger cannot create a board owned by someone else',no(setDoc(b(str),B())));
+await t('signed out cannot create',no(setDoc(b(out),B())));
+await t('owner creates',yes(setDoc(b(own),B())));
+await t('owner reads',yes(getDoc(b(own))));await t('invited reads, any letter case',yes(getDoc(b(pal))));
+for(const[m,d]of[['stranger',str],['signed out',out],['unverified email',fake],['password sign-in',pw]]){await t(m+' cannot read board',no(getDoc(b(d))));await t(m+' cannot read items',no(getDocs(collection(d,'boards/b1/items'))));await t(m+' cannot write items',no(setDoc(it(d),I('pal@example.com'))));await t(m+' cannot delete',no(deleteDoc(b(d))));await t(m+' cannot invite self',no(updateDoc(b(d),{members:['pal@example.com','stranger@example.com'],updated:now()})))}
+await t('owner adds item',yes(setDoc(it(own),I('owner@example.com'))));await t('invited edits item',yes(setDoc(it(pal),I('pal@example.com',{data:'{"text":"yo"}'}))));await t('invited reads items',yes(getDocs(collection(pal,'boards/b1/items'))));
+await t('cannot sign an edit as someone else',no(setDoc(it(pal),I('owner@example.com'))));await t('unknown kind refused',no(setDoc(it(pal),I('pal@example.com',{kind:'x'}))));await t('oversized item refused',no(setDoc(it(pal),I('pal@example.com',{data:'x'.repeat(200001)}))));await t('extra fields refused',no(setDoc(it(pal),I('pal@example.com',{z:1}))));
+await t('invited renames',yes(updateDoc(b(pal),{name:'Our home',updated:now()})));await t('invited cannot invite others',no(updateDoc(b(pal),{members:['pal@example.com','stranger@example.com'],updated:now()})));await t('invited cannot take ownership',no(updateDoc(b(pal),{owner:'p1',updated:now()})));await t('invited cannot delete board',no(deleteDoc(b(pal))));
+await t('invited cannot sneak a change in while leaving',no(updateDoc(b(pal),{members:[],name:'x',updated:now()})));
+await t('owner cannot hand over owner field',no(updateDoc(b(own),{owner:'p1',updated:now()})));
+const L=(d,...w)=>getDocs(query(collection(d,'boards'),where(...w)));
+await t('own list',yes(L(own,'owner','==','o1')));await t('shared-with-me list',yes(L(pal,'members','array-contains','pal@example.com')));await t('cannot list everything',no(getDocs(collection(str,'boards'))));await t('cannot list by other email',no(L(str,'members','array-contains','pal@example.com')));
+await t('owner removes invited',yes(updateDoc(b(own),{members:[],updated:now()})));await t('removed person loses board',no(getDoc(b(pal))));await t('removed person loses items',no(getDocs(collection(pal,'boards/b1/items'))));await t('removed person cannot write',no(setDoc(it(pal),I('pal@example.com'))));
+await t('owner invites two',yes(updateDoc(b(own),{members:['pal@example.com','x@example.com'],updated:now()})));await t('invited cannot remove someone else',no(updateDoc(b(pal),{members:['pal@example.com'],updated:now()})));await t('invited leaves',yes(updateDoc(b(pal),{members:['x@example.com'],updated:now()})));
+await t('other collections closed',no(setDoc(doc(own,'other/x'),{a:1})));await t('owner deletes item',yes(deleteDoc(it(own))));await t('owner deletes board',yes(deleteDoc(b(own))));await t('items closed after board is gone',no(getDocs(collection(own,'boards/b1/items'))));
+console.log(n-bad+' of '+n+' passed');await env.cleanup();process.exit(bad?1:0);
