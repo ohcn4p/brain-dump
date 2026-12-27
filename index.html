@@ -213,6 +213,26 @@ body.dumping #dock{background:rgba(24,33,66,.86);color:#fff;--soft:#b4bfdf;--lin
 body.dumping #dock{bottom:auto;z-index:18;top:calc(var(--vvh)*.42);max-width:620px}
 .gone{color:#eef2ff;position:absolute;left:20px;right:20px;top:calc(var(--vvh)*.42 - 30px);font:600 19px/1.3 var(--round);pointer-events:none;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* sharing */
+#gate{position:absolute;inset:0;z-index:17;display:grid;place-items:center;text-align:center;padding:80px 24px;background:var(--board);overflow:auto}
+#gate h1{font:700 clamp(24px,4vw,34px)/1.15 var(--round);margin:0 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+#gate p{margin:0 auto 20px;max-width:44ch;color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+#gate .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.pri{color:var(--on-accent)}
+body.gated :is(#bar,#dock,#zoom,#done,#modehint){display:none}
+.say a{color:var(--accent);overflow-wrap:anywhere}
+.say h3{font-size:14px;margin:18px 0 6px}
+.busy .share,.busy .acts{opacity:.5;pointer-events:none}
+.invite{display:flex;gap:8px;margin:0 0 10px}.invite .fld{flex:1;min-width:0}.invite .btn{white-space:nowrap}.invite .btn:not(.pri){border:1px solid var(--line)}
+.say .folk{list-style:none;padding:0;margin:0 0 12px}
+.say .folk li{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;border-bottom:1px solid var(--line)}
+.folk span{flex:1;min-width:0;overflow-wrap:anywhere}.folk small{color:var(--soft);display:block}
+.share .msg{font-weight:600}
+.acct{margin-top:16px!important;overflow-wrap:anywhere}.acct button{text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.meta .who{font-weight:650;border-radius:6px;padding:0 6px 0 4px;margin-left:-2px;background:hsl(var(--h),45%,var(--t-sub));color:hsl(var(--h),var(--t-s),var(--t-l));max-width:100%}
+.meta .who i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ping{animation:ready .8s ease 2}
+
 /* list */
 #list{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(68px + var(--top)) 14px calc(96px + var(--bot));background:var(--board)}
 #list .in{max-width:640px;margin:0 auto}
@@ -312,7 +332,7 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 @media (max-width:700px){
   #bar{left:0;right:0;top:0;width:auto;justify-content:flex-end;gap:6px;padding:calc(10px + var(--top)) 12px 8px;background:none;box-shadow:none;border-radius:0;pointer-events:none}
   #bar>*{pointer-events:auto}body.list #bar{background:var(--board)}
-  .tb{height:40px;min-width:40px;background:var(--panel);box-shadow:var(--shadow);border-radius:12px}.tb .t,#grip,#minBtn,#linkBtn,#textBtn,#stampBtn{display:none}
+  .tb{height:40px;min-width:40px;background:var(--panel);box-shadow:var(--shadow);border-radius:12px}.tb .t,#grip,#minBtn,#linkBtn,#textBtn,#stampBtn,#shareBtn{display:none}
   #name{z-index:21;height:40px;max-width:calc(100vw - 218px);font-size:16px;padding:0 8px 0 12px}body.finding #name{display:none}
   #find{display:none}#findBtn{display:flex}
   body.finding #find{display:flex;flex:1;width:auto;height:40px;background:var(--panel);box-shadow:var(--shadow)}
@@ -361,12 +381,14 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
   <button class="tb" id="textBtn" title="Font and text size" aria-label="Font and text size"></button>
   <button class="tb" id="stampBtn" title="Stamp emojis" aria-label="Stamp emojis"></button>
   <button class="tb" id="gridBtn" title="Grid: tiles snap into line"></button>
+  <button class="tb" id="shareBtn" title="Share this whiteboard" aria-label="Share"></button>
   <button class="tb" id="secBtn" title="Add a section" aria-label="Add a section"></button>
   <button class="tb" id="doneBtn" aria-expanded="false" title="Show or hide finished tiles"></button>
   <button class="tb" id="bakBtn" title="Save or load a backup"></button>
   <button class="tb" id="menuBtn" title="More" aria-label="More"></button>
   <button class="tb" id="minBtn"></button>
 </div>
+<div id="gate" hidden></div>
 <div id="dump"><canvas></canvas><button class="btn" id="dumpAsk"></button><button class="btn" id="dumpEnd">Back to the board</button><h1>Get it all out</h1><p></p><div id="starter"><div aria-live="polite"></div><button id="nextQ">Another question</button><button id="noQ">Turn questions off</button></div></div>
 <div id="modehint" hidden><span></span><button>Cancel</button></div>
 <div id="zoom"></div>
@@ -380,8 +402,8 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 'use strict';
 const KEY='braindump.board', VKEY='braindump.view', BKEY='braindump.lastBackup', NKEY='braindump.nudged', IKEY='braindump.boards', TKEY='braindump.templates', UKEY='braindump.ui';
 // Goes up by 0.0001 with every change. Add a line to NEWS each time.
-const VERSION='1.0002';
-const NEWS=[['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
+const VERSION='1.0003';
+const NEWS=[['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
 const W=180, GAP=12, PAD=20, HEAD=40, G=20, LOOSE=42;
 const HUES=[210,140,330,268,178,14,75];
 // Section backgrounds as hue, strength and a small lightness shift. Themes set the base strength and lightness.
@@ -390,7 +412,7 @@ function tint(e,b){const c=BACKS[b];e.classList.toggle('tint',!!c);if(c){e.style
 const $=s=>document.querySelector(s);
 const vp=$('#vp'),world=$('#world'),tilesEl=$('#tiles'),secsEl=$('#secs'),dock=$('#dock'),dockIn=$('#dock input'),
   dlg=$('#focus'),ask=$('#ask'),doneEl=$('#done'),listEl=$('#list'),findIn=$('#find input'),toasts=$('#toasts');
-const P={text:'M4 7V5h12v2M10 5v14M7 19h6M15 12v-1h6v1M18 11v8M16.500 19h3',stamp:'M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.500 14c1 1.500 2.200 2 3.500 2s2.500-.500 3.500-2',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',chev:'M7 10l5 5 5-5',join:'M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a3 3 0 003 3h4',copy:'M8 8h11v11H8zM5 15V5h10',spark:'M12 4v5M12 15v5M4 12h5M15 12h5',grid:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',dump:'M12 4v10M8 10l4 4 4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4',move:'M4 12h12M11 7l5 5-5 5M20 5v14',pen:'M5 19l1-4L16 5l3 3L9 18z',check:'M5 12.5l4.5 4.5L19 7.5',sec:'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M12 8v8M8 12h8',
+const P={people:'M9 5a3 3 0 100 6 3 3 0 000-6zM3 19c0-3 2.500-5 6-5s6 2 6 5M16 5.500a3 3 0 010 5M17.500 14.500c2 .600 3.500 2.200 3.500 4.500',person:'M12 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM5 20c0-3 3-5 7-5s7 2 7 5',text:'M4 7V5h12v2M10 5v14M7 19h6M15 12v-1h6v1M18 11v8M16.500 19h3',stamp:'M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.500 14c1 1.500 2.200 2 3.500 2s2.500-.500 3.500-2',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',chev:'M7 10l5 5 5-5',join:'M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a3 3 0 003 3h4',copy:'M8 8h11v11H8zM5 15V5h10',spark:'M12 4v5M12 15v5M4 12h5M15 12h5',grid:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',dump:'M12 4v10M8 10l4 4 4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4',move:'M4 12h12M11 7l5 5-5 5M20 5v14',pen:'M5 19l1-4L16 5l3 3L9 18z',check:'M5 12.5l4.5 4.5L19 7.5',sec:'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M12 8v8M8 12h8',
   find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',board:'M4 5h7v6H4zM14 5h6v9h-6zM4 14h7v5H4z',
   more:'M5 12h.01M12 12h.01M19 12h.01',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',note:'M5 6h14M5 11h14M5 16h8',out:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
@@ -400,7 +422,9 @@ function ic(n){const s=document.createElementNS('http://www.w3.org/2000/svg','sv
 function h(tag,props,...kids){const e=document.createElement(tag);for(const k in props||{}){const v=props[k];if(v==null||v===false)continue;
   if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='class')e.className=v;else if(k==='value')e.value=v;else e.setAttribute(k,v===true?'':v)}
   e.append(...kids.flat().filter(k=>k!=null&&k!==false));return e}
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+// Ids made in a row sort in that order, which keeps sections in the same order for everyone on a shared board.
+let uidT=0;
+const uid=()=>(uidT=Math.max(uidT+1,Date.now())).toString(36)+Math.random().toString(36).slice(2,8);
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 
 /* ---------- data ---------- */
@@ -410,7 +434,8 @@ let S={v:1,tiles:[],sections:[],stamps:[],font:null,size:null}, last='', undoS=[
 const fontKey=v=>Object.hasOwn(FONTS,v)?v:null, sizeOf=v=>Number.isFinite(v)?clamp(Math.round(v),10,60):null;
 const T=id=>S.tiles.find(t=>t.id===id), sec=id=>S.sections.find(s=>s.id===id);
 const live=()=>S.tiles.filter(t=>!t.done);
-function clean(o){
+// loose keeps references to things that aren't in o, for reading a single item of a shared board.
+function clean(o,loose){
   if(!o||typeof o!=='object'||!Array.isArray(o.tiles)||!Array.isArray(o.sections))throw Error('This isn’t a Brain dump backup file.');
   if(o.v>1)throw Error('This backup came from a newer version of Brain dump.');
   const str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'',num=(v,d=0)=>Number.isFinite(v)?clamp(v,-1e6,1e6):d,when=v=>Number.isFinite(v)&&v>0&&v<8e15?v:null,seen=new Set();
@@ -420,9 +445,9 @@ function clean(o){
   const tiles=o.tiles.filter(t=>t&&typeof t==='object').map(t=>({id:id(t.id),text:str(t.text,5000),x:num(t.x),y:num(t.y),created:when(t.created)||Date.now(),done:when(t.done),notes:str(t.notes,100000),
     tags:Array.isArray(t.tags)?[...new Set(t.tags.map(g=>str(g,40)).filter(Boolean))]:[],est:Number.isFinite(t.est)&&t.est>0?Math.min(Math.round(t.est),1e5):null,
     subs:Array.isArray(t.subs)?t.subs.filter(b=>b&&typeof b==='object').map(b=>({id:id(b.id),text:str(b.text,2000),created:when(b.created)||Date.now(),done:when(b.done)})):[],
-    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],section:sid.has(t.section)?t.section:null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
-  const tid=new Set(tiles.map(t=>t.id));tiles.forEach(t=>t.needs=[...new Set(t.needs)].filter(n=>tid.has(n)&&n!==t.id));
-  const at=new Set([...tid,...sid]),stamps=(Array.isArray(o.stamps)?o.stamps:[]).filter(p=>p&&typeof p==='object'&&str(p.e,40)).map(p=>({id:id(p.id),e:str(p.e,40),x:num(p.x),y:num(p.y),s:clamp(num(p.s,40),12,600),on:at.has(p.on)?p.on:null}));
+    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],section:loose?str(t.section,60)||null:sid.has(t.section)?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
+  const tid=new Set(tiles.map(t=>t.id));tiles.forEach(t=>t.needs=[...new Set(t.needs)].filter(n=>(loose||tid.has(n))&&n!==t.id));
+  const at=new Set([...tid,...sid]),stamps=(Array.isArray(o.stamps)?o.stamps:[]).filter(p=>p&&typeof p==='object'&&str(p.e,40)).map(p=>({id:id(p.id),e:str(p.e,40),x:num(p.x),y:num(p.y),s:clamp(num(p.s,40),12,600),on:loose?str(p.on,60)||null:at.has(p.on)?p.on:null}));
   return{v:1,tiles,sections,stamps,font:fontKey(o.font),size:sizeOf(o.size)}
 }
 // Everything lives in this browser. If it refuses to save, boards still work from memory until the page closes.
@@ -439,10 +464,10 @@ const EMPTY=()=>({v:1,tiles:[],sections:[],stamps:[],font:null,size:null});
 function readBoard(id){const raw=store.get(bkey(id));if(!raw)return EMPTY();try{return clean(JSON.parse(raw))}catch(e){return null}}
 function write(){clearTimeout(saveT);saveT=0;const good=store.set(bkey(boardId),JSON.stringify(S)),n=S.tiles.length,first=n?Math.min(...S.tiles.map(t=>t.created)):0,b=board();
   if(b.n!==n||b.first!==first)editBoards(x=>{const c=x.list.find(q=>q.id===boardId);if(c){c.n=n;c.first=first}});
-  if(!good&&!broken)toast('This browser isn’t letting Brain dump save. Download a backup before you close it.','Back up',backup,15000);broken=!good}
+  if(!good&&!broken)toast('This browser isn’t letting Brain dump save. Download a backup before you close it.','Back up',backup,15000);broken=!good;pushSoon()}
 // Copies a board's contents with new ids, so two boards never share one.
 function reid(d){const m=new Map(),id=o=>{if(!m.has(o))m.set(o,uid());return m.get(o)};const c=JSON.parse(JSON.stringify(d));c.sections.forEach(s=>s.id=id(s.id));c.tiles.forEach(t=>t.id=id(t.id));(c.stamps||=[]).forEach(p=>{p.id=uid();p.on=p.on?id(p.on):null});
-  c.tiles.forEach(t=>{t.section=t.section?id(t.section):null;t.needs=t.needs.map(id);t.from=t.from?id(t.from):null;t.subs.forEach(b=>b.id=uid())});return c}
+  c.tiles.forEach(t=>{t.who=null;t.section=t.section?id(t.section):null;t.needs=t.needs.map(id);t.from=t.from?id(t.from):null;t.subs.forEach(b=>b.id=uid())});return c}
 const soon=()=>{clearTimeout(saveT);saveT=setTimeout(write,300)};
 // Any message on screen offers to undo the previous change, so it goes once something else changes.
 function commit(){toasts.replaceChildren();render();const moved=settle(),j=JSON.stringify(S),changed=j!==last;if(changed){undoS.push(last);if(undoS.length>60)undoS.shift();redoS=[];last=j}write();if(moved||changed)render()}
@@ -499,7 +524,7 @@ function spot(hh,{w=W,at=null,section=null,skip=new Set()}={}){
 function addThought(text,at){text=text.trim();if(!text)return null;
   const s=at&&secAt(at.x,at.y),t=blank({text:text.slice(0,5000),section:s?s.id:null}),hh=measure(t);
   Object.assign(t,spot(hh,{at,section:s||null}));S.tiles.push(t);fresh.add(t.id);if(at)caret={x:t.x,y:t.y+hh+GAP};return t}
-const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],section:null,from:null,font:null,size:null,w:null,h:null,...o});
+const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],section:null,who:null,from:null,font:null,size:null,w:null,h:null,...o});
 const fresh=new Set();
 function measure(t){const e=h('div',{class:'tile',style:'visibility:hidden'});tilesEl.append(e);drawTile(t,e);const hh=e.offsetHeight;e.remove();return hh}
 const lines=s=>s.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•▪◦]|\d+[.)]|\[[ x]?\])\s+/i,'').trim()).filter(Boolean);
@@ -537,13 +562,14 @@ const clock=d=>new Date(d).toLocaleTimeString(undefined,{hour:'numeric',minute:'
 const waits=t=>t.needs.map(T).filter(n=>n&&!n.done);
 const short=(s,n=40)=>{s=s.replace(/\s+/g,' ');return s.length>n?s.slice(0,n-1).trim()+'…':s};
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
-function match(t){if(!filter)return true;const f=filter.toLowerCase();if(f[0]==='#')return f.length<2||t.tags.some(g=>g.toLowerCase().startsWith(f.slice(1)));
+function match(t){if(!filter)return true;const f=filter.toLowerCase();if(f[0]==='@'&&shared())return f.length<2?!!t.who:!!t.who&&(f==='@me'?t.who===me():t.who.startsWith(f.slice(1)));if(f[0]==='#')return f.length<2||t.tags.some(g=>g.toLowerCase().startsWith(f.slice(1)));
   return[t.text,t.notes,...t.tags,...t.subs.map(s=>s.text)].join('\n').toLowerCase().includes(f)}
 
 /* ---------- drawing ---------- */
 function ckBtn(on,label,fn){return h('button',{class:'ck'+(on?' on':''),type:'button','aria-label':label,title:label,onclick:e=>{e.stopPropagation();fn(e)}},ic('check'))}
 function meta(t){const w=waits(t),m=h('div',{class:'meta'});
   if(w.length)m.append(h('span',{class:'wait',title:'Waiting on: '+w.map(n=>n.text).join(', ')},'Waiting on: '+(w.length>1?plural(w.length,'thing'):short(w[0].text))));
+  if(t.who&&shared())m.append(h('span',{class:'who'+(t.who===me()?' me':''),title:'Assigned to '+t.who},ic('person'),h('i',{},called(t.who))));
   if(t.subs.length)m.append(h('span',{class:'ln'},`${t.subs.filter(s=>s.done).length} of ${plural(t.subs.length,'subtask')}`));
   if(t.est)m.append(h('span',{},'About '+dur(t.est)));
   if(t.notes.trim())m.append(h('span',{title:'Has notes'},ic('note'),h('i',{class:'sr'},'Has notes')));
@@ -556,12 +582,12 @@ function listSubs(t,e){const k=t.h&&t.subs.length?JSON.stringify([t.h,tw(t),t.fo
   e.style.minHeight='';const room=t.h-e.offsetHeight;if(room>14){box=h('div',{class:'subs'},t.subs.map(b=>h('div',{},ckBtn(!!b.done,b.done?'Mark subtask not done':'Mark subtask done',()=>tickSub(t.id,b.id)),h('span',{},b.text))));e.insertBefore(box,e.querySelector('.hook'));
     let hidden=0;const more=h('p');while(e.offsetHeight>t.h&&hidden<t.subs.length){box.children[t.subs.length-1-hidden].remove();hidden++;more.textContent=`+ ${hidden} more`;box.append(more)}if(hidden===t.subs.length)box.remove()}
   e.style.minHeight=t.h+'px'}
-function tickSub(id,sid){const b=T(id).subs.find(q=>q.id===sid);b.done=b.done?null:Date.now();commit();if(dlg.open)drawFocus();const k=T(id);if(b.done&&!k.done&&k.subs.every(z=>z.done))toast('That was the last subtask.','Finish the whole thing',()=>finish([id]),8000)}
+function tickSub(id,sid){const b=T(id)?.subs.find(q=>q.id===sid);if(!b)return;b.done=b.done?null:Date.now();commit();if(dlg.open)drawFocus();const k=T(id);if(b.done&&!k.done&&k.subs.every(z=>z.done))toast('That was the last subtask.','Finish the whole thing',()=>finish([id]),8000)}
 function showSubs(id){const t=T(id),e=els.get(id);t.h=2000;fitTile(t,e);e.style.minHeight='';t.h=Math.max(40,snapUp(e.offsetHeight));commit()}
 // A tile uses its own font and size when it has them, then the whiteboard's.
 function textStyle(e,t){const f=FONTS[t.font||S.font],z=t.size||S.size;f?e.style.setProperty('--ff',f[1]):e.style.removeProperty('--ff');z?e.style.setProperty('--fs',z+'px'):e.style.removeProperty('--fs');return e}
 function drawTile(t,e){e._ss=null;e.style.setProperty('--h',hue(t));e.replaceChildren(ckBtn(false,'Mark done',()=>finish([t.id])),h('div',{class:'tx'},t.text||'Untitled'),...[meta(t)].filter(Boolean),h('div',{class:'hook',title:'Drag to what comes next'}),h('div',{class:'rz',title:'Drag to resize. Double-click to reset.'}));fitTile(t,e);return e}
-const sig=t=>JSON.stringify([hue(t),t.text,t.subs.map(s=>!!s.done),t.est,!!t.notes.trim(),t.tags,waits(t).map(n=>n.text)]);
+const sig=t=>JSON.stringify([hue(t),t.text,t.subs.map(s=>!!s.done),t.est,!!t.notes.trim(),t.tags,t.who&&shared()&&called(t.who),waits(t).map(n=>n.text)]);
 const at=(e,x,y)=>e.style.transform=`translate(${x}px,${y}px)`;
 function render(){
   const bf=FONTS[S.font];bf?document.body.style.setProperty('--bf',bf[1]):document.body.style.removeProperty('--bf');
@@ -582,7 +608,7 @@ function render(){
 function total(id){const ts=live().filter(t=>t.section===id),m=ts.reduce((a,t)=>a+(t.est||0),0);return ts.length?ts.length+(m?' · '+dur(m):''):''}
 const lastBackup=()=>+store.get(BKEY)||0;
 // Due when there is something worth losing and a week has passed since the last backup (or since the first tile).
-function backupDue(){const l=boards().list,n=l.reduce((a,b)=>a+(b.n||0),0);if(n<5)return false;const from=lastBackup()||Math.min(...l.map(b=>b.first||Date.now()));return Date.now()-from>7*864e5}
+function backupDue(){const l=boards().list.filter(b=>!b.cloud),n=l.reduce((a,b)=>a+(b.n||0),0);if(n<5)return false;const from=lastBackup()||Math.min(...l.map(b=>b.first||Date.now()));return Date.now()-from>7*864e5}
 let nudging=false;
 function nudge(){if(nudging)return;nudging=true;const n=+store.get(NKEY)||0;if(Date.now()-n<2*864e5)return;
   setTimeout(()=>{if(!backupDue()||document.body.classList.contains('dumping')){nudging=false;return}store.set(NKEY,Date.now());toast('It’s been a while since you saved a backup. Your boards only live in this browser.','Back up now',backup,14000)},2500)}
@@ -694,8 +720,9 @@ $('#nextQ').addEventListener('click',()=>{nextAsk();dockIn.focus()});
 $('#noQ').addEventListener('click',()=>{ui.ask=false;saveUi();hideAsk();drawAsk();dockIn.focus()});
 $('#dumpAsk').addEventListener('click',()=>{ui.ask=true;saveUi();drawAsk();nextAsk();dockIn.focus()});
 const inField=e=>e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
-addEventListener('paste',e=>{if(inField(document.activeElement)||dlg.open||ask.open)return;const s=e.clipboardData.getData('text');if(s.trim()){e.preventDefault();dockAdd(lines(s))}});
-addEventListener('keydown',e=>{const a=document.activeElement,mod=e.ctrlKey||e.metaKey;if(e.defaultPrevented||inField(a)||ask.open)return;
+const gated=()=>document.body.classList.contains('gated');
+addEventListener('paste',e=>{if(inField(document.activeElement)||dlg.open||ask.open||gated())return;const s=e.clipboardData.getData('text');if(s.trim()){e.preventDefault();dockAdd(lines(s))}});
+addEventListener('keydown',e=>{const a=document.activeElement,mod=e.ctrlKey||e.metaKey;if(e.defaultPrevented||inField(a)||ask.open||gated())return;
   if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
   if(dlg.open)return;
@@ -801,8 +828,8 @@ let gz=1;['gesturestart','gesturechange','gestureend'].forEach(n=>addEventListen
 vp.addEventListener('contextmenu',e=>{if(inField(e.target)&&e.target===document.activeElement)return;e.preventDefault();if(menuEl||e.pointerType==='touch'||pts.size)return;if(tool&&tool.stamp){setMode(null);return}const pe=e.target.closest('.stamp');if(pe){stampMenu(pe.dataset.stamp,e.clientX,e.clientY);return}const t=e.target.closest('.tile'),s=e.target.closest('.sec header');context(t&&t.dataset.id,s&&s.parentNode.dataset.sec,e.clientX,e.clientY)});
 function moveMenu(ids,x,y){menu(x,y,[{note:'Move to'},...S.sections.map(s=>({i:'sec',t:s.name||'Unnamed section',f:()=>moveTo(ids,sec(s.id))})),{i:'out',t:'Unsorted',f:()=>moveTo(ids,null)}])}
 function context(id,sid,x,y){if(id){if(mode==='list')sel=new Set([id]);if(!sel.has(id)){sel=new Set([id]);render()}const many=sel.size>1,ids=[...sel];
-    menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
-      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
+    menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu(ids,x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
+      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
   else if(sid)secMenu(sid,x,y);
   else{const w=toWorld(x,y);menu(x,y,[{i:'plus',t:'New thought here',f:()=>thoughtAt(w)},{i:'sec',t:'New section here',f:()=>addSection(w.x,w.y,420,300)},{i:'tidy',t:'Tidy loose tiles',f:()=>tidy()}])}}
 
@@ -854,7 +881,7 @@ $('#textBtn').addEventListener('click',e=>drop(e.currentTarget,textItems([...sel
 function passSection(x){const d=readBoard(x.to);if(!d)return;const f=x.part,k=new Set([...f.sections,...f.tiles,...f.stamps].map(o=>o.id));
   if(x.back){d.sections=d.sections.filter(o=>!k.has(o.id));d.tiles=d.tiles.filter(o=>!k.has(o.id));d.tiles.forEach(t=>t.needs=t.needs.filter(n=>!k.has(n)));d.stamps=d.stamps.filter(o=>!k.has(o.id)&&!k.has(o.on))}
   else{d.sections.push(...f.sections);d.tiles.push(...f.tiles);d.stamps.push(...f.stamps)}
-  const good=store.set(bkey(x.to),JSON.stringify(d));editBoards(b=>{const c=b.list.find(q=>q.id===x.to);if(c){c.n=d.tiles.length;c.first=c.n?Math.min(...d.tiles.map(t=>t.created)):0}});store.del(vkey(x.to));return good}
+  const good=store.set(bkey(x.to),JSON.stringify(d));editBoards(b=>{const c=b.list.find(q=>q.id===x.to);if(c){c.n=d.tiles.length;c.first=c.n?Math.min(...d.tiles.map(t=>t.created)):0}});store.del(vkey(x.to));const c=boards().list.find(b=>b.id===x.to)?.cloud;if(c&&net&&user)(x.back?net.write(c,[],[...k]):net.write(c,sets(f),[])).catch(()=>toast('The section couldn’t be saved on the shared whiteboard',null,null,9000));return good}
 function moveSection(id,to){commit();const s=sec(id),d=readBoard(to),name=boards().list.find(b=>b.id===to)?.name;if(!d)return toast('That whiteboard couldn’t be read');
   const ts=S.tiles.filter(t=>t.section===id),k=new Set(ts.map(t=>t.id)),cut=S.tiles.reduce((a,t)=>a+t.needs.filter(n=>k.has(t.id)!==k.has(n)&&!t.done&&!T(n)?.done).length,0);
   const all=[...d.sections,...d.tiles.filter(t=>!t.done).map(t=>({x:t.x,y:t.y,w:tw(t)}))],nx=all.length?snapUp(Math.max(...all.map(o=>o.x+o.w))+G):40,ny=all.length?snapUp(Math.min(...(d.sections.length?d.sections:all).map(o=>o.y))):100,dx=nx-s.x,dy=ny-s.y;
@@ -863,7 +890,7 @@ function moveSection(id,to){commit();const s=sec(id),d=readBoard(to),name=boards
   const x={to,part,back:false};if(!passSection(x)){passSection({...x,back:true});return toast('This browser wouldn’t save the move, so the section is still here')}
   S.sections=S.sections.filter(o=>o.id!==id);S.tiles=S.tiles.filter(t=>!k.has(t.id));S.tiles.forEach(t=>{t.needs=t.needs.filter(n=>!k.has(n));if(k.has(t.from))t.from=null});S.stamps=S.stamps.filter(p=>p.on!==id&&!k.has(p.on));sel.clear();commit();undoS[undoS.length-1]={j:undoS[undoS.length-1],x:{...x,back:true}};
   toast(`Moved “${short(s.name||'Unnamed section',24)}” to “${short(name,24)}”.${cut?` ${plural(cut,'connection')} to tiles that stayed ${cut===1?'was':'were'} removed.`:''}`,'Undo',undo,12000)}
-function sendMenu(id,x,y){menu(x,y,[{note:'Move this section to'},...boards().list.filter(b=>b.id!==boardId).map(b=>({i:'board',t:b.name,f:()=>moveSection(id,b.id)})),{i:'plus',t:'A new whiteboard…',f:()=>askText('Name the new whiteboard',sec(id).name,v=>moveSection(id,addBoard(v||'Whiteboard '+(boards().list.length+1),EMPTY())))}])}
+function sendMenu(id,x,y){menu(x,y,[{note:'Move this section to'},...boards().list.filter(b=>b.id!==boardId&&(!b.cloud||net&&user&&store.get(bkey(b.id)))).map(b=>({i:b.cloud?'people':'board',t:b.name,f:()=>moveSection(id,b.id)})),{i:'plus',t:'A new whiteboard…',f:()=>askText('Name the new whiteboard',sec(id).name,v=>moveSection(id,addBoard(v||'Whiteboard '+(boards().list.length+1),EMPTY())))}])}
 
 /* ---------- menus ---------- */
 let menuEl=null,menuFrom=null;
@@ -882,19 +909,19 @@ $('#bakBtn').addEventListener('click',e=>drop(e.currentTarget,bakItems()));
 $('#menuBtn').addEventListener('click',e=>{const n=narrow.matches,l=mode==='list';drop(e.currentTarget,[
   {i:l?'board':'list',t:l?'Show as a board':'Show as a list',f:()=>{setView(l?'board':'list');if(l&&n)fitPhone()}},
   n&&{i:'dump',t:'Dump mode',f:()=>dumpMode(true)},n&&{i:'sec',t:'Add a section',f:newSection},n&&{i:'join',t:'Connect two tiles',f:startConnect},n&&{i:'text',t:'Font and size…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([]))}},n&&{i:'stamp',t:'Stamp emojis…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,stampItems())}},n&&!l&&{i:'grid',t:grid?'Turn grid off':'Turn grid on',f:toggleGrid},
-  !l&&{i:'tidy',t:'Tidy unsorted tiles',f:()=>tidy()},{i:'redo',t:'Redo',f:redo},{i:'trash',t:'Delete all…',bad:1,f:deleteAll},...(n?['-',...bakItems()]:[]),'-',{i:'help',t:'How it works',f:help},{i:'spark',t:'What’s new',f:news},{note:'Version '+VERSION}])});
+  !l&&{i:'tidy',t:'Tidy unsorted tiles',f:()=>tidy()},shared()&&{i:'person',t:filter==='@me'?'Show everyone’s tasks':'Show only my tasks',f:onlyMine},n&&{i:'people',t:board().cloud?'People on this whiteboard…':'Share this whiteboard…',f:openShare},{i:'redo',t:'Redo',f:redo},{i:'trash',t:'Delete all…',bad:1,f:deleteAll},...(n?['-',...bakItems()]:[]),'-',{i:'help',t:'How it works',f:help},{i:'spark',t:'What’s new',f:news},{note:'Version '+VERSION}])});
 function news(){say('What’s new',NEWS.flatMap(([v,l])=>[h('h3',{style:'margin:14px 0 0'},'Version '+v),h('ul',{},l.map(x=>h('li',{},x)))]),'Got it')}
 
 /* ---------- whiteboards and templates ---------- */
-function drawName(){const n=board().name;$('#name').replaceChildren(h('b',{},n),ic('chev'));$('#name').setAttribute('aria-label','Whiteboard: '+n+'. Switch or manage whiteboards');document.title=n==='Brain dump'?n:n+' · Brain dump';layoutBar()}
-$('#name').addEventListener('click',e=>{const x=boards();drop(e.currentTarget,[{note:'Your whiteboards'},...x.list.map(b=>({i:b.id===boardId?'check':'board',t:b.name,f:()=>b.id!==boardId&&switchBoard(b.id)})),'-',
-  {i:'plus',t:'New whiteboard…',f:newBoard},{i:'pen',t:'Rename this one',f:()=>askText('Rename this whiteboard',board().name,v=>{if(v)editBoards(x=>x.list.find(b=>b.id===boardId).name=v);drawName()})},{i:'copy',t:'Save as a template…',f:saveTemplate},'-',
-  {i:'trash',t:'Delete all…',bad:1,f:deleteAll},x.list.length>1&&{i:'x',t:'Delete this whiteboard…',bad:1,f:deleteBoard}])});
+function drawName(){const n=board().name;$('#name').replaceChildren(...board().cloud?[ic('people')]:[],h('b',{},n),ic('chev'));$('#name').setAttribute('aria-label','Whiteboard: '+n+'. Switch or manage whiteboards');document.title=n==='Brain dump'?n:n+' · Brain dump';layoutBar()}
+$('#name').addEventListener('click',e=>{const x=boards();drop(e.currentTarget,[{note:'Your whiteboards'},...x.list.map(b=>({i:b.id===boardId?'check':b.cloud?'people':'board',t:b.name,f:()=>{if(want)dropWant();if(b.id!==boardId)switchBoard(b.id)}})),'-',
+  !gated()&&{i:'people',t:board().cloud?'People on this whiteboard…':'Share this whiteboard…',f:openShare},canShare&&!user&&{i:'person',t:'See whiteboards shared with me…',f:openSignIn},
+  {i:'plus',t:'New whiteboard…',f:newBoard},!gated()&&{i:'pen',t:'Rename this one',f:()=>askText('Rename this whiteboard',board().name,v=>{v=v.slice(0,80);if(v)editBoards(x=>x.list.find(b=>b.id===boardId).name=v);if(v&&C.ready)net.setMeta(C.cid,{name:v}).catch(()=>toast('The new name couldn’t be saved online'));drawName()})},!gated()&&{i:'copy',t:'Save as a template…',f:saveTemplate},...(gated()?[]:['-',{i:'trash',t:'Delete all…',bad:1,f:deleteAll},C.ready?board().own?{i:'x',t:'Delete for everyone…',bad:1,f:deleteBoard}:{i:'x',t:'Leave this whiteboard…',bad:1,f:askLeave}:!board().cloud&&x.list.length>1&&{i:'x',t:'Delete this whiteboard…',bad:1,f:deleteBoard}])])});
 function leave(){stampSel=null;endDraft(true);if(dlg.open)dlg.close();setMode(null);if(JSON.stringify(S)!==last||saveT)commit();saveView()}
-function enter(id){boardId=id;editBoards(x=>x.cur=id);toasts.replaceChildren();S=readBoard(id);const bad=!S;if(bad){store.set(bkey(id)+'.unreadable',store.get(bkey(id)));S=EMPTY()}last=JSON.stringify(S);undoS=[];redoS=[];sel.clear();caret=null;fresh.clear();
+function enter(id){closeCloud();boardId=id;editBoards(x=>x.cur=id);toasts.replaceChildren();S=readBoard(id);const bad=!S;if(bad){store.set(bkey(id)+'.unreadable',store.get(bkey(id)));S=EMPTY()}last=JSON.stringify(S);undoS=[];redoS=[];sel.clear();caret=null;fresh.clear();
   [els,secEls].forEach(m=>{m.forEach(e=>{e._going=0;e.remove()});m.clear()});tilesEl.replaceChildren();stampEls.clear();stampsEl.replaceChildren();if(filter){filter='';findIn.value='';document.body.classList.remove('finding')}
   const v=readJ(vkey(id));if(v&&[v.x,v.y,v.z].every(Number.isFinite)){V={x:v.x,y:v.y,z:v.z};applyView();render()}else{V={x:0,y:0,z:1};applyView();render();fit()}
-  listEl.scrollTop=0;write();drawName();if(bad)toast('That whiteboard couldn’t be read, so it’s empty now. If you have a backup, load it.',null,null,15000)}
+  listEl.scrollTop=0;write();openCloud();drawName();if(bad)toast('That whiteboard couldn’t be read, so it’s empty now. If you have a backup, load it.',null,null,15000)}
 function switchBoard(id){leave();enter(id)}
 function addBoard(name,data){const id=uid();store.set(bkey(id),JSON.stringify(data));editBoards(x=>x.list.push({id,name:name.slice(0,80),created:Date.now(),n:data.tiles.length,first:data.tiles.length?Math.min(...data.tiles.map(t=>t.created)):0}));return id}
 function newBoard(){const nm=h('input',{class:'fld','aria-label':'Name',placeholder:'Name, such as Work',maxlength:80,onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ask.querySelector('.pri').click()}}}),box=h('div');let pickd='';
@@ -908,13 +935,153 @@ function saveTemplate(){if(!S.sections.length&&!live().length&&!S.stamps.length)
     const good=store.set(TKEY,JSON.stringify([...templates(),{id:uid(),name,created:Date.now(),data:d}]));toast(good?`Saved the template “${short(name,30)}”. Pick it when you make a new whiteboard.`:'This browser wouldn’t save the template')};
   say('Save as a template',[nm,h('p',{style:'margin-top:12px'},'Finished tiles are left out, and subtasks start unchecked.')],live().length?'Save sections and tiles':'Save',()=>save(true),live().length&&S.sections.length?['Sections only',()=>save(false)]:null);nm.focus();nm.select()}
 function deleteAll(){const n=S.tiles.length,m=S.sections.length,k=S.stamps.length;if(!n&&!m&&!k)return toast('This whiteboard is already empty');const d=n-live().length;
-  say('Delete everything on this whiteboard?',[h('p',{},`This clears ${plural(n,'tile')}${d?` (${d} done)`:''}${k?',':''} ${k?'':'and '}${plural(m,'section')}${k?` and ${plural(k,'stamp')}`:''} from “${board().name}”. ${boards().list.length>1?'Your other whiteboards stay as they are.':''}`)],'Delete all',()=>{if(dlg.open)dlg.close();sel.clear();S.tiles=[];S.sections=[];S.stamps=[];commit();V={x:0,y:0,z:1};applyView();toast('Everything is cleared','Undo',undo,12000)})}
+  say('Delete everything on this whiteboard?',[h('p',{},`This clears ${plural(n,'tile')}${d?` (${d} done)`:''}${k?',':''} ${k?'':'and '}${plural(m,'section')}${k?` and ${plural(k,'stamp')}`:''} from “${board().name}”${shared()?' for everyone on it':''}. ${boards().list.length>1?'Your other whiteboards stay as they are.':''}`)],'Delete all',()=>{if(dlg.open)dlg.close();sel.clear();S.tiles=[];S.sections=[];S.stamps=[];commit();V={x:0,y:0,z:1};applyView();toast('Everything is cleared','Undo',undo,12000)})}
 const snapAll=()=>({i:boards(),t:store.get(TKEY),cur:boardId,b:boards().list.map(b=>[b.id,store.get(bkey(b.id)),store.get(vkey(b.id))])});
-function putBack(z){boards().list.forEach(b=>{if(!z.b.some(q=>q[0]===b.id)){store.del(bkey(b.id));store.del(vkey(b.id))}});z.b.forEach(([id,d,v])=>{d===null?store.del(bkey(id)):store.set(bkey(id),d);v===null?store.del(vkey(id)):store.set(vkey(id),v)});z.t===null?store.del(TKEY):store.set(TKEY,z.t);store.set(IKEY,JSON.stringify(z.i));enter(z.cur)}
-function deleteBoard(){const b=board();say(`Delete “${b.name}”?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away. Your other whiteboards stay.`)],'Delete whiteboard',()=>{leave();const z=snapAll(),id=boardId;editBoards(x=>x.list=x.list.filter(q=>q.id!==id));store.del(bkey(id));store.del(vkey(id));enter(boards().list[0].id);toast(`Deleted “${short(b.name,30)}”`,'Undo',()=>putBack(z),12000)})}
+function putBack(z){boards().list.forEach(b=>{if(!z.b.some(q=>q[0]===b.id)){store.del(bkey(b.id));store.del(vkey(b.id))}});z.b.forEach(([id,d,v])=>{d===null?store.del(bkey(id)):store.set(bkey(id),d);v===null?store.del(vkey(id)):store.set(vkey(id),v)});z.t===null?store.del(TKEY):store.set(TKEY,z.t);store.set(IKEY,JSON.stringify(z.i));enter(z.cur);if(lists)onLists(lists)}
+function deleteBoard(){const b=board();if(b.cloud)return say(`Delete “${b.name}” for everyone?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away for all the people on it. This can’t be undone. To keep a private copy, use Stop sharing instead.`)],'Delete for everyone',()=>takeDown(false));say(`Delete “${b.name}”?`,[h('p',{},`The whiteboard and its ${plural(S.tiles.length,'tile')} go away. Your other whiteboards stay.`)],'Delete whiteboard',()=>{leave();const z=snapAll(),id=boardId;editBoards(x=>x.list=x.list.filter(q=>q.id!==id));store.del(bkey(id));store.del(vkey(id));enter(boards().list[0].id);toast(`Deleted “${short(b.name,30)}”`,'Undo',()=>putBack(z),12000)})}
+
+/* ---------- sharing ---------- */
+// A shared whiteboard lives in Firestore, one document per tile, section and stamp. Its copy in this browser is only a cache.
+// share.js holds the Google and Firestore code. It loads when someone uses sharing, so private boards never touch the network.
+const WEB='https://ohcn4p.github.io/brain-dump/', RULES='https://console.firebase.google.com/project/brain-dump-7e38b/firestore/rules', SKEY='braindump.signedin', canShare=/^https?:$/.test(location.protocol);
+let net=null, netP=null, netErr=false, user, lists=null, noRules=false, want='', busy=new Set(), shareBox=null, shareMsg='', gateMsg=''; // user: undefined until we know, null when signed out
+// The open shared whiteboard. base holds every item as the database last had it, so our edits and other people's can be told apart.
+const C={cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:'',push:0,wait:0};
+const shared=()=>!!C.cid, me=()=>user?user.email:'';
+const KINDS={tile:'tiles',section:'sections',stamp:'stamps'};
+const flat=o=>JSON.stringify(Object.fromEntries(Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1)));
+const pieces=d=>new Map(Object.entries(KINDS).flatMap(([kind,k])=>d[k].map(o=>[o.id,{kind,str:flat(o)}])));
+const sets=d=>[...pieces(d)].map(([id,p])=>[id,p.kind,p.str]);
+const people=()=>C.meta?[...new Set([me(),C.meta.ownerEmail,...C.meta.members])].filter(Boolean):[];
+const called=e=>e===me()?'You':e.split('@')[0];
+const sameJ=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+// One item as it came from the database. References are kept, because what they point to may be further down the list.
+function readItem(id,v){const k=KINDS[v.kind];if(!k)return null;try{const o=clean({tiles:[],sections:[],stamps:[],[k]:[{...JSON.parse(v.data),id}]},true)[k][0];return o?{kind:v.kind,obj:o,str:flat(o)}:null}catch(e){return null}}
+
+function loadNet(){return netP||=import('./share.js?v='+VERSION).then(m=>{m.start({onUser,onLists,onListError});return m.ready().then(()=>{net=m})}).then(()=>{drawGate();drawShare();listen();findWanted()}).catch(e=>{console.error(e);netErr=true;drawGate();drawShare()})}
+function onUser(u){const other=!u||user&&user.uid!==u.uid;user=u;lists=null;noRules=false;gateMsg='';if(u)store.set(SKEY,'1');else store.del(SKEY);if(other&&C.stop){C.stop();C.stop=null;C.ready=false}drawGate();drawShare();if(net){listen();findWanted()}}
+function onListError(e){if(e.code==='permission-denied')noRules=true;else if(C.cid&&!C.ready)C.err=e.code;drawGate();drawShare()}
+// Keeps the list of whiteboards in step with what this person owns or is invited to.
+function onLists(l){lists=l;const have=boards().list.filter(b=>b.cloud);let added=null;
+  l.boards.forEach((b,cid)=>{if(busy.has(cid))return;const e=have.find(q=>q.cloud===cid),own=b.owner===user.uid;
+    if(!e){const n={id:uid(),name:b.name,created:Date.now(),n:0,first:0,cloud:cid,own};editBoards(x=>x.list.push(n));if(!own)added={...n,from:b.ownerEmail}}
+    else if(e.name!==b.name||e.own!==own)editBoards(x=>{const q=x.list.find(q=>q.id===e.id);if(q){q.name=b.name;q.own=own}})});
+  if(l.sure)have.forEach(b=>{if(!l.boards.has(b.cloud)&&!busy.has(b.cloud))lost(b)});
+  drawName();findWanted();if(added&&!want&&added.id!==boardId&&l.sure)toast(`${called(added.from)} shared “${short(added.name,30)}” with you`,'Open',()=>switchBoard(added.id),12000)}
+function forget(b){editBoards(x=>x.list=x.list.filter(q=>q.id!==b.id));[bkey(b.id),vkey(b.id),bkey(b.id)+'.unsent'].forEach(store.del)}
+function lost(b){if(!boards().list.some(q=>q.id===b.id))return;const here=b.id===boardId;if(here){C.ready=false;endDraft(false);if(document.body.classList.contains('dumping'))dumpMode(false);setMode(null);if(dlg.open)dlg.close();if(shareBox&&ask.open)ask.close()}
+  forget(b);if(here)enter(boards().list[0].id);toast(b.own?`“${short(b.name,30)}” was deleted on another device`:`You no longer have access to “${short(b.name,30)}”`,null,null,9000)}
+// Someone opened a link to a shared whiteboard. The link only says which one: the database still checks who is asking.
+function findWanted(){if(!want)return;const b=boards().list.find(b=>b.cloud===want);if(user&&b){dropWant();if(b.id!==boardId)switchBoard(b.id)}drawGate()}
+function dropWant(){want='';if(location.hash)history.replaceState(null,'',location.pathname+location.search);drawGate()}
+function readHash(){const m=canShare&&location.hash.match(/^#board=([\w-]{8,40})$/);if(!m)return;want=m[1];drawGate();loadNet().then(findWanted)}
+
+function openCloud(){const b=board();C.cid=canShare&&b.cloud||'';drawGate();if(!C.cid)return;loadNet();listen()}
+function closeCloud(){if(!C.cid)return;flush();if(C.stop)C.stop();clearTimeout(C.wait);clearTimeout(C.push);Object.assign(C,{push:0,cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:''})}
+function listen(){if(!net||!user||!C.cid||C.stop)return;C.err='';C.items=C.meta=null;C.stop=net.openBoard(C.cid,{onMeta,onItems,onError:code=>{C.stop=null;C.ready=false;C.err=code;drawGate()}})}
+function onMeta(m){C.meta=m;const b=board();if(b.name!==m.name)editBoards(x=>x.list.find(q=>q.id===boardId).name=m.name);drawName();drawShare();
+  if(!C.ready){begin1();return}
+  const was=C.mbase,now={font:m.font??null,size:m.size??null};C.mbase=now;if(!sameJ(was,now))rebase(d=>{for(const k of['font','size'])if(sameJ(d[k],was[k]))d[k]=now[k]});showRemote()}
+function onItems(map,all){if(all)C.items=map;else map.forEach((v,k)=>C.queue.set(k,v));C.ready?takeIn():begin1()}
+// The first full answer replaces the cached copy. Edits that didn't get out before the page closed are put back, unless someone changed the same thing since.
+function begin1(){if(!C.items||!C.meta||C.ready)return;const d=EMPTY(),was=new Map(S.tiles.map((t,i)=>[t.id,i]));C.base=new Map();C.items.forEach((v,id)=>{const o=readItem(id,v);if(o){C.base.set(id,o);d[KINDS[o.kind]].push(JSON.parse(o.str))}});
+  d.tiles.sort((a,b)=>(was.get(a.id)??1e9)-(was.get(b.id)??1e9));C.mbase={font:C.meta.font??null,size:C.meta.size??null};Object.assign(d,C.mbase);const left=readJ(bkey(boardId)+'.unsent');store.del(bkey(boardId)+'.unsent');
+  if(Array.isArray(left))left.forEach(([id,kind,str,old])=>{const l=d[KINDS[kind]],at=l?l.findIndex(o=>o.id===id):-1;if(!l||(C.base.get(id)?.str||null)!==old)return;if(at>=0)l.splice(at,1);if(str)try{l.push(JSON.parse(str))}catch(e){}});
+  const blankView=!store.get(vkey(boardId));S=clean(d);last=JSON.stringify(S);undoS=[];redoS=[];C.items=null;C.ready=true;C.err='';drawGate();render();mark(true);if(blankView)mode==='board'&&narrow.matches?fitPhone():fit();write();takeIn();drawShare()}
+
+// Our edits, sent a moment after they're saved here.
+function pushSoon(){if(C.ready&&!C.push)C.push=setTimeout(flush,350)}
+function unsent(){const now=pieces(S),up=[],gone=[];now.forEach((p,id)=>{const b=C.base.get(id);if(!b||b.str!==p.str)up.push([id,p.kind,p.str])});C.base.forEach((b,id)=>{if(!now.has(id))gone.push(id)});return{up,gone}}
+function flush(){clearTimeout(C.push);C.push=0;if(!C.ready||!net||!user)return;takeIn();const{up,gone}=unsent(),cid=C.cid,note=bkey(boardId)+'.unsent',fits=up.filter(u=>u[2].length<=2e5);if(fits.length<up.length)toast('One tile is too long to share. Shorten its notes and it will sync.',null,null,9000);
+  const m={};for(const k of['font','size'])if(!sameJ(S[k],C.mbase[k]))m[k]=C.mbase[k]=S[k];
+  fits.forEach(([id,kind,str])=>C.base.set(id,{kind,str,obj:JSON.parse(str)}));gone.forEach(id=>C.base.delete(id));
+  const bad=e=>{if(C.cid===cid&&C.ready)toast(e.code==='permission-denied'?'That change wasn’t accepted, so it was put back.':'That change couldn’t be saved online.',null,null,9000)};
+  if(fits.length||gone.length)net.write(cid,fits,gone).then(()=>store.del(note),bad);if(Object.keys(m).length)net.setMeta(cid,m).catch(bad)}
+// The browser may close before the last edits are stored, so they are also noted here.
+function noteUnsent(){if(!C.ready)return;const{up,gone}=unsent(),old=id=>C.base.get(id)?.str||null;if(up.length||gone.length)store.set(bkey(boardId)+'.unsent',JSON.stringify([...up.map(([id,k,s])=>[id,k,s,old(id)]),...gone.map(id=>[id,C.base.get(id).kind,null,old(id)])]));flush()}
+
+// Applies a change from someone else to the board and to every step Undo can go back to, so undoing never takes away their work.
+function rebase(f){const redo1=j=>{const d=JSON.parse(j);f(d);return JSON.stringify(clean(d))},step=e=>e.j?{...e,j:redo1(e.j)}:redo1(e);f(S);S=clean(S);last=redo1(last);undoS=undoS.map(step);redoS=redoS.map(step)}
+// Takes each field from the other person, unless it was also changed here.
+function fold(d,{id,was,now}){const l=d[KINDS[(now||was).kind]],i=l.findIndex(o=>o.id===id);if(!now){if(i>=0)l.splice(i,1);return}
+  if(i<0){if(!was)l.push(JSON.parse(now.str));return}for(const k in now.obj)if(!was||sameJ(l[i][k],was.obj[k]))l[i][k]=JSON.parse(JSON.stringify(now.obj[k]??null))}
+function takeIn(){clearTimeout(C.wait);if(!C.ready||!C.queue.size)return;if(g&&g.moved||pinch){C.wait=setTimeout(takeIn,150);return}
+  const q=[...C.queue],mv=[];C.queue.clear();
+  for(const[id,v]of q){const was=C.base.get(id)||null,now=v&&readItem(id,v);if(v&&!now||(now?was&&was.str===now.str:!was))continue;now?C.base.set(id,now):C.base.delete(id);mv.push({id,was,now,by:v?v.by:''})}
+  if(!mv.length)return;const before=new Map(live().map(t=>[t.id,{x:t.x,y:t.y,k:JSON.stringify([t.text,t.notes,t.tags,t.subs,t.who,t.est])}]));rebase(d=>mv.forEach(m=>fold(d,m)));showRemote(mv,before)}
+function showRemote(mv=[],before=new Map()){sel.forEach(i=>{if(!T(i)||T(i).done)sel.delete(i)});if(stampSel&&!S.stamps.some(p=>p.id===stampSel))stampSel=null;if(tool&&(tool.first||tool.link)&&!T(tool.first||tool.link))setMode(null);
+  const ping=[];mv.forEach(({id,was,now,by})=>{const t=T(id),b=before.get(id),e=els.get(id);if(b&&(!t||t.done)&&menuEl)shutMenu();if(b&&t&&t.done){if(mode==='board'){if(e)fade(e,id)}else fadeRow(id)}else if(t&&!t.done&&!b){fresh.add(id);if(by!==me())ping.push(id)}
+    else if(t&&b&&!t.done){if(by!==me()&&b.k!==JSON.stringify([t.text,t.notes,t.tags,t.subs,t.who,t.est]))ping.push(id);if(e&&(b.x!==t.x||b.y!==t.y))glide(e)}else if(now&&now.kind==='section'&&secEls.get(id))glide(secEls.get(id))});
+  render();mark(true);write();ping.forEach(id=>{const e=mode==='board'?els.get(id):listEl.querySelector(`[data-row="${id}"]`);if(e){e.classList.remove('ping');void e.offsetWidth;e.classList.add('ping');setTimeout(()=>e.classList.remove('ping'),1700)}});
+  if(dlg.open&&openId){if(!T(openId)){dlg.close();toast('Someone deleted that tile')}else if(mv.length)freshen()}}
+function glide(e){if(calm.matches)return;e.style.transition='transform .3s ease';setTimeout(()=>e.style.transition='',340)}
+// Redraws an open tile with the other person's changes, but never while something is being typed into it.
+let stale=false;
+function freshen(){const a=document.activeElement,typing=inField(a)&&dlg.contains(a)&&(a.id!=='addSub'&&a.tagName!=='SELECT'||a.value);stale=!!typing;if(typing)return;const f=a&&dlg.contains(a)?a.id:'';drawFocus();if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
+dlg.addEventListener('focusout',()=>{if(stale)setTimeout(()=>{if(stale&&dlg.open)freshen()},250)});
+
+// Covers a shared whiteboard until this person is let in, and says why when they aren't.
+function drawGate(){const el=$('#gate');let t='',p='',b=[];const btn=(x,f,pri)=>h('button',{class:'btn'+(pri?' pri':''),onclick:f},x),cid=want||C.cid,home=want||boards().list.length>1?btn(want?'Go to my whiteboards':'Go to another whiteboard',()=>{if(want)dropWant();else{const o=boards().list.find(b=>!b.cloud)||boards().list.find(b=>b.id!==boardId);o&&switchBoard(o.id)}}):null;
+  if(!cid||!want&&C.ready){}
+  else if(netErr){t='Can’t reach the shared whiteboard';p='Check your internet connection, then try again.';b=[btn('Try again',()=>location.reload(),1),home]}
+  else if(!net||user===undefined){t='Connecting…'}
+  else if(!user){t=want?'Someone shared a whiteboard with you':`Sign in to open “${short(board().name,40)}”`;p='It only opens for the people who were invited. Sign in with the Google account the invitation was for.';b=[btn('Sign in with Google',()=>doSign(m=>{gateMsg=m;drawGate()}),1),home]}
+  else if(noRules){t='Sharing isn’t switched on yet';p=RULESMSG;b=[h('a',{class:'btn pri',href:RULES,target:'_blank',rel:'noopener'},'Open the rules page'),home]}
+  else if(C.err==='resource-exhausted'){t='Today’s free sharing limit is used up';p='Shared whiteboards work again tomorrow. Your private whiteboards aren’t affected.';b=[home]}
+  else if(C.err&&!want||want&&lists&&lists.sure){t='This whiteboard isn’t open to you';p=`You’re signed in as ${me()}. Ask the owner to invite that exact address, or use another account.`;b=[btn('Use another account',()=>doSign(m=>{gateMsg=m;drawGate()}),1),home]}
+  else t='Connecting…';
+  if(gateMsg&&b.length)p=gateMsg+' '+p;el.hidden=!t;if(gated()!==!!t){document.body.classList.toggle('gated',!!t);layoutBar()}el.replaceChildren(h('div',{},h('h1',{},t),p&&h('p',{},p),h('div',{class:'acts'},b)));if(t&&inField(document.activeElement)&&!ask.open)document.activeElement.blur()}
+const RULESMSG='The database refused, which usually means its access rules haven’t been published. Whoever set up this site can paste the rules in and press Publish, then reload this page.';
+function doSign(say1){if(!net)return;say1('');net.signIn().then(()=>say1(''),e=>say1({'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups for this page, then try again.','auth/unauthorized-domain':'This web address isn’t on the approved list for Google sign-in.','auth/operation-not-allowed':'Google sign-in isn’t switched on for this site.','auth/network-request-failed':'No connection. Check your internet, then try again.','auth/popup-closed-by-user':'','auth/cancelled-popup-request':''}[e.code]??'Google sign-in didn’t work. Please try again.'))}
+async function signOutHere(){flush();if(C.stop)C.stop();C.ready=false;busy=new Set(boards().list.map(b=>b.cloud).filter(Boolean));const all=boards().list.filter(b=>b.cloud);await net.leaveAccount().catch(()=>{});all.forEach(forget);store.del(SKEY);enter(boards().list[0].id);location.reload()}
+
+/* ---------- the share window ---------- */
+function openShare(){if(!canShare)return say('Sharing works on the web version',[h('p',{},'This copy is a file on your device, so other people can’t reach it. Open the web version to share a whiteboard:'),h('p',{},h('a',{href:WEB,target:'_blank',rel:'noopener'},WEB.slice(8))),h('p',{},'To bring your whiteboards along, save a backup here and load it there.')],'Got it');
+  shareMsg='';shareBox=h('div',{class:'share'});say(board().cloud?`People on “${short(board().name,40)}”`:`Share “${short(board().name,40)}”`,[shareBox],'Done');drawShare();loadNet()}
+function openSignIn(){shareMsg='';shareBox=h('div',{class:'share','data-only':'1'});say('See whiteboards shared with you',[shareBox],'Done');drawShare();loadNet()}
+const okMail=v=>/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v)&&v.length<=200;
+const why=e=>e.code==='permission-denied'?(noRules=true,''):e.code==='timeout'||e.code==='unavailable'?'No answer from the internet. Check your connection, then try again.':e.code==='resource-exhausted'?'Today’s free sharing limit is used up. Try again tomorrow.':'That didn’t work. Please try again.';
+function drawShare(){if(!shareBox||!ask.open||!shareBox.isConnected)return;const b=board(),out=[],only=shareBox.dataset.only,old=shareBox.querySelector('#mail'),typed=old?old.value:'',had=old&&document.activeElement===old,p=(...x)=>h('p',{},...x),note=m=>{shareMsg=m;drawShare()};
+  const run=async f=>{if(ask._busy)return;ask._busy=true;shareMsg='';ask.classList.add('busy');let m='';try{m=await f()||''}catch(e){console.error(e);m=why(e)}ask._busy=false;ask.classList.remove('busy');note(m)};
+  const mail=(label,fn)=>{const i=h('input',{class:'fld',id:'mail',type:'email','aria-label':'Their Google email',placeholder:'Their Google email',autocomplete:'off',autocapitalize:'off',value:typed}),go=e=>{e.preventDefault();const v=i.value.trim().toLowerCase();if(!okMail(v))return note('Type a full email address, such as name@gmail.com.');if(v===me())return note('That’s you. Type the other person’s email.');if(people().includes(v))return note('They’re already invited.');run(async()=>{const m=await fn(v),x=$('#mail');if(x)x.value='';return m})};
+    return h('form',{class:'invite',onsubmit:go,novalidate:true},i,h('button',{class:'btn pri'},label))};
+  if(netErr)out.push(p('Can’t reach the sharing service. Check your internet connection, then reload the page.'));
+  else if(!net||user===undefined)out.push(p('Connecting…'));
+  else if(!user)out.push(p(only?'Whiteboards you share or were invited to show up on any device once you sign in.':'Only people you invite can open it, and they sign in with their own Google account. Your other whiteboards stay private in this browser.'),h('button',{class:'btn pri',onclick:()=>doSign(note)},'Sign in with Google'));
+  else if(noRules)out.push(h('h3',{},'Sharing isn’t switched on yet'),p(RULESMSG),p(h('a',{href:RULES,target:'_blank',rel:'noopener'},'Open the rules page')));
+  else if(only)out.push(p(boards().list.some(b=>b.cloud)?'You’re signed in. Your shared whiteboards are in the list under the whiteboard’s name.':'You’re signed in. Nothing is shared with you yet.'));
+  else if(!b.cloud)out.push(p('Type the email of the person to share this with. It has to be the one they use with Google. You can add more people after.'),mail('Share',shareNow),p('You’ll both see changes as they happen. Your other whiteboards stay private in this browser.'));
+  else if(!C.meta)out.push(p('Connecting…'));
+  else{const own=C.meta.owner===user.uid,link=location.origin+location.pathname+'#board='+C.cid;
+    out.push(h('ul',{class:'folk'},people().map(e=>h('li',{},h('span',{},e,h('small',{},[e===me()&&'You',e===C.meta.ownerEmail&&'Owner'].filter(Boolean).join(', '))),own&&e!==me()&&h('button',{class:'btn bad','aria-label':'Remove '+e,onclick:ev=>{const x=ev.currentTarget;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove them?';return}run(async()=>{await net.uninvite(C.cid,e);return`${e} can’t open this whiteboard anymore.`})}},'Remove')))));
+    if(own)out.push(mail('Invite',async v=>{await net.invite(C.cid,v);return`${v} is invited. Now send them the link.`}));
+    const li=h('input',{class:'fld',readonly:true,'aria-label':'Link',value:link,onfocus:e=>e.target.select()});
+    out.push(h('h3',{},'Link to send'),h('div',{class:'invite'},li,h('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(link);note('Link copied.')}catch(e){li.focus();li.select();note('Press Copy to copy the selected link.')}}},'Copy link')),h('p',{class:'hint'},'The app doesn’t send emails, so send the link yourself. It only opens for the people listed here.'));
+    out.push(own?h('button',{class:'btn bad',onclick:askStop},'Stop sharing…'):h('button',{class:'btn bad',onclick:askLeave},'Leave this whiteboard…'))}
+  const st=h('p',{class:'msg',role:'status'},shareMsg);out.splice(noRules||!user?out.length:Math.min(out.length,2),0,shareMsg&&st);
+  if(user)out.push(h('p',{class:'hint acct'},`Signed in as ${me()} `,h('button',{onclick:()=>{ask.close();say('Sign out of sharing?',[p('Shared whiteboards leave this browser until you sign in again. They stay online for everyone on them. Private whiteboards stay here.')],'Sign out',signOutHere)}},'Sign out')));
+  shareBox.replaceChildren(...out.filter(Boolean));if(had&&$('#mail'))$('#mail').focus()}
+// Puts this whiteboard online. The private copy goes only once everything has arrived.
+async function shareNow(email){if(S.tiles.concat(S.sections).some(o=>JSON.stringify(o).length>19e4))return'One tile has very long notes. Shorten them first, then share.';leave();const old=board(),d=reid(S),cid=net.newId();busy.add(cid);
+  try{await net.create(cid,{name:old.name,font:d.font,size:d.size,members:[email]},sets(d))}catch(e){busy.delete(cid);throw e}
+  const id=uid(),v=store.get(vkey(old.id));store.set(bkey(id),JSON.stringify(d));if(v)store.set(vkey(id),v);editBoards(x=>{const i=x.list.findIndex(b=>b.id===old.id);x.list.splice(i,1,{...old,id,cloud:cid,own:true})});store.del(bkey(old.id));store.del(vkey(old.id));busy.delete(cid);enter(id);return`Shared with ${email}. Now send them the link.`}
+const hold=t=>{ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},t)));ask._busy=true;if(!ask.open)ask.showModal();return()=>{ask._busy=false;ask.close()}};
+function askStop(){ask.close();say('Stop sharing this whiteboard?',[h('p',{},'Everyone else loses access right away. You keep a private copy in this browser.')],'Stop sharing',()=>takeDown(true))}
+async function takeDown(keep){leave();const b=board(),done=hold(keep?'Stopping…':'Deleting…');flush();busy.add(b.cloud);const copy=reid(S);C.ready=false;
+  try{await net.destroy(b.cloud);const id=keep?addBoard(b.name,copy):'';if(keep){const v=store.get(vkey(b.id));if(v)store.set(vkey(id),v)}closeCloud();forget(b);enter(id||boards().list[0].id);done();toast(keep?`“${short(b.name,30)}” is private again`:`Deleted “${short(b.name,30)}” for everyone`)}
+  catch(e){console.error(e);done();closeCloud();openCloud();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}busy.delete(b.cloud)}
+function askLeave(){if(ask.open)ask.close();const b=board();say(`Leave “${short(b.name,40)}”?`,[h('p',{},'It goes away for you and stays for everyone else. The owner can invite you again.')],'Leave',async()=>{leave();const done=hold('Leaving…');busy.add(b.cloud);try{await net.leaveBoard(b.cloud);C.ready=false;closeCloud();forget(b);enter(boards().list[0].id);done();toast(`You left “${short(b.name,30)}”`)}catch(e){done();toast('That didn’t go through. '+why(e))}busy.delete(b.cloud)})}
+
+/* ---------- who does what ---------- */
+function give(ids,who){ids.forEach(i=>{const t=T(i);if(t)t.who=who});commit();if(dlg.open)drawFocus()}
+function giveMenu(ids,x,y){const now=new Set(ids.map(i=>T(i)?.who||''));menu(x,y,[{note:'Who’s doing this?'},...people().map(e=>({i:now.size===1&&now.has(e)?'check':'person',t:e===me()?'You':e,f:()=>give(ids,e)})),![...now].every(v=>!v)&&{i:'x',t:'Nobody yet',f:()=>give(ids,null)}])}
+function onlyMine(){const on=filter==='@me';findIn.value=filter=on?'':'@me';document.body.classList.toggle('finding',!on);render()}
+$('#shareBtn').append(ic('people'),h('span',{class:'t'},'Share'));$('#shareBtn').addEventListener('click',openShare);
+addEventListener('hashchange',readHash);
+addEventListener('offline',()=>{if(shared())toast('You’re offline. Keep going, your changes will sync when you’re back.')});addEventListener('online',()=>{if(shared())toast('Back online')});
 
 /* ---------- backup ---------- */
-async function backup(){write();const all=boards().list.map(b=>({name:b.name,created:b.created,current:b.id===boardId,...(b.id===boardId?S:readBoard(b.id)||EMPTY())}));const d=new Date(),name=`brain-dump-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,txt=JSON.stringify({app:'brain-dump',version:VERSION,format:2,saved:d.toISOString(),boards:all,templates:templates()},null,1);
+async function backup(){write();const all=boards().list.filter(b=>!b.cloud||store.get(bkey(b.id))).map(b=>({name:b.name,created:b.created,current:b.id===boardId,...(b.id===boardId?S:readBoard(b.id)||EMPTY())}));const d=new Date(),name=`brain-dump-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,txt=JSON.stringify({app:'brain-dump',version:VERSION,format:2,saved:d.toISOString(),boards:all,templates:templates()},null,1);
   const mark=()=>{store.set(BKEY,Date.now());render();toast(all.length>1?'Backup file saved, with all your whiteboards. Load it on any device from this menu.':'Backup file saved. Load it on any device from this menu.')};
   if(coarse.matches&&navigator.canShare){try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});mark();return}}catch(e){if(e.name==='AbortError')return}}
   const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);mark()}
@@ -923,16 +1090,16 @@ function readBackup(o){if(!o||typeof o!=='object')throw Error('This isn’t a Br
   if(o.format>2)throw Error('This backup came from a newer version of Brain dump.');const nm=v=>typeof v==='string'&&v.trim()?v.trim().slice(0,80):'Whiteboard';const b=o.boards.map(x=>({name:nm(x&&x.name),current:!!(x&&x.current),data:clean(x)}));if(!b.length)throw Error('This backup is empty.');
   return{boards:b,templates:(Array.isArray(o.templates)?o.templates:[]).flatMap(t=>{try{return[{id:uid(),name:nm(t.name),created:Date.now(),data:clean(t.data)}]}catch(e){return[]}})}}
 $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{n=readBackup(JSON.parse(await f.text()))}catch(x){toast(x instanceof SyntaxError?'That file isn’t a Brain dump backup.':x.message);return}
-  leave();const l=n.boards,one=l.length===1,tiles=l.reduce((a,b)=>a+b.data.tiles.length,0),have=boards().list,old=have.reduce((a,b)=>a+(b.n||0),0),what=one?plural(tiles,'tile'):`${plural(l.length,'whiteboard')} and ${plural(tiles,'tile')}`;
+  leave();const l=n.boards,one=l.length===1,tiles=l.reduce((a,b)=>a+b.data.tiles.length,0),have=boards().list.filter(b=>!b.cloud),old=have.reduce((a,b)=>a+(b.n||0),0),what=one?plural(tiles,'tile'):`${plural(l.length,'whiteboard')} and ${plural(tiles,'tile')}`;
   const addT=()=>{const t=templates(),k=new Set(t.map(x=>x.name+JSON.stringify([x.data.sections.map(s=>s.name),x.data.tiles.map(q=>q.text)]))),add=n.templates.filter(x=>!k.has(x.name+JSON.stringify([x.data.sections.map(s=>s.name),x.data.tiles.map(q=>q.text)])));if(add.length)store.set(TKEY,JSON.stringify([...t,...add]))};
   const add=()=>{const z=snapAll(),names=new Set(have.map(b=>b.name)),ids=l.map(b=>{let m=b.name,i=2;while(names.has(m))m=`${b.name} (${i++})`;names.add(m);return addBoard(m,reid(b.data))});addT();enter(ids[Math.max(0,l.findIndex(b=>b.current))]);toast(`Added ${what}`,'Undo',()=>putBack(z),12000)};
-  const swap=()=>{const z=snapAll();have.forEach(b=>{store.del(bkey(b.id));store.del(vkey(b.id))});store.set(IKEY,JSON.stringify({cur:null,list:[]}));
-    const list=l.map((b,i)=>{const id=i?uid():'main';store.set(bkey(id),JSON.stringify(b.data));return{id,name:one&&b.name==='Loaded board'?'Brain dump':b.name,created:Date.now()}});store.set(IKEY,JSON.stringify({cur:list[0].id,list}));addT();list.forEach((b,i)=>{b.n=l[i].data.tiles.length;b.first=b.n?Math.min(...l[i].data.tiles.map(t=>t.created)):0});store.set(IKEY,JSON.stringify({cur:list[0].id,list}));enter(list[Math.max(0,l.findIndex(b=>b.current))].id);toast(`Loaded ${what}`,'Undo',()=>putBack(z),12000)};
-  if(have.length===1&&!S.tiles.length&&!S.sections.length&&!S.stamps.length)return swap();
-  say('Load this backup?',[h('p',{},`It holds ${what}. Add it next to what you have, or replace ${have.length>1?`all ${have.length} of your whiteboards`:'your whiteboard'} (${plural(old,'tile')}).`)],one?'Add as a new whiteboard':'Add as new whiteboards',add,['Replace mine',swap])});
+  const swap=()=>{const z=snapAll();have.forEach(b=>{store.del(bkey(b.id));store.del(vkey(b.id))});const kept=boards().list.filter(b=>b.cloud);store.set(IKEY,JSON.stringify({cur:null,list:[]}));
+    const list=l.map((b,i)=>{const id=i?uid():'main';store.set(bkey(id),JSON.stringify(b.data));return{id,name:one&&b.name==='Loaded board'?'Brain dump':b.name,created:Date.now()}});store.set(IKEY,JSON.stringify({cur:list[0].id,list:[...list,...kept]}));addT();list.forEach((b,i)=>{b.n=l[i].data.tiles.length;b.first=b.n?Math.min(...l[i].data.tiles.map(t=>t.created)):0});store.set(IKEY,JSON.stringify({cur:list[0].id,list:[...list,...kept]}));enter(list[Math.max(0,l.findIndex(b=>b.current))].id);toast(`Loaded ${what}`,'Undo',()=>putBack(z),12000)};
+  if(!have.length)return add();if(have.length===1&&have[0].id===boardId&&!S.tiles.length&&!S.sections.length&&!S.stamps.length)return swap();
+  say('Load this backup?',[h('p',{},`It holds ${what}. Add it next to what you have, or replace ${have.length>1?`all ${have.length} of your whiteboards`:'your whiteboard'} (${plural(old,'tile')}).${boards().list.some(b=>b.cloud)?' Shared whiteboards stay as they are.':''}`)],one?'Add as a new whiteboard':'Add as new whiteboards',add,['Replace mine',swap])});
 function say(title,body,yes,fn,alt){ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},title),...body,h('div',{class:'acts'},fn&&h('button',{class:'btn',onclick:()=>ask.close()},'Cancel'),alt&&h('button',{class:'btn',onclick:()=>{ask.close();alt[1]()}},alt[0]),h('button',{class:'btn pri',onclick:()=>{ask.close();fn&&fn()}},yes))));ask.showModal();ask.firstChild.focus()}
 function help(){const t=coarse.matches;say('How it works',[h('ul',{},(t?['Type in the bar at the bottom. Each thought becomes a tile.','Tap a tile to open it and break it into subtasks.','Press and hold a tile for quick actions, such as moving it to a section.','Switch to the board from the menu at the top right to drag tiles around.']:
-  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Your whiteboards are saved in this browser only. Save a backup file to move it or keep it safe.']).map(x=>h('li',{},x)))],'Got it')}
+  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. Everything else is saved in this browser only, so save a backup file to move it or keep it safe.']).map(x=>h('li',{},x)))],'Got it')}
 
 /* ---------- focus view ---------- */
 let openId=null;
@@ -965,6 +1132,7 @@ function drawFocus(){const id=openId,t=T(id);if(!t)return;const old=dlg.querySel
       h('h3',{},t.subs.length?`Subtasks (${t.subs.filter(s=>s.done).length} of ${t.subs.length} done)`:'Break it into subtasks'),subs,add,
       h('h3',{},'Connect a tile that has to happen first'),needs.length?links(needs,true):null,h('div',{style:needs.length?'margin-top:6px':''},need,sug),
       holds.length?h('div',{},h('h3',{},'Comes after this'),links(holds)):null,
+      shared()&&C.meta?h('div',{},h('h3',{},'Who’s doing this?'),h('div',{class:'chips'},[...new Set([...people(),t.who])].filter(Boolean).map(e=>h('button',{class:'chip'+(t.who===e?' on':''),'aria-pressed':String(t.who===e),title:e,onclick:()=>give([id],T(id).who===e?null:e)},h('span',{},called(e)))))):null,
       h('label',{class:'lab',for:'nt'},'Notes'),h('textarea',{class:'fld',id:'nt',value:t.notes,placeholder:'Anything worth remembering',oninput:e=>{T(id).notes=e.target.value;soon()},onchange:commit}),
       h('div',{class:'two'},
         h('div',{},h('h3',{},'How long might it take? (optional)'),h('div',{class:'chips'},pre.map(m=>h('button',{class:'chip'+(t.est===m?' on':''),'aria-pressed':String(t.est===m),onclick:()=>set('est',T(id).est===m?null:m)},dur(m))),est)),
@@ -977,7 +1145,8 @@ function near(id,text,extra){const p=T(id),t=blank({text,section:p.section,...ex
 function pull(id,sid){const p=T(id),s=p.subs.find(q=>q.id===sid);near(id,s.text,{created:s.created,done:s.done,from:id});p.subs=p.subs.filter(q=>q!==s);commit();drawFocus();toast(s.done?'It’s now its own tile, in Done':'It’s now its own tile on the board','Undo',undo)}
 dlg.addEventListener('close',()=>{if(toasts.parentNode===dlg)document.body.append(toasts);if(dlg.open)return;const a=openId;openId=null;if(T(a))commit();dlg.replaceChildren();if(toasts.parentNode!==document.body)document.body.append(toasts)});
 dlg.addEventListener('cancel',()=>{const a=document.activeElement;if(inField(a))a.blur()});
-[dlg,ask].forEach(d=>{let on=false;d.addEventListener('pointerdown',e=>on=e.target===d);d.addEventListener('click',e=>{if(on&&e.target===d)d.close()})});
+[dlg,ask].forEach(d=>{let on=false;d.addEventListener('pointerdown',e=>on=e.target===d);d.addEventListener('click',e=>{if(on&&e.target===d&&!d._busy)d.close()})});
+ask.addEventListener('cancel',e=>{if(ask._busy)e.preventDefault()});
 
 /* ---------- chrome ---------- */
 // The toolbar floats, or snaps to a side when it's dragged near one. Phones keep it fixed at the top.
@@ -1018,10 +1187,10 @@ function size(){const v=visualViewport,kb=v?Math.max(0,innerHeight-v.height-v.of
   $('#helloP').textContent=small()?'Type below, one thought at a time. Don’t sort yet, just get it out.':'Just start typing. Press Enter after each thought. Don’t sort yet, just get it out.'}
 if(window.visualViewport){visualViewport.addEventListener('resize',size);visualViewport.addEventListener('scroll',()=>{size();if(visualViewport.scale===1)scrollTo(0,0)})}
 addEventListener('resize',()=>{size()});coarse.addEventListener('change',size);
-addEventListener('pagehide',()=>{if(draft)endDraft(true);if(saveT)write();saveView()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)write()});
-addEventListener('storage',e=>{if(e.key===IKEY){const l=boards().list;if(!l.some(b=>b.id===boardId))enter(l[0].id);else drawName();return}if(e.key!==bkey(boardId)||!e.newValue)return;try{S=clean(JSON.parse(e.newValue));last=JSON.stringify(S);undoS=[];redoS=[];if(dlg.open&&!T(openId))dlg.close();render()}catch(x){}});
+addEventListener('pagehide',()=>{if(draft)endDraft(true);if(saveT)write();saveView();noteUnsent()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(saveT)write();noteUnsent()}});
+addEventListener('storage',e=>{if(e.key===IKEY){const l=boards().list;if(!l.some(b=>b.id===boardId))enter(l[0].id);else drawName();return}if(e.key!==bkey(boardId)||!e.newValue||board().cloud)return;try{S=clean(JSON.parse(e.newValue));last=JSON.stringify(S);undoS=[];redoS=[];if(dlg.open&&!T(openId))dlg.close();render()}catch(x){}});
 load();size();let m0=innerWidth<=700?'list':'board';try{const v=readJ(vkey(boardId));if(v&&[v.x,v.y,v.z].every(Number.isFinite)){V={x:v.x,y:v.y,z:v.z};m0=v.mode==='list'?'list':'board';grid=v.grid!==false}}catch(e){}
-drawGrid();setView(m0);drawName();write();
+drawGrid();setView(m0);drawName();write();readHash();openCloud();if(canShare&&!C.cid&&store.get(SKEY))loadNet();
 // Tile heights depend on the font, so measure again once the built-in fonts are decoded.
 if(document.fonts&&document.fonts.load)Promise.all(Object.values(FONTS).slice(1).map(f=>document.fonts.load('600 15px '+f[1].split(',')[0]))).then(()=>{els.forEach(e=>e._ss=null);render();mark(true)}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

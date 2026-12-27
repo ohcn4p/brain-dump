@@ -1,0 +1,13 @@
+{
+  "name": "brain-dump-share",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild share.src.js --bundle --minify --format=esm --target=safari15 --define:EMULATOR=false --legal-comments=none --outfile=../share.js",
+    "build:test": "esbuild share.src.js --bundle --format=esm --target=safari15 --define:EMULATOR=true --outfile=test/share.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "firebase": "13.5.1"
+  }
+}
