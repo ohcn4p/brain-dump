@@ -213,6 +213,36 @@ body.dumping #dock{background:rgba(24,33,66,.86);color:#fff;--soft:#b4bfdf;--lin
 body.dumping #dock{bottom:auto;z-index:18;top:calc(var(--vvh)*.42);max-width:620px}
 .gone{color:#eef2ff;position:absolute;left:20px;right:20px;top:calc(var(--vvh)*.42 - 30px);font:600 19px/1.3 var(--round);pointer-events:none;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* calendar */
+.cal header b{flex:1;min-width:0;font:700 24px/1.15 var(--bf,var(--round));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .now{padding:0 12px;height:30px;border-radius:8px;border:1px solid var(--line);font-weight:600;font-size:13.5px}.cal .now:hover{background:var(--accent-wash)}
+.wds,.days{position:absolute;left:10px;right:10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wds{top:42px;height:26px;align-items:center;color:var(--soft);font-size:12.5px;font-weight:600}.wds span{padding-left:7px}
+.days{top:68px;bottom:10px;border:solid var(--line);border-width:1px 0 0 1px}
+.day{border:solid var(--line);border-width:0 1px 1px 0;padding:0 3px;min-width:0;min-height:0;overflow:hidden;position:relative}
+.day.off{background:color-mix(in srgb,var(--ink) 4%,transparent)}.day.off .dn1 span{opacity:.6}
+.day.over{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-wash)}
+.dn1{display:flex;justify-content:space-between;align-items:center;height:25px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.dn1 span{min-width:22px;height:21px;line-height:21px;text-align:center;padding:0 4px;border-radius:11px}
+.day.today .dn1 span{background:var(--accent);color:var(--on-accent)}
+.dn1 .add{width:24px;height:22px;display:grid;place-items:center;border-radius:6px;color:var(--soft);opacity:0}.dn1 .add svg{width:15px;height:15px}.day:hover .add,.dn1 .add:focus-visible{opacity:1}.dn1 .add:hover{background:var(--accent-wash);color:var(--ink)}
+.dchip{--h:42;display:flex;align-items:center;gap:5px;height:23px;margin-bottom:2px;padding:0 5px;border-radius:6px;background:hsl(var(--h),var(--t-s),var(--t-l));color:hsl(var(--h),60%,var(--t-ink));box-shadow:inset 0 0 0 1px hsl(var(--h),55%,var(--t-line));font-size:13px;font-weight:600;cursor:grab;position:relative}
+.dchip .ck{width:13px;height:13px;border-width:1.5px;opacity:.6}.dchip .ck svg{width:9px;height:9px}.dchip .ck::after{inset:-5px -4px}
+.dchip .tx1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dchip small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:500;color:hsl(var(--h),40%,var(--t-sub))}
+.dchip small.late{display:flex;align-items:center;gap:3px;flex:none}.dchip small.late svg{width:13px;height:13px}.dchip small i{font-style:normal;display:none}
+.dchip{container-type:inline-size}@container (min-width:190px){.dchip small i{display:inline}}
+.dchip.done{background:none;box-shadow:none;color:var(--soft)}.dchip.done .tx1{text-decoration:line-through}
+.dchip.sel{outline:2px solid var(--accent)}.dchip.first{outline:3px solid var(--glow)}.dchip.dim{opacity:.22}.dchip.drag{opacity:.35}
+.far .dchip .ck{pointer-events:none}
+.rest{display:block;width:100%;text-align:left;height:22px;padding:0 6px;border-radius:6px;font-size:12.5px;font-weight:600;color:var(--soft)}.rest:hover{background:var(--accent-wash);color:var(--ink)}
+.lift{pointer-events:none}
+.meta .onday{font-weight:650}
+.daynav{display:flex;align-items:center;gap:6px;margin:0 -8px 6px}.daynav b{flex:1;text-align:center;font:650 17px/1.3 var(--round)}
+.dayview .invite{margin:14px 0 0}.dayview .gone1{text-decoration:line-through;color:var(--soft)}
+#list h3{font-size:14px;font-weight:650;margin:14px 4px 6px;color:var(--soft)}
+.chips input[type=date]{flex:0 1 170px}
+
 /* sharing */
 #gate{position:absolute;inset:0;z-index:17;display:grid;place-items:center;text-align:center;padding:80px 24px;background:var(--board);overflow:auto}
 #gate h1{font:700 clamp(24px,4vw,34px)/1.15 var(--round);margin:0 0 10px;text-wrap:balance;overflow-wrap:anywhere}
@@ -345,7 +375,7 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 @media (max-width:700px){
   #bar{left:0;right:0;top:0;width:auto;justify-content:flex-end;gap:6px;padding:calc(10px + var(--top)) 12px 8px;background:none;box-shadow:none;border-radius:0;pointer-events:none}
   #bar>*{pointer-events:auto}body.list #bar{background:var(--board)}
-  .tb{height:40px;min-width:40px;background:var(--panel);box-shadow:var(--shadow);border-radius:12px}.tb .t,#grip,#minBtn,#linkBtn,#textBtn,#stampBtn,#shareBtn{display:none}
+  .tb{height:40px;min-width:40px;background:var(--panel);box-shadow:var(--shadow);border-radius:12px}.tb .t,#grip,#minBtn,#linkBtn,#textBtn,#stampBtn,#shareBtn,#calBtn{display:none}
   #name{z-index:21;height:40px;max-width:calc(100vw - 218px);font-size:16px;padding:0 8px 0 12px}body.finding #name{display:none}
   #find{display:none}#findBtn{display:flex}
   body.finding #find{display:flex;flex:1;width:auto;height:40px;background:var(--panel);box-shadow:var(--shadow)}
@@ -395,6 +425,7 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
   <button class="tb" id="stampBtn" title="Stamp emojis" aria-label="Stamp emojis"></button>
   <button class="tb" id="gridBtn" title="Grid: tiles snap into line"></button>
   <button class="tb" id="shareBtn" title="Share this whiteboard" aria-label="Share"></button>
+  <button class="tb" id="calBtn" title="Calendar: plan tiles by day" aria-label="Calendar"></button>
   <button class="tb" id="secBtn" title="Add a section" aria-label="Add a section"></button>
   <button class="tb" id="doneBtn" aria-expanded="false" title="Show or hide finished tiles"></button>
   <button class="tb" id="bakBtn" title="Save or load a backup"></button>
@@ -415,8 +446,8 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 'use strict';
 const KEY='braindump.board', VKEY='braindump.view', BKEY='braindump.lastBackup', NKEY='braindump.nudged', IKEY='braindump.boards', TKEY='braindump.templates', UKEY='braindump.ui';
 // Goes up by 0.0001 with every change. Add a line to NEWS each time.
-const VERSION='1.0004';
-const NEWS=[['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
+const VERSION='1.0005';
+const NEWS=[['1.0005',['A calendar for your whiteboard. Press Calendar to add a month, then drop tiles on its days.','Drag a tile to another day to reschedule it, or off the calendar to clear its date.','Set a date inside any tile, and it shows up on the calendar while staying where it is.','Unfinished tiles from past days move along to today, with a small note saying where they’re from.']],['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
 // The web version needs a login. A downloaded copy, opened as a file, works alone.
 const canShare=/^https?:$/.test(location.protocol);
 if(canShare)document.body.classList.add('gated','out');
@@ -428,7 +459,7 @@ function tint(e,b){const c=BACKS[b];e.classList.toggle('tint',!!c);if(c){e.style
 const $=s=>document.querySelector(s);
 const vp=$('#vp'),world=$('#world'),tilesEl=$('#tiles'),secsEl=$('#secs'),dock=$('#dock'),dockIn=$('#dock input'),
   dlg=$('#focus'),ask=$('#ask'),doneEl=$('#done'),listEl=$('#list'),findIn=$('#find input'),toasts=$('#toasts');
-const P={people:'M9 5a3 3 0 100 6 3 3 0 000-6zM3 19c0-3 2.500-5 6-5s6 2 6 5M16 5.500a3 3 0 010 5M17.500 14.500c2 .600 3.500 2.200 3.500 4.500',person:'M12 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM5 20c0-3 3-5 7-5s7 2 7 5',text:'M4 7V5h12v2M10 5v14M7 19h6M15 12v-1h6v1M18 11v8M16.500 19h3',stamp:'M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.500 14c1 1.500 2.200 2 3.500 2s2.500-.500 3.500-2',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',chev:'M7 10l5 5 5-5',join:'M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a3 3 0 003 3h4',copy:'M8 8h11v11H8zM5 15V5h10',spark:'M12 4v5M12 15v5M4 12h5M15 12h5',grid:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',dump:'M12 4v10M8 10l4 4 4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4',move:'M4 12h12M11 7l5 5-5 5M20 5v14',pen:'M5 19l1-4L16 5l3 3L9 18z',check:'M5 12.5l4.5 4.5L19 7.5',sec:'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M12 8v8M8 12h8',
+const P={cal:'M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8',left:'M14 7l-5 5 5 5',right:'M10 7l5 5-5 5',people:'M9 5a3 3 0 100 6 3 3 0 000-6zM3 19c0-3 2.500-5 6-5s6 2 6 5M16 5.500a3 3 0 010 5M17.500 14.500c2 .600 3.500 2.200 3.500 4.500',person:'M12 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM5 20c0-3 3-5 7-5s7 2 7 5',text:'M4 7V5h12v2M10 5v14M7 19h6M15 12v-1h6v1M18 11v8M16.500 19h3',stamp:'M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.500 14c1 1.500 2.200 2 3.500 2s2.500-.500 3.500-2',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',chev:'M7 10l5 5 5-5',join:'M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a3 3 0 003 3h4',copy:'M8 8h11v11H8zM5 15V5h10',spark:'M12 4v5M12 15v5M4 12h5M15 12h5',grid:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',dump:'M12 4v10M8 10l4 4 4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4',move:'M4 12h12M11 7l5 5-5 5M20 5v14',pen:'M5 19l1-4L16 5l3 3L9 18z',check:'M5 12.5l4.5 4.5L19 7.5',sec:'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M12 8v8M8 12h8',
   find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',board:'M4 5h7v6H4zM14 5h6v9h-6zM4 14h7v5H4z',
   more:'M5 12h.01M12 12h.01M19 12h.01',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
   clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',note:'M5 6h14M5 11h14M5 16h8',out:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
@@ -448,20 +479,25 @@ const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const FONTS={standard:['Standard','var(--round)'],inter:['Inter','"BD Inter",sans-serif'],figtree:['Figtree','"BD Figtree",sans-serif'],nunito:['Nunito','"BD Nunito",sans-serif'],patrick:['Patrick Hand','"BD Patrick Hand",cursive'],caveat:['Caveat','"BD Caveat",cursive'],lora:['Lora','"BD Lora",serif'],courier:['Courier','"BD Courier Prime",monospace'],anton:['Anton','"BD Anton",sans-serif']}, SIZES=[11,13,15,18,22,28,36,48];
 let S={v:1,tiles:[],sections:[],stamps:[],font:null,size:null}, last='', undoS=[], redoS=[], saveT=0, broken=false;
 const fontKey=v=>Object.hasOwn(FONTS,v)?v:null, sizeOf=v=>Number.isFinite(v)?clamp(Math.round(v),10,60):null;
+// Dates are plain local days, such as 2027-01-05, so they mean the same day everywhere.
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, today=()=>iso(new Date()), dayOf=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, plusDays=(s,n)=>{const d=dayOf(s);d.setDate(d.getDate()+n);return iso(d)};
+const isDay=v=>typeof v==='string'&&/^[12]\d{3}-\d\d-\d\d$/.test(v)&&iso(dayOf(v))===v;
 const T=id=>S.tiles.find(t=>t.id===id), sec=id=>S.sections.find(s=>s.id===id);
 const live=()=>S.tiles.filter(t=>!t.done);
+// A calendar is a section with cal set. Tiles that live in it are drawn as chips on their day, so they take no room on the board.
+const inCal=t=>!!(t.section&&sec(t.section)?.cal), placed=()=>live().filter(t=>!inCal(t));
 // loose keeps references to things that aren't in o, for reading a single item of a shared board.
 function clean(o,loose){
   if(!o||typeof o!=='object'||!Array.isArray(o.tiles)||!Array.isArray(o.sections))throw Error('This isn’t a Brain dump backup file.');
   if(o.v>1)throw Error('This backup came from a newer version of Brain dump.');
   const str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'',num=(v,d=0)=>Number.isFinite(v)?clamp(v,-1e6,1e6):d,when=v=>Number.isFinite(v)&&v>0&&v<8e15?v:null,seen=new Set();
   const id=v=>{let i=str(v,60);if(!i||seen.has(i))i=uid();seen.add(i);return i};
-  const sections=o.sections.filter(s=>s&&typeof s==='object').map(s=>({id:id(s.id),name:str(s.name,200),x:num(s.x),y:num(s.y),w:clamp(num(s.w,420),220,20000),h:clamp(num(s.h,300),120,50000),hue:num(s.hue,210),bg:Object.hasOwn(BACKS,s.bg)?s.bg:null,notes:str(s.notes),showNotes:!!s.showNotes}));
-  const sid=new Set(sections.map(s=>s.id));
+  const sections=o.sections.filter(s=>s&&typeof s==='object').map(s=>({id:id(s.id),name:str(s.name,200),x:num(s.x),y:num(s.y),w:clamp(num(s.w,420),220,20000),h:clamp(num(s.h,300),120,50000),hue:num(s.hue,210),bg:Object.hasOwn(BACKS,s.bg)?s.bg:null,notes:str(s.notes),showNotes:!!s.showNotes,cal:!!s.cal}));
+  const calId=new Set(sections.filter(s=>s.cal).map(s=>s.id)),sid=new Set(sections.map(s=>s.id));
   const tiles=o.tiles.filter(t=>t&&typeof t==='object').map(t=>({id:id(t.id),text:str(t.text,5000),x:num(t.x),y:num(t.y),created:when(t.created)||Date.now(),done:when(t.done),notes:str(t.notes,100000),
     tags:Array.isArray(t.tags)?[...new Set(t.tags.map(g=>str(g,40)).filter(Boolean))]:[],est:Number.isFinite(t.est)&&t.est>0?Math.min(Math.round(t.est),1e5):null,
     subs:Array.isArray(t.subs)?t.subs.filter(b=>b&&typeof b==='object').map(b=>({id:id(b.id),text:str(b.text,2000),created:when(b.created)||Date.now(),done:when(b.done)})):[],
-    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],section:loose?str(t.section,60)||null:sid.has(t.section)?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
+    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],due:isDay(t.due)?t.due:null,section:loose?str(t.section,60)||null:sid.has(t.section)&&(isDay(t.due)||!calId.has(t.section))?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
   const tid=new Set(tiles.map(t=>t.id));tiles.forEach(t=>t.needs=[...new Set(t.needs)].filter(n=>(loose||tid.has(n))&&n!==t.id));
   const at=new Set([...tid,...sid]),stamps=(Array.isArray(o.stamps)?o.stamps:[]).filter(p=>p&&typeof p==='object'&&str(p.e,40)).map(p=>({id:id(p.id),e:str(p.e,40),x:num(p.x),y:num(p.y),s:clamp(num(p.s,40),12,600),on:loose?str(p.on,60)||null:at.has(p.on)?p.on:null}));
   return{v:1,tiles,sections,stamps,font:fontKey(o.font),size:sizeOf(o.size)}
@@ -517,7 +553,7 @@ function applyView(){V.z=clamp(V.z,.2,2.5);vp.classList.toggle('far',V.z<.5);wor
   clearTimeout(viewT);viewT=setTimeout(saveView,300)}
 function saveView(){clearTimeout(viewT);if(gone||canShare&&!user)return;store.set(vkey(boardId),JSON.stringify({...V,mode,grid}))}
 function zoomAt(cx,cy,z){z=clamp(z,.2,2.5);const w=toWorld(cx,cy);V.z=z;V.x=cx-w.x*z;V.y=cy-w.y*z;applyView()}
-function fit(){const r=[...live().map(rect),...S.sections,...S.stamps.filter(p=>!p.on).map(p=>({x:p.x-p.s/2,y:p.y-p.s/2,w:p.s,h:p.s}))];if(!r.length){V={x:0,y:0,z:1};applyView();return}
+function fit(){const r=[...placed().map(rect),...S.sections,...S.stamps.filter(p=>!p.on).map(p=>({x:p.x-p.s/2,y:p.y-p.s/2,w:p.s,h:p.s}))];if(!r.length){V={x:0,y:0,z:1};applyView();return}
   const x0=Math.min(...r.map(a=>a.x)),y0=Math.min(...r.map(a=>a.y)),x1=Math.max(...r.map(a=>a.x+a.w)),y1=Math.max(...r.map(a=>a.y+a.h)),n=inset(),aw=innerWidth-n.l-n.r-8,ah=innerHeight-n.t-n.b-14;
   V.z=clamp(Math.min(aw/(x1-x0),ah/(y1-y0)),.2,1);V.x=n.l+4+(aw-(x1-x0)*V.z)/2-x0*V.z;V.y=n.t+4+(ah-(y1-y0)*V.z)/2-y0*V.z;applyView()}
 function reveal(r){const s=seen();let dx=0,dy=0;if(r.x+r.w>s.x1)dx=s.x1-r.x-r.w;if(r.x+dx<s.x0)dx=s.x0-r.x;if(r.y+r.h>s.y1)dy=s.y1-r.y-r.h;if(r.y+dy<s.y0)dy=s.y0-r.y;if(dx||dy){V.x+=dx*V.z;V.y+=dy*V.z;applyView()}}
@@ -525,13 +561,14 @@ function reveal(r){const s=seen();let dx=0,dy=0;if(r.x+r.w>s.x1)dx=s.x1-r.x-r.w;
 /* ---------- placing ---------- */
 const els=new Map(), secEls=new Map();
 const tw=t=>t.w||W;
-function rect(t){const e=els.get(t.id);return{x:t.x,y:t.y,w:tw(t),h:(e&&e.offsetHeight)||t.h||42}}
+function rect(t){const e=els.get(t.id),c=!e&&inCal(t)&&chipRect(t.id);if(c)return c;return{x:t.x,y:t.y,w:tw(t),h:(e&&e.offsetHeight)||t.h||42}}
 const hits=(a,b,g=0)=>a.x<b.x+b.w+g&&b.x<a.x+a.w+g&&a.y<b.y+b.h+g&&b.y<a.y+a.h+g;
-const secAt=(x,y)=>{for(let i=S.sections.length-1;i>=0;i--){const s=S.sections[i];if(x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h)return s}return null};
+// Calendars don't count unless asked for: a tile needs a day there, which dropping on a day gives it.
+const secAt=(x,y,cals)=>{for(let i=S.sections.length-1;i>=0;i--){const s=S.sections[i];if((cals||!s.cal)&&x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h)return s}return null};
 const secTop=s=>s.y+HEAD+(s.showNotes?80:0);
 // Finds open room for a tile: at the wanted point if free, then down the column, then the next column.
 function spot(hh,{w=W,at=null,section=null,skip=new Set()}={}){
-  const obs=live().filter(t=>!skip.has(t.id)&&(section?t.section===section.id:true)).map(rect);if(!section)obs.push(...S.sections);
+  const obs=placed().filter(t=>!skip.has(t.id)&&(section?t.section===section.id:true)).map(rect);if(!section)obs.push(...S.sections);
   const area=section?{x0:section.x+PAD,y0:secTop(section),x1:section.x+section.w-PAD+1,y1:section.y+section.h-PAD}:seen();
   const scan=(x,y)=>{for(x=snapUp(x),y=snapUp(y);x+w<=area.x1;x=snapUp(x+w+GAP),y=snapUp(area.y0)){for(let n=0;y+hh<=area.y1&&n<999;n++){const c={x,y,w,h:hh},o=obs.find(b=>hits(c,b,GAP-1));if(!o)return{x,y};y=snapUp(o.y+o.h+GAP)}}return null};
   if(at){const p=scan(section?Math.min(at.x,Math.max(area.x0,area.x1-w)):at.x,Math.max(at.y,section?area.y0:-1e9));if(p)return p}
@@ -545,20 +582,20 @@ function spot(hh,{w=W,at=null,section=null,skip=new Set()}={}){
 function addThought(text,at){text=text.trim();if(!text)return null;
   const s=at&&secAt(at.x,at.y),t=blank({text:text.slice(0,5000),section:s?s.id:null}),hh=measure(t);
   Object.assign(t,spot(hh,{at,section:s||null}));S.tiles.push(t);fresh.add(t.id);if(at)caret={x:t.x,y:t.y+hh+GAP};return t}
-const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],section:null,who:null,from:null,font:null,size:null,w:null,h:null,...o});
+const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],due:null,section:null,who:null,from:null,font:null,size:null,w:null,h:null,...o});
 const fresh=new Set();
 function measure(t){const e=h('div',{class:'tile',style:'visibility:hidden'});tilesEl.append(e);drawTile(t,e);const hh=e.offsetHeight;e.remove();return hh}
 const lines=s=>s.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•▪◦]|\d+[.)]|\[[ x]?\])\s+/i,'').trim()).filter(Boolean);
 function home(t){const r=rect(t),s=secAt(t.x+tw(t)/2,t.y+Math.min(r.h/2,40));t.section=s?s.id:null}
-function moveTo(ids,s){const skip=new Set(ids);for(const id of ids){const t=T(id);t.section=s?s.id:null;Object.assign(t,spot(rect(t).h,{w:tw(t),section:s||null,skip}));skip.delete(id)}commit()}
+function moveTo(ids,s){const skip=new Set(ids);for(const id of ids){const t=T(id);const hh=inCal(t)?measure(t):rect(t).h;t.section=s?s.id:null;Object.assign(t,spot(hh,{w:tw(t),section:s||null,skip}));skip.delete(id)}commit()}
 // A tile that grew (a new label, more text) pushes the ones under it down instead of covering them.
 // Remembers the sizes last seen, so growth can be told apart from things placed close together on purpose.
 function mark(all){els.forEach(e=>{if(all||!e._h)e._h=e.offsetHeight});S.sections.forEach(s=>{const e=secEls.get(s.id);if(e&&(all||!e._r))e._r={x:s.x,y:s.y,w:s.w,h:s.h}})}
 // A section that grew by itself moves its neighbours aside, along with their tiles.
 function spread(s,was,n=0){let moved=false;if(n>60)return moved;const side=o=>{if(!hits(s,o,G-1))return null;return o.x>=was.x+was.w-1?[snapUp(s.x+s.w+G)-o.x,0]:o.y>=was.y+was.h-1?[0,snapUp(s.y+s.h+G)-o.y]:null};
   S.sections.forEach(o=>{if(o===s)return;const d=side(o);if(!d||!(d[0]>0||d[1]>0))return;const old={...o};o.x+=d[0];o.y+=d[1];S.tiles.forEach(t=>{if(t.section===o.id){t.x+=d[0];t.y+=d[1]}});moved=true;spread(o,old,n+1)});
-  live().forEach(t=>{if(t.section)return;const d=side(rect(t));if(d&&(d[0]>0||d[1]>0)){t.x+=d[0];t.y+=d[1];moved=true}});return moved}
-function settle(){let moved=false;const ts=live(),was=new Map(ts.map(t=>{const e=els.get(t.id),h0=(e&&e._h)||rect(t).h;return[t.id,{y:t.y,b:t.y+h0}]}));
+  placed().forEach(t=>{if(t.section)return;const d=side(rect(t));if(d&&(d[0]>0||d[1]>0)){t.x+=d[0];t.y+=d[1];moved=true}});return moved}
+function settle(){let moved=false;const ts=placed(),was=new Map(ts.map(t=>{const e=els.get(t.id),h0=(e&&e._h)||rect(t).h;return[t.id,{y:t.y,b:t.y+h0}]}));
   const keep=t=>{const s=sec(t.section),b=t.y+rect(t).h+PAD;if(s&&b>s.y+s.h){s.h=snapUp(b-s.y);moved=true}};
   // Goes down each column in the order tiles were in. One that grew or moved pushes whatever was below it.
   const order=[...ts].sort((a,b)=>was.get(a.id).y-was.get(b.id).y),act=new Set();
@@ -568,7 +605,7 @@ function settle(){let moved=false;const ts=live(),was=new Map(ts.map(t=>{const e
 // A height smaller than the words need is dropped, so text is never cut off and the tile can still shrink later.
 function trimTile(t){if(!t.h)return;const e=els.get(t.id),b=e.querySelector('.subs');if(b)b.remove();e._ss=null;e.style.minHeight='';const own=e.offsetHeight;if(t.h<=own)t.h=null;fitTile(t,e)}
 // A tile stretched sideways pushes its neighbours along and widens its section.
-function makeRoom(t,was){const go=(a,edge,n)=>{const A=rect(a);live().forEach(o=>{if(n>200||o===a||o.section!==t.section||o.x<edge-1||!hits(A,rect(o)))return;const old=o.x+tw(o);o.x=snapUp(A.x+A.w+GAP);go(o,old,n+1)});const s=sec(a.section);if(s)s.w=Math.max(s.w,snapUp(A.x+A.w+PAD-s.x))};
+function makeRoom(t,was){const go=(a,edge,n)=>{const A=rect(a);placed().forEach(o=>{if(n>200||o===a||o.section!==t.section||o.x<edge-1||!hits(A,rect(o)))return;const old=o.x+tw(o);o.x=snapUp(A.x+A.w+GAP);go(o,old,n+1)});const s=sec(a.section);if(s)s.w=Math.max(s.w,snapUp(A.x+A.w+PAD-s.x))};
   if(tw(t)>was.w)go(t,was.x+was.w,0)}
 function tidy(s){const ts=live().filter(t=>s?t.section===s.id:!t.section).sort((a,b)=>Math.round((a.y-b.y)/30)||a.x-b.x);if(!ts.length)return toast('Nothing to tidy here');
   const skip=new Set(ts.map(t=>t.id));for(const t of ts){Object.assign(t,spot(rect(t).h,{w:tw(t),section:s||null,skip}));skip.delete(t.id)}commit()}
@@ -590,6 +627,7 @@ function match(t){if(!filter)return true;const f=filter.toLowerCase();if(f[0]===
 function ckBtn(on,label,fn){return h('button',{class:'ck'+(on?' on':''),type:'button','aria-label':label,title:label,onclick:e=>{e.stopPropagation();fn(e)}},ic('check'))}
 function meta(t){const w=waits(t),m=h('div',{class:'meta'});
   if(w.length)m.append(h('span',{class:'wait',title:'Waiting on: '+w.map(n=>n.text).join(', ')},'Waiting on: '+(w.length>1?plural(w.length,'thing'):short(w[0].text))));
+  if(t.due&&!t.done)m.append(h('span',{class:'onday',title:longDay(t.due)},ic('cal'),whenText(t.due)));
   if(t.who&&shared())m.append(h('span',{class:'who'+(t.who===me()?' me':''),title:'Assigned to '+t.who},ic('person'),h('i',{},called(t.who))));
   if(t.subs.length)m.append(h('span',{class:'ln'},`${t.subs.filter(s=>s.done).length} of ${plural(t.subs.length,'subtask')}`));
   if(t.est)m.append(h('span',{},'About '+dur(t.est)));
@@ -608,24 +646,24 @@ function showSubs(id){const t=T(id),e=els.get(id);t.h=2000;fitTile(t,e);e.style.
 // A tile uses its own font and size when it has them, then the whiteboard's.
 function textStyle(e,t){const f=FONTS[t.font||S.font],z=t.size||S.size;f?e.style.setProperty('--ff',f[1]):e.style.removeProperty('--ff');z?e.style.setProperty('--fs',z+'px'):e.style.removeProperty('--fs');return e}
 function drawTile(t,e){e._ss=null;e.style.setProperty('--h',hue(t));e.replaceChildren(ckBtn(false,'Mark done',()=>finish([t.id])),h('div',{class:'tx'},t.text||'Untitled'),...[meta(t)].filter(Boolean),h('div',{class:'hook',title:'Drag to what comes next'}),h('div',{class:'rz',title:'Drag to resize. Double-click to reset.'}));fitTile(t,e);return e}
-const sig=t=>JSON.stringify([hue(t),t.text,t.subs.map(s=>!!s.done),t.est,!!t.notes.trim(),t.tags,t.who&&shared()&&called(t.who),waits(t).map(n=>n.text)]);
+const sig=t=>JSON.stringify([hue(t),t.text,t.subs.map(s=>!!s.done),t.est,!!t.notes.trim(),t.tags,t.due&&whenText(t.due),t.who&&shared()&&called(t.who),waits(t).map(n=>n.text)]);
 const at=(e,x,y)=>e.style.transform=`translate(${x}px,${y}px)`;
 function render(){
   const bf=FONTS[S.font];bf?document.body.style.setProperty('--bf',bf[1]):document.body.style.removeProperty('--bf');
   const ids=new Set();
-  S.sections.forEach(s=>{ids.add(s.id);let e=secEls.get(s.id);if(!e){e=makeSec(s.id);secEls.set(s.id,e);secsEl.append(e)}
-    at(e,s.x,s.y);e.style.width=s.w+'px';e.style.height=s.h+'px';tint(e,s.bg);
+  S.sections.forEach(s=>{ids.add(s.id);let e=secEls.get(s.id);if(e&&!!e._cal!==s.cal){e.remove();e=null}if(!e){e=s.cal?makeCal(s.id):makeSec(s.id);secEls.set(s.id,e);secsEl.append(e)}
+    at(e,s.x,s.y);e.style.width=s.w+'px';e.style.height=s.h+'px';tint(e,s.bg);if(s.cal){drawCal(s,e);return}
     const i=e._name,n=e._notes;if(document.activeElement!==i)i.value=s.name;if(document.activeElement!==n)n.value=s.notes;n.hidden=!s.showNotes;e._sum.textContent=s.w<300?total(s.id).split(' · ')[0]:total(s.id);e._sum.title=total(s.id)});
   secEls.forEach((e,id)=>{if(!ids.has(id)){e.remove();secEls.delete(id)}});
-  const ts=live();ids.clear();
+  const ts=placed();ids.clear();
   ts.forEach((t,i)=>{ids.add(t.id);let e=els.get(t.id);if(!e||e._going){if(e)e._going=0,e.remove();e=h('div',{class:'tile','data-id':t.id});if(fresh.has(t.id))e.classList.add('new');els.set(t.id,e);tilesEl.append(e)}
     const k=sig(t);if(e._sig!==k){drawTile(t,e);e._sig=k}fitTile(t,e);at(e,t.x,t.y);e.style.zIndex=i+1;e.classList.toggle('sel',sel.has(t.id));e.classList.toggle('first',!!tool&&tool.first===t.id);e.classList.toggle('dim',!match(t));e.classList.toggle('hit',!!filter&&match(t))});
   fresh.clear();els.forEach((e,id)=>{if(!ids.has(id)&&!e._going){e.remove();els.delete(id)}});mark();
   drawStamps();drawLinks();
-  const n=S.tiles.length-ts.length;$('#doneBtn .n').textContent=n||'';$('#undoBtn').style.opacity=undoS.length?1:.5;$('#doneBtn').setAttribute('aria-label',`Done, ${plural(n,'thought')}`);
+  const n=S.tiles.length-live().length;$('#doneBtn .n').textContent=n||'';$('#undoBtn').style.opacity=undoS.length?1:.5;$('#doneBtn').setAttribute('aria-label',`Done, ${plural(n,'thought')}`);
   $('#hello').hidden=!!(ts.length||S.sections.length||S.stamps.length||document.getElementById('draft'));
   const due=backupDue();$('#bakBtn').classList.toggle('due',due);$('#menuBtn').classList.toggle('due',due&&narrow.matches);if(due)nudge();
-  if(mode==='list')drawList();if(!doneEl.classList.contains('shut'))drawDone()}
+  if(dayBox&&dayBox.isConnected)dayBox._draw();if(mode==='list')drawList();if(!doneEl.classList.contains('shut'))drawDone()}
 function total(id){const ts=live().filter(t=>t.section===id),m=ts.reduce((a,t)=>a+(t.est||0),0);return ts.length?ts.length+(m?' · '+dur(m):''):''}
 const lastBackup=()=>+store.get(BKEY)||0;
 // Due when there is something worth losing and a week has passed since the last backup (or since the first tile).
@@ -637,7 +675,7 @@ function edge(r,tx,ty){const cx=r.x+r.w/2,cy=r.y+r.h/2,dx=tx-cx,dy=ty-cy,k=Math.
 const NS='http://www.w3.org/2000/svg';
 function curve(p,q){const dx=q.x-p.x,dy=q.y-p.y,k=.12;return`M${p.x} ${p.y}Q${(p.x+q.x)/2-dy*k} ${(p.y+q.y)/2+dx*k} ${q.x} ${q.y}`}
 function sv(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e}
-function drawLinks(tmp){placeStamps();const g=$('#lg'),out=[];for(const b of live())for(const id of b.needs){const a=T(id);if(!a||a.done)continue;const ra=rect(a),rb=rect(b);
+function drawLinks(tmp){placeStamps();const g=$('#lg'),out=[];for(const b of live())for(const id of b.needs){const a=T(id);if(!a||a.done)continue;if(inCal(a)&&!chipRect(a.id)||inCal(b)&&!chipRect(b.id))continue;const ra=rect(a),rb=rect(b);
     const d=curve(edge(ra,rb.x+rb.w/2,rb.y+rb.h/2),edge(rb,ra.x+ra.w/2,ra.y+ra.h/2)),q=sv('g',{}),hit=sv('path',{class:'hit',d});
     hit.addEventListener('click',e=>menu(e.clientX,e.clientY,[{note:`“${short(a.text,30)}” comes before “${short(b.text,30)}”`},{i:'x',t:'Remove this connection',f:()=>{const k=T(b.id);k.needs=k.needs.filter(n=>n!==a.id);commit()}}]));
     if(!match(a)||!match(b))q.style.opacity=.2;q.append(sv('path',{class:'l',d,'marker-end':'url(#ah)'}),hit);out.push(q)}
@@ -653,7 +691,7 @@ function drawList(){const out=h('div',{class:'in'});let box=out;const f=live().f
     ts.forEach(t=>box.append(listRow(t)));if(!ts.length)box.append(h('p',{},'Nothing here yet.'))};
   const loose=f.filter(t=>!t.section).sort((a,b)=>b.created-a.created);
   if(loose.length||!S.sections.length&&S.tiles.length)grp('Unsorted',loose);
-  S.sections.forEach(s=>grp(s.name||'Unnamed section',f.filter(t=>t.section===s.id).sort((a,b)=>a.y-b.y||a.x-b.x),s));
+  S.sections.forEach(s=>s.cal?agenda(s,out,f):grp(s.name||'Unnamed section',f.filter(t=>t.section===s.id).sort((a,b)=>a.y-b.y||a.x-b.x),s));
   box=out;if(filter&&!f.length)box.append(h('p',{class:'empty'},'Nothing matches “'+filter+'”.'));
   if(!S.sections.length&&!S.tiles.length)box.append(h('div',{style:'text-align:center;padding-top:16vh'},h('h1',{style:'font:700 28px/1.15 var(--round);margin:0 0 10px'},'What’s on your mind?'),h('p',{},$('#helloP').textContent)));
   const y=listEl.scrollTop;listEl.replaceChildren(box);listEl.scrollTop=y}
@@ -674,7 +712,7 @@ function toast(msg,label,fn,ms=5000){const t=h('div',{class:'toast'},h('span',{}
 function finish(ids){ids=ids.filter(i=>T(i)&&!T(i).done);if(!ids.length)return;if(dlg.open)dlg.close();
   const now=Date.now(),freed=[];ids.forEach(id=>T(id).done=now);
   live().forEach(t=>{if(t.needs.some(n=>ids.includes(n))&&!waits(t).length)freed.push(t)});
-  ids.forEach(id=>{sel.delete(id);const e=els.get(id);if(mode==='board'){if(e)fade(e,id)}else fadeRow(id)});commit();
+  ids.forEach(id=>{sel.delete(id);const e=els.get(id);if(mode==='board'){if(e)fade(e,id)}else fadeRow(id)});commit();ids.forEach(id=>{const c=chipEl(id);if(c&&!calm.matches)c.animate([{scale:1.08},{scale:1}],{duration:350,easing:'ease-out'})});
   const b=$('#doneBtn');if(!calm.matches)b.animate([{scale:1},{scale:1.12},{scale:1}],{duration:380,delay:600,easing:'ease-out'});
   freed.forEach(t=>{const e=els.get(t.id);if(e){e.classList.add('ready');setTimeout(()=>e.classList.remove('ready'),2100)}});
   toast(freed.length?`Done. “${short(freed[0].text)}” is ready to go now.`:ids.length>1?`${ids.length} things done.`:'Done. That’s one less thing.','Undo',undo)}
@@ -687,7 +725,7 @@ function fade(e,id){e._going=1;e.style.pointerEvents='none';e.querySelector('.ck
 function fadeRow(id){const e=listEl.querySelector(`[data-row="${id}"]`);if(!e)return;const r=e.getBoundingClientRect(),c=e.cloneNode(true);c.querySelector('.ck').classList.add('on');
   c.style.cssText+=`;position:fixed;margin:0;z-index:40;pointer-events:none;left:${r.left}px;top:${r.top}px;width:${r.width}px`;document.body.append(c);
   c.animate(calm.matches?[{opacity:1},{opacity:0}]:[{transform:'none',opacity:1},{transform:'scale(1.03)',opacity:1,offset:.22},{transform:'translateY(-40px) scale(.97)',opacity:0,filter:'blur(5px)'}],{duration:calm.matches?250:900,easing:'ease-out',fill:'forwards'}).onfinish=()=>c.remove()}
-function restore(id){const t=T(id);t.done=null;const r={...t,w:tw(t),h:t.h||42};if(live().some(o=>o!==t&&hits(r,rect(o))))Object.assign(t,spot(measure(t),{w:tw(t),section:sec(t.section),skip:new Set([id])}));fresh.add(id);commit();if(dlg.open)drawFocus();toast('Back on the board')}
+function restore(id){const t=T(id);t.done=null;const r={...t,w:tw(t),h:t.h||42};if(!inCal(t)&&placed().some(o=>o!==t&&hits(r,rect(o))))Object.assign(t,spot(measure(t),{w:tw(t),section:sec(t.section),skip:new Set([id])}));fresh.add(id);commit();if(dlg.open)drawFocus();toast('Back on the board')}
 function remove(ids){const k=new Set(ids);if(dlg.open)dlg.close();S.tiles=S.tiles.filter(t=>!k.has(t.id));S.tiles.forEach(t=>t.needs=t.needs.filter(n=>!k.has(n)));S.stamps=S.stamps.filter(p=>!k.has(p.on));k.forEach(i=>sel.delete(i));commit();toast(k.size>1?`${k.size} deleted`:'Deleted','Undo',undo)}
 function reaches(a,b){const seen=new Set(),q=[a];while(q.length){const x=q.pop();if(x===b)return true;if(seen.has(x))continue;seen.add(x);const t=T(x);if(t)q.push(...t.needs)}return false}
 function connect(first,then){const a=T(first),b=T(then);if(!a||!b||a===b)return false;if(b.needs.includes(first)){toast('Those are already connected');return false}
@@ -697,8 +735,9 @@ function newSection(){if(mode==='board'){setMode('draw',coarse.matches?'Tap wher
   askText('Name this section','',v=>{const r=S.sections,x=Math.max(220,...r.map(s=>s.x+s.w),...live().map(t=>t.x+tw(t)))+20,y=r.length?Math.min(...r.map(s=>s.y)):80;addSection(x,y,420,300,v)})}
 function askText(title,val,fn){const i=h('input',{class:'fld','aria-label':title,value:val,maxlength:200,onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ask.close();fn(i.value.trim())}}});say(title,[i],'Save',()=>fn(i.value.trim()));i.focus();i.select()}
 function addSection(x,y,w,hh,name=''){const used=S.sections.map(s=>s.hue),hue=HUES.find(c=>!used.includes(c))??HUES[S.sections.length%HUES.length];
-  const s={id:uid(),name,x:snap(x),y:snap(y),w:snap(Math.max(w,W+2*PAD)),h:snap(Math.max(hh,140)),hue,bg:null,notes:'',showNotes:false};S.sections.push(s);if(mode==='board')S.tiles.forEach(t=>{if(!t.done&&!t.section)home(t)});commit();if(mode==='board'){reveal(s);secEls.get(s.id)._name.focus()}return s}
-function delSection(id){S.stamps.forEach(p=>{if(p.on===id){Object.assign(p,stampAt(p));p.on=null}});S.sections=S.sections.filter(s=>s.id!==id);S.tiles.forEach(t=>{if(t.section===id)t.section=null});commit();toast('Section removed. Its tiles are still on the board.','Undo',undo)}
+  const s={id:uid(),name,x:snap(x),y:snap(y),w:snap(Math.max(w,W+2*PAD)),h:snap(Math.max(hh,140)),hue,bg:null,notes:'',showNotes:false,cal:false};S.sections.push(s);if(mode==='board')S.tiles.forEach(t=>{if(!t.done&&!t.section)home(t)});commit();if(mode==='board'){reveal(s);secEls.get(s.id)._name.focus()}return s}
+function delSection(id){S.stamps.forEach(p=>{if(p.on===id){Object.assign(p,stampAt(p));p.on=null}});const s=sec(id),mine=s.cal?S.tiles.filter(t=>t.section===id):[];S.sections=S.sections.filter(s=>s.id!==id);S.tiles.forEach(t=>{if(t.section===id)t.section=null});
+  if(s.cal){render();const skip=new Set(mine.map(t=>t.id));mine.forEach(t=>{Object.assign(t,spot(rect(t).h,{w:tw(t),at:{x:s.x,y:s.y},skip}));skip.delete(t.id)})}commit();toast(s.cal?'Calendar removed. Its tiles are on the board and keep their dates.':'Section removed. Its tiles are still on the board.','Undo',undo)}
 
 /* ---------- typing onto the board ---------- */
 let draft=null;
@@ -748,14 +787,14 @@ addEventListener('keydown',e=>{const a=document.activeElement,mod=e.ctrlKey||e.m
   if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
   if(dlg.open)return;
   if(menuEl){if(e.key==='Escape')shutMenu(true);return}
-  if(mod){if(e.key.toLowerCase()==='a'&&mode==='board'){e.preventDefault();sel=new Set(live().map(t=>t.id));render()}return}
+  if(mod){if(e.key.toLowerCase()==='a'&&mode==='board'){e.preventDefault();sel=new Set(placed().map(t=>t.id));render()}return}
   if(document.body.classList.contains('dumping')){if(e.key==='Escape')dumpMode(false);else if(e.key.length===1&&!mod)dockIn.focus();return}
   if(e.key==='Escape'){setMode(null);sel.clear();stampSel=null;if(!doneEl.classList.contains('shut'))showDone(false);render();return}
   if((e.key==='Enter'||e.key===' ')&&a&&a.tagName==='BUTTON')return;
   if(stampSel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();cutStamp(stampSel);return}
   if(stampSel&&(e.key==='+'||e.key==='=')){growStamp(stampSel,1.2);return}if(stampSel&&e.key==='-'){growStamp(stampSel,1/1.2);return}
   if(sel.size&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();remove([...sel]);return}
-  if(sel.size&&e.key.startsWith('Arrow')){e.preventDefault();const n=grid?G:e.shiftKey?30:6,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];sel.forEach(i=>{const t=T(i);t.x+=d[0];t.y+=d[1];home(t)});commit();return}
+  if(sel.size&&e.key.startsWith('Arrow')){e.preventDefault();const n=grid?G:e.shiftKey?30:6,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];sel.forEach(i=>{const t=T(i);if(inCal(t)){t.due=plusDays(t.due,Math.sign(d[0])+7*Math.sign(d[1]));return}t.x+=d[0];t.y+=d[1];home(t)});commit();return}
   if(e.key==='Enter'){e.preventDefault();sel.size===1?openTile([...sel][0]):dockIn.focus();return}
   if((e.key.length===1&&e.key!==' ')||e.key==='Dead'||e.key==='Process'){if(sel.size){sel.clear();render()}dockIn.focus()}});
 
@@ -767,12 +806,12 @@ function pick(id){const m=tool;if(m.link){if(id===m.link)return;setMode(null);co
   else if(m.connect&&!m.first){setMode({connect:true,first:id},`Now pick the task that waits on “${short(T(id).text,24)}”`)}
   else if(m.connect){if(id===m.first)setMode({connect:true},'Pick the task that comes first');else{setMode(null);connect(m.first,id)}}
   else return openTile(id);render()}
-const tileAt=(x,y)=>{const e=document.elementFromPoint(x,y),t=e&&e.closest&&e.closest('.tile');return t&&T(t.dataset.id)};
-function cancelG(){if(!g)return;clearTimeout(press);if(g.keep){const p=S.stamps.find(p=>p.id===g.id);if(p)Object.assign(p,g.keep)}if(g.orig){g.orig.forEach(o=>{const t=T(o.id)||sec(o.id);if(t){t.x=o.x;t.y=o.y;if('w'in o){t.w=o.w;t.h=o.h}}})}document.querySelectorAll('.drag,.over,.target').forEach(e=>e.classList.remove('drag','over','target'));$('#rubber')&&$('#rubber').remove();vp.classList.remove('pan');g=null;render()}
+const tileAt=(x,y)=>{const e=document.elementFromPoint(x,y),t=e&&e.closest&&e.closest('.tile,.dchip');return t&&T(t.dataset.id)};
+function cancelG(){if(!g)return;clearTimeout(press);if(g.keep){const p=S.stamps.find(p=>p.id===g.id);if(p)Object.assign(p,g.keep)}if(g.orig){g.orig.forEach(o=>{const t=T(o.id)||sec(o.id);if(t){t.x=o.x;t.y=o.y;if('w'in o){t.w=o.w;t.h=o.h}}})}document.querySelectorAll('.lift').forEach(e=>e.remove());document.querySelectorAll('.drag,.over,.target').forEach(e=>e.classList.remove('drag','over','target'));$('#rubber')&&$('#rubber').remove();overDay(null);vp.classList.remove('pan');g=null;render()}
 vp.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){cancelG();pend=null;const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:V.z,w:toWorld((a.x+b.x)/2,(a.y+b.y)/2)};return}if(pts.size>2)return}
   if(e.button===2||(e.ctrlKey&&e.button===0))return;
-  const tg=e.target,te=tg.closest('.tile'),se=tg.closest('.sec'),pe=tg.closest('.stamp');
+  const tg=e.target,te=tg.closest('.tile'),se=tg.closest('.sec'),pe=tg.closest('.stamp'),ce=tg.closest('.dchip');
   if(!pe&&stampSel&&!(tool&&tool.stamp)){stampSel=null;drawStamps()}
   if(tg.closest('#draft')||tg.closest('button')||tg.closest('.hit'))return;if(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&tg===document.activeElement))return;
   if(inField(document.activeElement))document.activeElement.blur();
@@ -780,15 +819,17 @@ vp.addEventListener('pointerdown',e=>{
   if(e.button===1){g.kind='blank';e.preventDefault()}
   else if(tool==='draw')g.kind='draw';
   else if(pe)g.kind=tg.closest('.sz')?'ssize':'stamp',g.id=pe.dataset.stamp;
-  else if(tool&&te)g.kind='pick',g.id=te.dataset.id;
+  else if(tool&&(te||ce))g.kind='pick',g.id=(te||ce).dataset.id;
+  else if(ce)g.kind='chip',g.id=ce.dataset.id;
   else if(tg.closest('.rz'))g.kind='tsize',g.id=te.dataset.id;
   else if(tg.closest('.hook'))g.kind='hook',g.id=te.dataset.id;
   else if(te)g.kind='tile',g.id=te.dataset.id;
   else if(tg.closest('.rs'))g.kind='size',g.id=se.dataset.sec;
   else if(tg.closest('.sec header'))g.kind='sec',g.id=se.dataset.sec,g.inp=tg.tagName==='INPUT'&&tg;
+  else if(tg.closest('.day'))g.day=tg.closest('.day').dataset.day,g.cal=se.dataset.sec;
   else if(e.shiftKey)g.kind='marq';
   if(g.kind!=='blank'&&!g.inp||g.kind==='blank'&&e.pointerType==='mouse')e.preventDefault();if(g.inp)e.preventDefault();
-  if(g.touch&&!(tool&&tool.stamp)){clearTimeout(press);press=setTimeout(()=>{if(g&&!g.moved){const q=g;g=null;pend=()=>{};if(navigator.vibrate)navigator.vibrate(10);q.kind==='stamp'?stampMenu(q.id,q.x,q.y):context(q.kind==='tile'?q.id:null,q.kind==='sec'?q.id:null,q.x,q.y)}},520)}
+  if(g.touch&&!(tool&&tool.stamp)){clearTimeout(press);press=setTimeout(()=>{if(g&&!g.moved){const q=g;g=null;pend=()=>{};if(navigator.vibrate)navigator.vibrate(10);q.kind==='stamp'?stampMenu(q.id,q.x,q.y):context(q.kind==='tile'||q.kind==='chip'?q.id:null,q.kind==='sec'?q.id:null,q.x,q.y)}},520)}
 });
 // Safari starts text selection and input focus from mousedown, not pointerdown.
 vp.addEventListener('mousedown',e=>{const t=e.target;if(t.closest('#draft')||t.tagName==='TEXTAREA'||t.tagName==='BUTTON'||t===document.activeElement)return;e.preventDefault()});
@@ -801,32 +842,36 @@ addEventListener('pointermove',e=>{
 function begin(){
   if(g.kind==='stamp'||g.kind==='ssize'){const p=S.stamps.find(p=>p.id===g.id);g.st={...p,...stampAt(p)};g.keep={...p};stampSel=g.id;drawStamps()}
   if(g.kind==='tile'){if(!sel.has(g.id)){sel.clear()}const ids=sel.size?[...sel]:[g.id];g.ids=ids;const k=new Set(ids);S.tiles=[...S.tiles.filter(t=>!k.has(t.id)),...S.tiles.filter(t=>k.has(t.id))];g.orig=ids.map(i=>({id:i,x:T(i).x,y:T(i).y}));render();ids.forEach(i=>els.get(i).classList.add('drag'))}
+  if(g.kind==='chip'){const t=T(g.id);sel.clear();const e=h('div',{class:'tile drag lift'});tilesEl.append(e);drawTile({...t,w:null,h:null,due:null},e);e.style.zIndex=9000;g.lift=e;const c=chipEl(g.id);c&&c.classList.add('drag')}
   if(g.kind==='sec'){const s=sec(g.id);g.orig=[{id:s.id,x:s.x,y:s.y},...S.tiles.filter(t=>t.section===s.id).map(t=>({id:t.id,x:t.x,y:t.y}))]}
   if(g.kind==='tsize'){const t=T(g.id);g.r=rect(t);g.orig=[{id:t.id,x:t.x,y:t.y,w:t.w,h:t.h}];els.get(t.id).classList.add('drag')}
   if(g.kind==='size'){const s=sec(g.id);g.orig=[{id:s.id,x:s.x,y:s.y,w:s.w,h:s.h}]}
   if(g.kind==='draw'||g.kind==='marq')world.append(h('div',{id:'rubber'}));
   if(g.kind==='blank')vp.classList.add('pan');
-  if(['tile','hook','sec','size','tsize','stamp'].includes(g.kind)&&!tick)tick=requestAnimationFrame(drift)}
+  if(['tile','hook','sec','size','tsize','stamp','chip'].includes(g.kind)&&!tick)tick=requestAnimationFrame(drift)}
 function drift(){tick=0;if(!g||!g.moved)return;const m=36,x=g.x<m?1:g.x>innerWidth-m?-1:0,y=g.y<m+20?1:g.y>innerHeight-m?-1:0;if(x||y){V.x+=x*9;V.y+=y*9;applyView();step()}tick=requestAnimationFrame(drift)}
 function box(){const w=toWorld(g.x,g.y);return{x:Math.min(w.x,g.w.x),y:Math.min(w.y,g.w.y),w:Math.abs(w.x-g.w.x),h:Math.abs(w.y-g.w.y)}}
 function step(){const w=toWorld(g.x,g.y),dx=w.x-g.w.x,dy=w.y-g.w.y;
   if(g.kind==='blank'){V.x=g.vx+g.x-g.sx;V.y=g.vy+g.y-g.sy;applyView()}
   else if(g.kind==='tile'||g.kind==='sec'){const a=g.orig.find(o=>o.id===g.id),mx=snap(a.x+dx)-a.x,my=snap(a.y+dy)-a.y;g.orig.forEach(o=>{const t=T(o.id),q=t||sec(o.id),e=t?els.get(o.id):secEls.get(o.id);q.x=o.x+mx;q.y=o.y+my;if(e)at(e,q.x,q.y)});drawLinks();
+    if(g.kind==='tile')overDay(dayAt(w));
     if(g.kind==='tile'){const t=T(g.id),s=secAt(t.x+tw(t)/2,t.y+Math.min(rect(t).h/2,40));secEls.forEach((e,i)=>e.classList.toggle('over',!!s&&i===s.id))}}
-  else if(g.kind==='size'){const s=sec(g.id),o=g.orig[0],e=secEls.get(g.id);s.w=Math.max(W+2*PAD,snap(o.x+o.w+dx)-o.x);s.h=Math.max(s.showNotes?200:120,snap(o.y+o.h+dy)-o.y);e.style.width=s.w+'px';e.style.height=s.h+'px'}
+  else if(g.kind==='chip'){at(g.lift,w.x-24,w.y-20);overDay(dayAt(w))}
+  else if(g.kind==='size'){const s=sec(g.id),o=g.orig[0],e=secEls.get(g.id);s.w=Math.max(s.cal?CALMIN[0]:W+2*PAD,snap(o.x+o.w+dx)-o.x);s.h=Math.max(s.cal?CALMIN[1]:s.showNotes?200:120,snap(o.y+o.h+dy)-o.y);e.style.width=s.w+'px';e.style.height=s.h+'px';if(s.cal)drawCal(s,e)}
   else if(g.kind==='stamp'){const p=S.stamps.find(p=>p.id===g.id);p.on=null;p.x=g.st.x+dx;p.y=g.st.y+dy;placeStamps()}
   else if(g.kind==='ssize'){const p=S.stamps.find(p=>p.id===g.id),c=g.st,d0=Math.hypot(g.w.x-c.x,g.w.y-c.y)||1;p.s=clamp(Math.round(c.s*Math.hypot(w.x-c.x,w.y-c.y)/d0),12,600);placeStamps()}
   else if(g.kind==='tsize'){const t=T(g.id),o=g.r,w=clamp(snap(o.x+o.w+dx)-o.x,100,1600),hh=clamp(snap(o.y+o.h+dy)-o.y,40,2000);t.w=w===W?null:w;t.h=hh<=40?null:hh;fitTile(t,els.get(t.id));drawLinks()}
   else if(g.kind==='hook'){const r=rect(T(g.id)),o=tileAt(g.x,g.y);els.forEach((e,i)=>e.classList.toggle('target',!!o&&o.id===i&&i!==g.id));drawLinks([edge(r,w.x,w.y),w])}
-  else if(g.kind==='draw'||g.kind==='marq'){const b=box(),e=$('#rubber');e.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;if(g.kind==='marq'){sel=new Set(live().filter(t=>hits(b,rect(t))).map(t=>t.id));els.forEach((x,i)=>x.classList.toggle('sel',sel.has(i)))}}}
+  else if(g.kind==='draw'||g.kind==='marq'){const b=box(),e=$('#rubber');e.style.cssText=`left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;if(g.kind==='marq'){sel=new Set(placed().filter(t=>hits(b,rect(t))).map(t=>t.id));els.forEach((x,i)=>x.classList.toggle('sel',sel.has(i)))}}}
 function up(e){const was=pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;if(was){pend=()=>{};return}}
   if(!g||e.pointerId!==g.pid)return;clearTimeout(press);if(e.type==='pointercancel'){cancelG();return}
   const q=g;
   if(!q.moved){g=null;const act=()=>tap(q);if(q.touch)pend=act;else if(e.button===0)act();return}
-  const b=box();g=null;document.querySelectorAll('.drag,.over,.target').forEach(x=>x.classList.remove('drag','over','target'));$('#rubber')&&$('#rubber').remove();vp.classList.remove('pan');
-  if(q.kind==='tile'){q.ids.forEach(i=>home(T(i)));commit()}
+  const b=box(),drop1=toWorld(q.x,q.y),day=dayAt(drop1);g=null;overDay(null);if(q.lift)q.lift.remove();document.querySelectorAll('.drag,.over,.target').forEach(x=>x.classList.remove('drag','over','target'));$('#rubber')&&$('#rubber').remove();vp.classList.remove('pan');
+  if(q.kind==='tile'){if(day)putOnDay(q,day);else{q.ids.forEach(i=>home(T(i)));commit()}}
+  else if(q.kind==='chip')moveChip(q.id,day,drop1);
   else if(q.kind==='sec')commit();
-  else if(q.kind==='size'){const s=sec(q.id);secEls.get(q.id)._r=null;S.tiles.forEach(t=>{if(t.done)return;if(!t.section||t.section===s.id)home(t)});commit()}
+  else if(q.kind==='size'){const s=sec(q.id);secEls.get(q.id)._r=null;if(!s.cal)S.tiles.forEach(t=>{if(t.done)return;if(!t.section||t.section===s.id)home(t)});commit()}
   else if(q.kind==='stamp'){pin(S.stamps.find(p=>p.id===q.id));commit()}
   else if(q.kind==='ssize'){ui.stamp=S.stamps.find(p=>p.id===q.id).s;saveUi();commit()}
   else if(q.kind==='tsize'){const t=T(q.id);trimTile(t);makeRoom(t,q.r);commit()}
@@ -835,22 +880,23 @@ function up(e){const was=pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=n
   else render()}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
 vp.addEventListener('touchend',e=>{if(pend){const f=pend;pend=null;if(e.cancelable)e.preventDefault();f()}});
-function tap(q){if(tool&&tool.stamp){putStamp(q.w);return}if(q.kind==='stamp'||q.kind==='ssize'){sel.clear();stampSel=q.id;render();return}const now=Date.now(),twice=tapT.id===(q.id||'')&&now-tapT.t<400&&Math.hypot(q.x-tapT.x,q.y-tapT.y)<30;tapT={id:q.id||'',t:twice?0:now,x:q.x,y:q.y};
+function tap(q){if(tool&&tool.stamp){putStamp(q.w);return}if(q.kind==='stamp'||q.kind==='ssize'){sel.clear();stampSel=q.id;render();return}const now=Date.now(),twice=tapT.id===(q.id||q.day||'')&&now-tapT.t<400&&Math.hypot(q.x-tapT.x,q.y-tapT.y)<30;tapT={id:q.id||q.day||'',t:twice?0:now,x:q.x,y:q.y};
   if(q.kind==='draw'){setMode(null);addSection(q.w.x,q.w.y,420,300)}
   else if(q.kind==='pick'){if(tool)pick(q.id)}
   else if(q.kind==='tsize'&&!q.touch&&twice){const t=T(q.id);t.w=t.h=null;commit()}
-  else if(q.kind==='tile'||q.kind==='hook'||q.kind==='tsize'){if(q.shift){sel.has(q.id)?sel.delete(q.id):sel.add(q.id);render()}else if(q.touch||twice)openTile(q.id);else{sel=new Set([q.id]);render()}}
+  else if(q.day&&q.kind==='blank'&&(q.touch||twice)){sel.clear();render();dayView(q.day,q.cal)}
+  else if(q.kind==='tile'||q.kind==='hook'||q.kind==='tsize'||q.kind==='chip'){if(q.shift){sel.has(q.id)?sel.delete(q.id):sel.add(q.id);render()}else if(q.touch||twice)openTile(q.id);else{sel=new Set([q.id]);render()}}
   else if(q.kind==='sec'&&q.inp){q.inp.focus();q.inp.select()}
   else{sel.clear();if(twice)thoughtAt(q.w);else render()}}
 function thoughtAt(w){const s=secAt(w.x,w.y),y=w.y-20;startDraft(s?{x:clamp(w.x,s.x+PAD,Math.max(s.x+PAD,s.x+s.w-PAD-W)),y:Math.max(y,secTop(s))}:{x:grid?Math.floor(w.x/G)*G:w.x,y:grid?Math.floor(w.y/G)*G:y})}
 vp.addEventListener('wheel',e=>{if(e.target.tagName==='TEXTAREA'&&e.target.scrollHeight>e.target.clientHeight&&!e.ctrlKey)return;e.preventDefault();const k=e.deltaMode===1?16:1;
   if(e.ctrlKey||e.metaKey)zoomAt(e.clientX,e.clientY,V.z*Math.exp(-clamp(e.deltaY*k,-60,60)*.01));else{V.x-=(e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*k;V.y-=(e.shiftKey&&!e.deltaX?0:e.deltaY)*k;applyView()}if(g&&g.moved)step()},{passive:false});
 let gz=1;['gesturestart','gesturechange','gestureend'].forEach(n=>addEventListener(n,e=>{e.preventDefault();if(pts.size||mode!=='board'||dlg.open)return;if(n==='gesturestart')gz=V.z;else zoomAt(e.clientX,e.clientY,gz*e.scale)},{passive:false}));
-vp.addEventListener('contextmenu',e=>{if(inField(e.target)&&e.target===document.activeElement)return;e.preventDefault();if(menuEl||e.pointerType==='touch'||pts.size)return;if(tool&&tool.stamp){setMode(null);return}const pe=e.target.closest('.stamp');if(pe){stampMenu(pe.dataset.stamp,e.clientX,e.clientY);return}const t=e.target.closest('.tile'),s=e.target.closest('.sec header');context(t&&t.dataset.id,s&&s.parentNode.dataset.sec,e.clientX,e.clientY)});
-function moveMenu(ids,x,y){menu(x,y,[{note:'Move to'},...S.sections.map(s=>({i:'sec',t:s.name||'Unnamed section',f:()=>moveTo(ids,sec(s.id))})),{i:'out',t:'Unsorted',f:()=>moveTo(ids,null)}])}
+vp.addEventListener('contextmenu',e=>{if(inField(e.target)&&e.target===document.activeElement)return;e.preventDefault();if(menuEl||e.pointerType==='touch'||pts.size)return;if(tool&&tool.stamp){setMode(null);return}const pe=e.target.closest('.stamp');if(pe){stampMenu(pe.dataset.stamp,e.clientX,e.clientY);return}const t=e.target.closest('.tile,.dchip'),s=e.target.closest('.sec header');context(t&&t.dataset.id,s&&s.parentNode.dataset.sec,e.clientX,e.clientY)});
+function moveMenu(ids,x,y){menu(x,y,[{note:'Move to'},...S.sections.filter(s=>!s.cal).map(s=>({i:'sec',t:s.name||'Unnamed section',f:()=>moveTo(ids,sec(s.id))})),{i:'out',t:'Unsorted',f:()=>moveTo(ids,null)}])}
 function context(id,sid,x,y){if(id){if(mode==='list')sel=new Set([id]);if(!sel.has(id)){sel=new Set([id]);render()}const many=sel.size>1,ids=[...sel];
-    menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu(ids,x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
-      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
+    menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu(ids,x,y)},{i:'cal',t:'Set a date…',f:()=>dateMenu(ids,x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
+      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&!inCal(T(id))&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'cal',t:T(id).due?'Change the date…':'Set a date…',f:()=>dateMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&!inCal(T(id))&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
   else if(sid)secMenu(sid,x,y);
   else{const w=toWorld(x,y);menu(x,y,[{i:'plus',t:'New thought here',f:()=>thoughtAt(w)},{i:'sec',t:'New section here',f:()=>addSection(w.x,w.y,420,300)},{i:'tidy',t:'Tidy loose tiles',f:()=>tidy()}])}}
 
@@ -860,12 +906,73 @@ listEl.addEventListener('touchstart',e=>{stop();ate=false;const r=e.target.close
 listEl.addEventListener('touchmove',e=>{const p=e.touches[0];if(at&&Math.hypot(p.clientX-at.x,p.clientY-at.y)>8)stop()},{passive:true});
 listEl.addEventListener('touchend',e=>{stop();if(ate){ate=false;e.preventDefault()}});listEl.addEventListener('touchcancel',stop)}
 
+/* ---------- calendar ---------- */
+const CALMIN=[560,400], CALTOP=68, CALPAD=10;
+const monthOf=new Map(); // which month each calendar shows, on this device only
+const longDay=d=>dayOf(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:d.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
+const daysFrom=d=>Math.round((dayOf(d)-dayOf(today()))/864e5);
+function whenText(d){const n=daysFrom(d),s=dayOf(d).toLocaleDateString(undefined,{weekday:n>0&&n<300?'short':undefined,month:'short',day:'numeric',year:Math.abs(n)<300?undefined:'numeric'});return n===0?'Today':n===1?'Tomorrow':n===-1?'From yesterday':n<0?'From '+s:s}
+const week1=(()=>{try{const l=new Intl.Locale(navigator.language),w=l.getWeekInfo?l.getWeekInfo():l.weekInfo;return(w?.firstDay??7)%7}catch(e){return 0}})();
+// Every dated tile by the day it shows on. Unfinished ones from past days come along to today.
+function byDay(){const m=new Map(),now=today(),day=d=>m.get(d)||(m.set(d,[]),m.get(d));
+  S.tiles.filter(t=>t.due).sort((a,b)=>!!a.done-!!b.done||(a.due<now&&b.due<now?a.due.localeCompare(b.due):(a.due<now)-(b.due<now))||a.created-b.created).forEach(t=>day(!t.done&&t.due<now?now:t.due).push(t));return m}
+// The days a calendar shows, in whole weeks, and where they sit on the board.
+function calDays(s){const m=monthOf.get(s.id)||today().slice(0,7),a=dayOf(m+'-01'),lead=(a.getDay()-week1+7)%7,len=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),rows=Math.ceil((lead+len)/7),first=plusDays(m+'-01',-lead);
+  return{m,rows,cw:(s.w-2*CALPAD)/7,ch:(s.h-CALTOP-CALPAD)/rows,days:Array.from({length:rows*7},(_,i)=>plusDays(first,i))}}
+function dayAt(p){const s=secAt(p.x,p.y,true);if(!s||!s.cal)return null;const c=calDays(s),x=Math.floor((p.x-s.x-CALPAD)/c.cw),y=Math.floor((p.y-s.y-CALTOP)/c.ch);if(y<0)return{cal:s};return{cal:s,day:c.days[clamp(y,0,c.rows-1)*7+clamp(x,0,6)]}}
+function overDay(o){document.querySelectorAll('.day.over').forEach(e=>e.classList.remove('over'));if(o&&o.day){const e=secEls.get(o.cal.id)?.querySelector(`[data-day="${o.day}"]`);e&&e.classList.add('over')}}
+const chipEl=id=>secsEl.querySelector(`.dchip[data-id="${id}"]`);
+function chipRect(id){const c=chipEl(id);if(!c)return null;const s=sec(c.closest('.sec').dataset.sec);let x=s.x,y=s.y;for(let e=c;e&&!e.classList.contains('sec');e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}return{x,y,w:c.offsetWidth,h:c.offsetHeight}}
+function makeCal(id){const e=h('div',{class:'sec cal','data-sec':id}),go=n=>{const d=dayOf(calDays(sec(id)).m+'-01');d.setMonth(d.getMonth()+n);monthOf.set(id,iso(d).slice(0,7));render()},b=(i,t,f)=>h('button',{class:'more','aria-label':t,title:t,onclick:f},ic(i));e._cal=true;
+  e._month=h('b',{'aria-live':'polite'});e._now=h('button',{class:'now',onclick:()=>{monthOf.delete(id);render()}},'Today');
+  e._grid=h('div',{class:'days'});e.append(h('header',{},e._month,e._now,b('left','Previous month',()=>go(-1)),b('right','Next month',()=>go(1)),b('more','Calendar options',x=>{const r=x.currentTarget.getBoundingClientRect();secMenu(id,r.left,r.bottom+4)})),
+    h('div',{class:'wds','aria-hidden':'true'},Array.from({length:7},(_,i)=>h('span',{},new Date(2023,0,1+(week1+i)%7).toLocaleDateString(undefined,{weekday:'short'})))),e._grid,h('div',{class:'rs',title:'Drag to resize'}));return e}
+function drawCal(s,e){const c=calDays(s),now=today(),map=byDay(),room=Math.max(1,Math.floor((c.ch-27)/25)),st=id=>S.stamps.filter(p=>p.on===id).map(p=>p.e).join('');
+  const key=JSON.stringify([c.m,now,s.w,s.h,c.days.map(d=>(map.get(d)||[]).map(t=>[t.id,t.text,!!t.done,t.due,hue(t),t.who&&shared()&&called(t.who),match(t),sel.has(t.id),!!tool&&tool.first===t.id,inCal(t)&&st(t.id),waits(t).length]))]);if(e._key===key)return;e._key=key;
+  e._month.textContent=dayOf(c.m+'-01').toLocaleDateString(undefined,{month:'long',year:'numeric'});e._now.hidden=c.m===now.slice(0,7);e._grid.style.gridTemplateRows=`repeat(${c.rows},1fr)`;
+  e._grid.replaceChildren(...c.days.map(d=>{const l=map.get(d)||[],n=l.length>room?room-1:l.length;return h('div',{class:'day'+(d.slice(0,7)!==c.m?' off':'')+(d===now?' today':''),'data-day':d},
+    h('div',{class:'dn1'},h('span',{},String(+d.slice(8))),h('button',{class:'add','aria-label':`${longDay(d)}, ${plural(l.length,'tile')}. Open`,title:'See or add to this day',onclick:()=>dayView(d,s.id)},ic('plus'))),
+    l.slice(0,n).map(t=>chip1(t,now,st)),l.length>n&&h('button',{class:'rest',onclick:()=>dayView(d,s.id)},(n?'+':'')+(n?`${l.length-n} more`:plural(l.length,'tile'))))}))}
+function chip1(t,now,st){const late=!t.done&&t.due<now;return h('div',{class:'dchip'+(t.done?' done':'')+(sel.has(t.id)?' sel':'')+(tool&&tool.first===t.id?' first':'')+(match(t)?'':' dim'),'data-id':t.id,style:'--h:'+hue(t),title:t.text+(late?' ('+whenText(t.due).toLowerCase()+')':'')},
+  ckBtn(!!t.done,t.done?'Put back':'Mark done',()=>t.done?restore(t.id):finish([t.id])),h('span',{class:'tx1'},t.text||'Untitled',inCal(t)&&st(t.id)?' '+st(t.id):''),late?h('small',{class:'late'},ic('back'),h('i',{},whenText(t.due))):t.who&&shared()?h('small',{},called(t.who)):null)}
+
+// Where a tile goes when it leaves the calendar without being dropped anywhere: beside it.
+const offCal=t=>{const s=sec(t.section),i=S.tiles.filter(q=>q.section===s.id).indexOf(t);return{section:null,x:snapUp(s.x+s.w+G),y:snapUp(s.y+i*60)}};
+const calendar=()=>S.sections.find(s=>s.cal), intoCal=(t,s=calendar())=>Object.assign(t,{section:s.id,x:s.x+CALPAD,y:s.y+CALTOP});
+// A loose tile with a date lives on the calendar. One in a section stays there and shows on its day as well.
+function setDue(ids,d){ids.forEach(i=>{const t=T(i);if(!t)return;const was=inCal(t)&&sec(t.section);t.due=d;if(d&&!t.section&&calendar())intoCal(t);else if(was&&!d){t.section=null;Object.assign(t,spot(measure(t),{w:tw(t),at:{x:was.x+was.w+G,y:was.y}}))}});commit();if(dlg.open)drawFocus()}
+// A loose tile moves onto the calendar. One from a section keeps its place there and shows up on the day as well.
+function putOnDay(q,o){const kept=[];q.ids.forEach(i=>{const t=T(i),a=q.orig.find(z=>z.id===i);if(!o.day||t.section){t.x=a.x;t.y=a.y}if(!o.day)return;t.due=o.day;if(t.section)kept.push(t);else intoCal(t,o.cal)});commit();
+  if(kept.length&&o.day)toast(`Set for ${longDay(o.day)}. It stays in “${short(sec(kept[0].section).name||'its section',24)}” too.`,'Undo',undo)}
+function moveChip(id,o,p){const t=T(id);if(!t)return render();if(o){if(o.day){t.due=o.day}commit();return}const mine=inCal(t);t.due=null;if(mine){t.section=null;t.x=snap(p.x-24);t.y=snap(p.y-20);home(t)}commit();toast('Date cleared','Undo',undo)}
+function dateMenu(ids,x,y){const go=d=>()=>setDue(ids,d),t0=today(),i=h('input',{class:'fld',type:'date','aria-label':'Pick a date',value:ids.length===1&&T(ids[0]).due||'',style:'margin:4px 6px;width:calc(100% - 12px)',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}),ok=()=>{if(isDay(i.value)){shutMenu();setDue(ids,i.value)}};
+  menu(x,y,[{i:'cal',t:'Today',f:go(t0)},{i:'cal',t:'Tomorrow',f:go(plusDays(t0,1))},{i:'cal',t:'In a week',f:go(plusDays(t0,7))},{note:'Or pick a day'},{el:i},{el:h('button',{onclick:ok},ic('check'),'Use this day')},ids.some(i=>T(i).due)&&'-',ids.some(i=>T(i).due)&&{i:'x',t:'No date',f:go(null)}])}
+// One whiteboard needs one calendar, so the button goes to it once it exists.
+function openCal(){endDraft(true);let s=calendar();const isNew=!s;if(isNew){const all=[...placed().map(rect),...S.sections],a=seen(),used=S.sections.map(s=>s.hue);s={id:uid(),name:'Calendar',x:snapUp(all.length?Math.max(...all.map(o=>o.x+o.w))+G:a.x0),y:snapUp(all.length?Math.min(...all.map(o=>o.y)):a.y0),w:840,h:700,hue:HUES.find(c=>!used.includes(c)&&c!==330)??178,bg:null,notes:'',showNotes:false,cal:true};S.sections.push(s);S.tiles.forEach(t=>{if(t.due&&!t.section)intoCal(t,s)});commit()}
+  if(mode==='list'){const e=listEl.querySelector(`[data-cal="${s.id}"]`);e&&e.scrollIntoView({block:'start'});listEl.scrollBy(0,-70)}else{const n=inset(),aw=innerWidth-n.l-n.r,ah=innerHeight-n.t-n.b;V.z=clamp(Math.min(aw/s.w,ah/s.h,1),coarse.matches?.5:.2,1);V.x=n.l+Math.max(0,(aw-s.w*V.z)/2)-s.x*V.z;V.y=n.t+Math.max(0,(ah-s.h*V.z)/2)-s.y*V.z;applyView();
+    // Next to the tiles it's meant for, if everything still fits at a readable size.
+    if(isNew&&!narrow.matches){const v={...V};fit();if(V.z<.55){V=v;applyView()}}}
+  if(isNew)toast(mode==='list'?'Calendar added. Open a tile to give it a date.':'Calendar added. Drop a tile on a day to plan it.','Undo',undo,8000)}
+let dayBox=null;
+function dayView(d,calId){const list=h('div'),i=h('input',{class:'fld',id:'dayIn','aria-label':'Add a thought for this day',placeholder:'Add something for this day',autocomplete:'off',enterkeyhint:'enter'}),name=h('b');
+  const draw=()=>{const l=byDay().get(d)||[],now=today();name.textContent=longDay(d)+(d===now?' (today)':'');list.replaceChildren(...l.map(t=>h('div',{class:'dn'},ckBtn(!!t.done,t.done?'Put back: '+short(t.text):'Mark done: '+short(t.text),()=>t.done?restore(t.id):finish([t.id])),h('button',{class:'b'+(t.done?' gone1':''),onclick:()=>{ask.close();openTile(t.id)}},t.text,h('small',{},[!t.done&&t.due<now&&whenText(t.due),!inCal(t)&&(sec(t.section)?.name||(t.section?'':'Unsorted')),t.est&&'About '+dur(t.est),t.who&&shared()&&called(t.who)].filter(Boolean).join(' · '))))));if(!l.length)list.append(h('p',{class:'empty'},'Nothing planned.'))};
+  const add=()=>{const v=i.value.trim();if(!v)return;i.value='';const s=sec(calId),t=blank({text:v.slice(0,5000),due:d});if(s)intoCal(t,s);else Object.assign(t,spot(measure(t)));S.tiles.push(t);commit();list.lastChild.scrollIntoView({block:'nearest'})};
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();add()}});const go=n=>()=>{d=plusDays(d,n);draw()};
+  dayBox=h('div',{class:'dayview'},h('div',{class:'daynav'},h('button',{class:'icon','aria-label':'Previous day',onclick:go(-1)},ic('left')),name,h('button',{class:'icon','aria-label':'Next day',onclick:go(1)},ic('right'))),list,h('div',{class:'invite'},i,h('button',{class:'btn pri',onclick:()=>{add();i.focus()}},'Add')));dayBox._draw=draw;draw();
+  say('Day plan',[dayBox],'Close');if(!coarse.matches)i.focus()}
+// On a phone the calendar is a list of days, starting with today.
+function agenda(s,out,f){const now=today(),ok=new Set(f.map(t=>t.id)),m=[...byDay()].map(([d,l])=>[d,l.filter(t=>ok.has(t.id))]).filter(([d,l])=>l.length&&d>=now).sort((a,b)=>a[0]<b[0]?-1:1);if(filter&&!m.length)return;
+  const box=tint(h('div',{class:'grp','data-cal':s.id}),s.bg);out.append(box);box.append(h('h2',{},'Calendar',h('small'),h('button',{class:'icon','aria-label':'Plan a day',title:'Plan a day',onclick:()=>dayView(now,s.id)},ic('plus')),h('button',{class:'icon','aria-label':'Options for the calendar',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();secMenu(s.id,r.left,r.bottom+4)}},ic('more'))));
+  if(!m.length)box.append(h('p',{},'Nothing planned yet. Open a tile to give it a date, or press + to plan a day.'));m.forEach(([d,l])=>{const n=daysFrom(d);box.append(h('h3',{},h('button',{onclick:()=>dayView(d,s.id)},(n<2?(n?'Tomorrow, ':'Today, '):'')+longDay(d))),...l.map(listRow))})}
+// Past midnight, today moves on.
+let shownDay=today();setInterval(()=>{if(today()!==shownDay){shownDay=today();if(!g&&!gated())render()}},30000);
+
 /* ---------- stamps ---------- */
 // A stamp on a tile or section keeps its place relative to it, so it travels along. x and y are its center.
 const stampAt=p=>{const o=p.on&&(T(p.on)||sec(p.on));return o?{x:o.x+p.x,y:o.y+p.y}:{x:p.x,y:p.y}};
 const stampEls=new Map(), stampsEl=$('#stamps');
-function pin(p){const at=stampAt(p),ts=live();let o=null;for(let i=ts.length-1;i>=0&&!o;i--){const b=rect(ts[i]);if(at.x>=b.x&&at.x<=b.x+b.w&&at.y>=b.y&&at.y<=b.y+b.h)o=ts[i]}o=o||secAt(at.x,at.y);p.on=o?o.id:null;p.x=o?at.x-o.x:at.x;p.y=o?at.y-o.y:at.y}
-function drawStamps(){const ids=new Set();S.stamps.forEach(p=>{const o=p.on&&T(p.on);if(o&&o.done)return;ids.add(p.id);let e=stampEls.get(p.id);if(!e){e=h('div',{class:'stamp','data-stamp':p.id},h('span',{},p.e),h('div',{class:'sz',title:'Drag to resize'}));if(freshStamp===p.id)e.classList.add('new');stampEls.set(p.id,e);stampsEl.append(e)}
+function pin(p){const at=stampAt(p),ts=placed();let o=null;for(let i=ts.length-1;i>=0&&!o;i--){const b=rect(ts[i]);if(at.x>=b.x&&at.x<=b.x+b.w&&at.y>=b.y&&at.y<=b.y+b.h)o=ts[i]}o=o||secAt(at.x,at.y,true);p.on=o?o.id:null;p.x=o?at.x-o.x:at.x;p.y=o?at.y-o.y:at.y}
+function drawStamps(){const ids=new Set();S.stamps.forEach(p=>{const o=p.on&&T(p.on);if(o&&(o.done||inCal(o)))return;ids.add(p.id);let e=stampEls.get(p.id);if(!e){e=h('div',{class:'stamp','data-stamp':p.id},h('span',{},p.e),h('div',{class:'sz',title:'Drag to resize'}));if(freshStamp===p.id)e.classList.add('new');stampEls.set(p.id,e);stampsEl.append(e)}
     e.classList.toggle('sel',stampSel===p.id);e.style.opacity=o&&!match(o)?.22:''});freshStamp='';
   stampEls.forEach((e,id)=>{if(ids.has(id))return;stampEls.delete(id);const p=S.stamps.find(p=>p.id===id);if(p&&mode==='board'){const m=e.style.transform;e.style.pointerEvents='none';e.animate([{opacity:1,transform:m},{opacity:0,transform:m+' translateY(-46px)'}],{duration:calm.matches?200:850,easing:'ease-in'}).onfinish=()=>e.remove()}else e.remove()});placeStamps()}
 let freshStamp='';
@@ -877,7 +984,7 @@ function stampMenu(id,x,y){sel.clear();stampSel=id;render();menu(x,y,[{i:'plus',
 const EMOJI=['⭐','❤️','🔥','✅','❗','❓','💡','🎯','🚀','🎉','👍','👏','💪','🙌','😀','😅','😍','🤔','😴','😤','🥳','🏠','🧹','🛒','🍽️','🚗','✈️','💼','💰','📞','📧','📅','⏰','📌','🎁','🏋️','🧘','🎸','📚','🐶','🌱','☀️'];
 const firstEmoji=v=>{v=v.trim();if(!v)return'';return typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(v)][0].segment:Array.from(v)[0]};
 // On a phone, showing everything would be too small to read, so start at the top left instead.
-function fitPhone(){fit();if(V.z<.6){const a=[...live(),...S.sections];V={z:.6,x:16-Math.min(...a.map(o=>o.x))*.6,y:72-Math.min(...a.map(o=>o.y))*.6};applyView()}}
+function fitPhone(){fit();if(V.z<.6){const a=[...placed(),...S.sections];V={z:.6,x:16-Math.min(...a.map(o=>o.x))*.6,y:72-Math.min(...a.map(o=>o.y))*.6};applyView()}}
 function useStamp(e){if(mode==='list'){setView('board');if(narrow.matches)fitPhone()}sel.clear();stampSel=null;setMode({stamp:e},`${coarse.matches?'Tap':'Click'} anywhere to stamp ${e}`);if(document.activeElement)document.activeElement.blur();render()}
 function stampItems(){const i=h('input',{class:'fld','aria-label':'Any other emoji',placeholder:'Or type or paste any emoji',autocomplete:'off',style:'margin-top:8px',onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const v=firstEmoji(i.value);if(v){shutMenu();useStamp(v)}}},oninput:()=>{const v=firstEmoji(i.value);if(v&&/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(v)&&!i.dataset.go){i.dataset.go=1;setTimeout(()=>{const w=firstEmoji(i.value);shutMenu();if(w)useStamp(w)},350)}}});
   return[{note:'Pick a stamp'},{el:h('div',{class:'panel'},h('div',{class:'emo'},EMOJI.map(e=>h('button',{'aria-label':'Stamp '+e,onclick:()=>{shutMenu();useStamp(e)}},e))),i)}]}
@@ -922,14 +1029,14 @@ function menu(x,y,items){shutMenu();menuFrom=document.activeElement;menuEl=h('di
 addEventListener('pointerdown',e=>{if(menuEl&&!menuEl.contains(e.target)){const same=e.target.closest('#menuBtn,#bakBtn,#name,#grip,#textBtn,#stampBtn');skipMenu=same&&menuOwner===same.id;shutMenu()}},true);
 let skipMenu=false, menuOwner='';
 function secMenu(id,x,y){const s=sec(id);menu(x,y,[{note:'Background'},{el:h('div',{class:'sw bgs'},[null,...Object.keys(BACKS)].map(c=>{const on=(s.bg||null)===c,n=c?c[0].toUpperCase()+c.slice(1):'None',b=h('button',{class:'bg'+(on?' on':'')+(c?'':' none'),title:n,'aria-label':'Background: '+n,'aria-pressed':String(on),onclick:()=>{shutMenu();sec(id).bg=c;commit()}},h('i'));if(c){tint(b,c);b.classList.remove('tint')}return b}))},{note:'Tile color'},{el:h('div',{class:'sw'},HUES.map((c,i)=>h('button',{class:s.hue===c?'on':'','aria-label':'Tile color '+(i+1),style:`--h:${c}`,onclick:()=>{shutMenu();sec(id).hue=c;commit()}},h('i'))))},
-  {i:'pen',t:'Rename',f:()=>mode==='board'?(secEls.get(id)._name.focus(),secEls.get(id)._name.select()):askText('Rename section',sec(id).name,v=>{sec(id).name=v;commit()})},mode==='board'&&{i:'tidy',t:'Tidy tiles',f:()=>tidy(sec(id))},{i:'note',t:s.showNotes?'Hide section notes':'Add section notes',f:()=>{const s=sec(id);s.showNotes=!s.showNotes;if(s.showNotes){s.h=Math.max(s.h,200);const ts=live().filter(t=>t.section===id);if(ts.some(t=>t.y<secTop(s)))ts.forEach(t=>t.y+=80),s.h+=80}commit();if(s.showNotes&&mode==='board')secEls.get(id)._notes.focus()}},{i:'out',t:'Move to another whiteboard…',f:()=>sendMenu(id,x,y)},'-',{i:'trash',t:'Remove section',bad:1,f:()=>delSection(id)}])}
+  ...s.cal?[{i:'cal',t:'Open a day…',f:()=>dayView(today(),id)}]:[{i:'pen',t:'Rename',f:()=>mode==='board'?(secEls.get(id)._name.focus(),secEls.get(id)._name.select()):askText('Rename section',sec(id).name,v=>{sec(id).name=v;commit()})},mode==='board'&&{i:'tidy',t:'Tidy tiles',f:()=>tidy(sec(id))},{i:'note',t:s.showNotes?'Hide section notes':'Add section notes',f:()=>{const s=sec(id);s.showNotes=!s.showNotes;if(s.showNotes){s.h=Math.max(s.h,200);const ts=live().filter(t=>t.section===id);if(ts.some(t=>t.y<secTop(s)))ts.forEach(t=>t.y+=80),s.h+=80}commit();if(s.showNotes&&mode==='board')secEls.get(id)._notes.focus()}}],{i:'out',t:'Move to another whiteboard…',f:()=>sendMenu(id,x,y)},'-',{i:'trash',t:s.cal?'Remove calendar':'Remove section',bad:1,f:()=>delSection(id)}])}
 const bakItems=()=>[{i:'down',t:'Save a backup file',f:backup},{i:'up',t:'Load a backup file',f:()=>$('#file').click()},{note:lastBackup()?'Last backup: '+day(lastBackup()):'No backup saved yet'}];
 const drop=(b,items)=>{if(skipMenu){skipMenu=false;return}const r=b.getBoundingClientRect(),v=$('#bar').classList.contains('v')&&b.id!=='name';if(v)menu(ui.dock==='right'?r.left-300:r.right+8,r.top,items);else menu(b.id==='name'||b.id==='grip'?r.left:r.right-230,r.bottom+6,items);
   const m=menuEl.getBoundingClientRect();if(v&&ui.dock==='right')menuEl.style.left=r.left-m.width-8+'px';else if(!v&&r.bottom+6+m.height>innerHeight)menuEl.style.top=Math.max(8,r.top-m.height-6)+'px';menuOwner=b.id};
 $('#bakBtn').addEventListener('click',e=>drop(e.currentTarget,bakItems()));
 $('#menuBtn').addEventListener('click',e=>{const n=narrow.matches,l=mode==='list';drop(e.currentTarget,[
   {i:l?'board':'list',t:l?'Show as a board':'Show as a list',f:()=>{setView(l?'board':'list');if(l&&n)fitPhone()}},
-  n&&{i:'dump',t:'Dump mode',f:()=>dumpMode(true)},n&&{i:'sec',t:'Add a section',f:newSection},n&&{i:'join',t:'Connect two tiles',f:startConnect},n&&{i:'text',t:'Font and size…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([]))}},n&&{i:'stamp',t:'Stamp emojis…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,stampItems())}},n&&!l&&{i:'grid',t:grid?'Turn grid off':'Turn grid on',f:toggleGrid},
+  n&&{i:'dump',t:'Dump mode',f:()=>dumpMode(true)},n&&{i:'sec',t:'Add a section',f:newSection},n&&{i:'cal',t:'Calendar',f:openCal},n&&{i:'join',t:'Connect two tiles',f:startConnect},n&&{i:'text',t:'Font and size…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([]))}},n&&{i:'stamp',t:'Stamp emojis…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,stampItems())}},n&&!l&&{i:'grid',t:grid?'Turn grid off':'Turn grid on',f:toggleGrid},
   !l&&{i:'tidy',t:'Tidy unsorted tiles',f:()=>tidy()},shared()&&{i:'person',t:filter==='@me'?'Show everyone’s tasks':'Show only my tasks',f:onlyMine},n&&{i:'people',t:shared()?'People on this whiteboard…':'Share this whiteboard…',f:openShare},{i:'redo',t:'Redo',f:redo},{i:'trash',t:'Delete all…',bad:1,f:deleteAll},...(n?['-',...bakItems()]:[]),'-',{i:'help',t:'How it works',f:help},{i:'spark',t:'What’s new',f:news},user&&{i:'out',t:'Sign out…',f:askSignOut},user&&{note:'Signed in as '+user.email},{note:'Version '+VERSION}])});
 function news(){say('What’s new',NEWS.flatMap(([v,l])=>[h('h3',{style:'margin:14px 0 0'},'Version '+v),h('ul',{},l.map(x=>h('li',{},x)))]),'Got it')}
 
@@ -953,7 +1060,7 @@ function newBoard(){const nm=h('input',{class:'fld','aria-label':'Name',placehol
     const id=addBoard(nm.value.trim()||(t?t.name:'Whiteboard '+(boards().list.length+1)),d);switchBoard(id)});nm.focus()}
 // A template is a clean start: finished tiles are left out and every subtask is unchecked.
 function saveTemplate(){if(!S.sections.length&&!live().length&&!S.stamps.length)return toast('Add some sections or tiles first, then save it as a template');const nm=h('input',{class:'fld','aria-label':'Template name',value:board().name,maxlength:80});
-  const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
+  const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,due:null,...(inCal(t)?offCal(t):{}),needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
     addTemplate(name,d).then(good=>toast(good?`Saved the template “${short(name,30)}”. Pick it when you make a new whiteboard.`:'This browser wouldn’t save the template'))};
   say('Save as a template',[nm,h('p',{style:'margin-top:12px'},'Finished tiles are left out, and subtasks start unchecked.')],live().length?'Save sections and tiles':'Save',()=>save(true),live().length&&S.sections.length?['Sections only',()=>save(false)]:null);nm.focus();nm.select()}
 async function addTemplate(name,d){if(!online())return setLocalTpl([...localTpl(),{id:uid(),name,created:Date.now(),data:d,...(user?{by:user.uid}:{})}]);put(net.newId(),TPL+name.slice(0,79),d);return true}
@@ -1170,8 +1277,8 @@ $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
   if(!have.length)return add();if(have.length===1&&have[0].id===boardId&&!S.tiles.length&&!S.sections.length&&!S.stamps.length)return swap();
   say('Load this backup?',[h('p',{},`It holds ${what}. Add it next to what you have, or replace ${have.length>1?`all ${have.length} of your whiteboards`:'your whiteboard'} (${plural(old,'tile')}).${boards().list.some(b=>b.cloud)?' Shared whiteboards stay as they are.':''}`)],one?'Add as a new whiteboard':'Add as new whiteboards',add,['Replace mine',swap])});
 function say(title,body,yes,fn,alt){ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},title),...body,h('div',{class:'acts'},fn&&h('button',{class:'btn',onclick:()=>ask.close()},'Cancel'),alt&&h('button',{class:'btn',onclick:()=>{ask.close();alt[1]()}},alt[0]),h('button',{class:'btn pri',onclick:()=>{ask.close();fn&&fn()}},yes))));ask.showModal();ask.firstChild.focus()}
-function help(){const t=coarse.matches;say('How it works',[h('ul',{},(t?['Type in the bar at the bottom. Each thought becomes a tile.','Tap a tile to open it and break it into subtasks.','Press and hold a tile for quick actions, such as moving it to a section.','Switch to the board from the menu at the top right to drag tiles around.']:
-  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
+function help(){const t=coarse.matches;say('How it works',[h('ul',{},(t?['Type in the bar at the bottom. Each thought becomes a tile.','Tap a tile to open it and break it into subtasks.','Press and hold a tile for quick actions, such as moving it to a section.','Add a calendar from the menu at the top right. Give a tile a date by opening it.','Switch to the board from the menu at the top right to drag tiles around.']:
+  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','Calendar adds a month to the board. Drop a tile on a day to give it that date, and double-click a day to see or add to it. A tile from a section stays there too.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
 
 /* ---------- focus view ---------- */
 let openId=null;
@@ -1205,15 +1312,16 @@ function drawFocus(){const id=openId,t=T(id);if(!t)return;const old=dlg.querySel
       h('h3',{},'Connect a tile that has to happen first'),needs.length?links(needs,true):null,h('div',{style:needs.length?'margin-top:6px':''},need,sug),
       holds.length?h('div',{},h('h3',{},'Comes after this'),links(holds)):null,
       shared()&&C.meta?h('div',{},h('h3',{},'Who’s doing this?'),h('div',{class:'chips'},[...new Set([...people(),t.who])].filter(Boolean).map(e=>h('button',{class:'chip'+(t.who===e?' on':''),'aria-pressed':String(t.who===e),title:e,onclick:()=>give([id],T(id).who===e?null:e)},h('span',{},called(e)))))):null,
+      h('h3',{},'When?'),h('div',{class:'chips'},[['Today',today()],['Tomorrow',plusDays(today(),1)]].map(([n,d])=>h('button',{class:'chip'+(t.due===d?' on':''),'aria-pressed':String(t.due===d),onclick:()=>setDue([id],T(id).due===d?null:d)},n)),h('input',{class:'fld',type:'date',id:'due','aria-label':'Pick a date',value:t.due||'',onchange:e=>{const v=e.target.value;if(!v||isDay(v))setDue([id],v||null)}}),t.due&&h('button',{class:'chip',onclick:()=>setDue([id],null)},'No date')),t.due&&!t.done&&t.due<today()?h('p',{class:'hint'},`${whenText(t.due)}. It’s on today’s list until you finish it or pick another day.`):null,
       h('label',{class:'lab',for:'nt'},'Notes'),h('textarea',{class:'fld',id:'nt',value:t.notes,placeholder:'Anything worth remembering',oninput:e=>{T(id).notes=e.target.value;soon()},onchange:commit}),
       h('div',{class:'two'},
         h('div',{},h('h3',{},'How long might it take? (optional)'),h('div',{class:'chips'},pre.map(m=>h('button',{class:'chip'+(t.est===m?' on':''),'aria-pressed':String(t.est===m),onclick:()=>set('est',T(id).est===m?null:m)},dur(m))),est)),
         h('div',{},h('h3',{},'Tags'),h('div',{class:'chips'},t.tags.map(g=>h('span',{class:'chip'},h('span',{},'#'+g),h('button',{class:'x','aria-label':'Remove tag '+g,onclick:()=>set('tags',T(id).tags.filter(q=>q!==g))},ic('x')))),tagIn,h('datalist',{id:'tagl'},known.map(g=>h('option',{value:g})))))),
-      S.sections.length?h('div',{},h('label',{class:'lab',for:'ss'},'Section'),(()=>{const s=h('select',{class:'fld',id:'ss',onchange:e=>{const k=T(id),n=sec(e.target.value);moveTo([k.id],n)}},h('option',{value:''},'Unsorted'),S.sections.map(x=>h('option',{value:x.id},x.name||'Unnamed section')));s.value=t.section||'';return s})()):null),
+      S.sections.some(x=>!x.cal)?h('div',{},h('label',{class:'lab',for:'ss'},'Section'),(()=>{const s=h('select',{class:'fld',id:'ss',onchange:e=>{const k=T(id),n=sec(e.target.value);if(n&&n.cal)return;moveTo([k.id],n)}},inCal(t)&&h('option',{value:t.section},'Calendar'),h('option',{value:''},'Unsorted'),S.sections.filter(x=>!x.cal).map(x=>h('option',{value:x.id},x.name||'Unnamed section')));s.value=t.section||'';return s})()):null),
     h('div',{class:'foot'},h('button',{class:'btn bad',onclick:()=>remove([id])},'Delete'),h('span'),h('button',{class:'btn pri',onclick:()=>t.done?restore(id):finish([id])},t.done?'Put back on the board':'Done')));
   textStyle(card,t);card.style.removeProperty('--fs');if(old)card.style.animation='none';const keep=toasts.parentNode===dlg;dlg.replaceChildren(card);if(keep)dlg.append(toasts);card.querySelector('.body').scrollTop=y}
-function near(id,text,extra){const p=T(id),t=blank({text,section:p.section,...extra});
-  Object.assign(t,spot(measure(t),{at:{x:p.x,y:p.y+rect(p).h+GAP},section:sec(p.section)||null}));S.tiles.push(t);fresh.add(t.id);return t}
+function near(id,text,extra){const p=T(id),t=blank({text,section:p.section,due:inCal(p)?p.due:null,...extra});
+  Object.assign(t,inCal(p)?{x:p.x,y:p.y}:spot(measure(t),{at:{x:p.x,y:p.y+rect(p).h+GAP},section:sec(p.section)||null}));S.tiles.push(t);fresh.add(t.id);return t}
 function pull(id,sid){const p=T(id),s=p.subs.find(q=>q.id===sid);near(id,s.text,{created:s.created,done:s.done,from:id});p.subs=p.subs.filter(q=>q!==s);commit();drawFocus();toast(s.done?'It’s now its own tile, in Done':'It’s now its own tile on the board','Undo',undo)}
 dlg.addEventListener('close',()=>{if(toasts.parentNode===dlg)document.body.append(toasts);if(dlg.open)return;const a=openId;openId=null;if(T(a))commit();dlg.replaceChildren();if(toasts.parentNode!==document.body)document.body.append(toasts)});
 dlg.addEventListener('cancel',()=>{const a=document.activeElement;if(inField(a))a.blur()});
@@ -1245,7 +1353,7 @@ function setView(m){endDraft(true);mode=m;const l=m==='list';document.body.class
   applyView();render()}
 function drawGrid(){vp.classList.toggle('grid',grid);$('#gridBtn').replaceChildren(ic('grid'),h('span',{class:'t'},'Grid: '+(grid?'on':'off')));$('#gridBtn').setAttribute('aria-pressed',grid);$('#gridBtn').setAttribute('aria-label','Grid');layoutBar()}
 function toggleGrid(){grid=!grid;drawGrid();applyView()}
-$('#secBtn').append(ic('sec'),h('span',{class:'t'},'Section'));$('#findBtn').append(ic('find'));$('#find').prepend(ic('find'));$('#doneBtn').append(ic('check'),h('span',{class:'t'},'Show done'),h('span',{class:'n'}));$('#undoBtn').append(ic('back'));$('#linkBtn').append(ic('join'),h('span',{class:'t'},'Connect'));$('#linkBtn').addEventListener('click',()=>{if(tool&&tool.connect){setMode(null);render()}else startConnect()});$('#dumpBtn').append(ic('dump'),h('span',{class:'t'},'Dump mode'));$('#bakBtn').append(ic('down'),h('span',{class:'t'},'Backup'));$('#menuBtn').append(ic('more'));$('#dock button').append(ic('plus'));
+$('#calBtn').append(ic('cal'),h('span',{class:'t'},'Calendar'));$('#calBtn').addEventListener('click',openCal);$('#secBtn').append(ic('sec'),h('span',{class:'t'},'Section'));$('#findBtn').append(ic('find'));$('#find').prepend(ic('find'));$('#doneBtn').append(ic('check'),h('span',{class:'t'},'Show done'),h('span',{class:'n'}));$('#undoBtn').append(ic('back'));$('#linkBtn').append(ic('join'),h('span',{class:'t'},'Connect'));$('#linkBtn').addEventListener('click',()=>{if(tool&&tool.connect){setMode(null);render()}else startConnect()});$('#dumpBtn').append(ic('dump'),h('span',{class:'t'},'Dump mode'));$('#bakBtn').append(ic('down'),h('span',{class:'t'},'Backup'));$('#menuBtn').append(ic('more'));$('#dock button').append(ic('plus'));
 $('#zoom').append(h('button',{class:'z','aria-label':'Zoom out',onclick:()=>zoomAt(innerWidth/2,innerHeight/2,V.z/1.2)},ic('minus')),h('button',{class:'z',id:'pct',title:'Back to 100%',onclick:()=>zoomAt(innerWidth/2,innerHeight/2,1)}),h('button',{class:'z','aria-label':'Zoom in',onclick:()=>zoomAt(innerWidth/2,innerHeight/2,V.z*1.2)},ic('plus')),h('button',{'aria-label':'Show everything',title:'Show everything',onclick:fit},ic('fit')));
 $('#secBtn').addEventListener('click',e=>{e.currentTarget.blur();if(tool==='draw')setMode(null);else newSection()});
 $('#gridBtn').addEventListener('click',toggleGrid);$('#undoBtn').addEventListener('click',undo);$('#dumpBtn').addEventListener('click',()=>dumpMode(true));$('#dumpEnd').addEventListener('click',()=>dumpMode(false));
@@ -1254,7 +1362,7 @@ $('#doneBtn').addEventListener('click',()=>showDone(doneEl.classList.contains('s
 $('#findBtn').addEventListener('click',()=>{document.body.classList.add('finding');findIn.focus()});
 findIn.addEventListener('input',()=>{filter=findIn.value.trim();render()});
 findIn.addEventListener('blur',()=>{if(!findIn.value)document.body.classList.remove('finding')});
-findIn.addEventListener('keydown',e=>{if(e.key==='Escape'){findIn.value='';filter='';findIn.blur();render()}else if(e.key==='Enter'){const f=live().filter(match);if(f.length&&mode==='board'){const t=f[0],s=seen();V.x+=((s.x0+s.x1)/2-t.x-tw(t)/2)*V.z;V.y+=((s.y0+s.y1)/2-t.y-20)*V.z;applyView()}findIn.blur()}});
+findIn.addEventListener('keydown',e=>{if(e.key==='Escape'){findIn.value='';filter='';findIn.blur();render()}else if(e.key==='Enter'){const f=placed().filter(match);if(f.length&&mode==='board'){const t=f[0],s=seen();V.x+=((s.x0+s.x1)/2-t.x-tw(t)/2)*V.z;V.y+=((s.y0+s.y1)/2-t.y-20)*V.z;applyView()}findIn.blur()}});
 function size(){const v=visualViewport,kb=v?Math.max(0,innerHeight-v.height-v.offsetTop):0,r=document.documentElement.style;r.setProperty('--kb',(kb>60?kb:0)+'px');r.setProperty('--vvh',(v?v.height*v.scale:innerHeight)+'px');document.body.classList.toggle('small',small());layoutBar();dockIn.placeholder=innerWidth<480?'What’s on your mind?':'What’s on your mind? Just start typing…';
   $('#helloP').textContent=small()?'Type below, one thought at a time. Don’t sort yet, just get it out.':'Just start typing. Press Enter after each thought. Don’t sort yet, just get it out.'}
 if(window.visualViewport){visualViewport.addEventListener('resize',size);visualViewport.addEventListener('scroll',()=>{size();if(visualViewport.scale===1)scrollTo(0,0)})}
