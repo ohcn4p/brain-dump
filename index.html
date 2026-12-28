@@ -344,6 +344,22 @@ dialog::backdrop{background:rgba(14,26,32,.5)}
 .card .when{padding:0 20px 10px;color:var(--soft);font-size:13.5px;border-bottom:1px solid var(--line)}
 .card .top textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:700 23px/1.3 var(--ff,var(--round));padding:0;outline:0;overflow:hidden}
 .card .body{overflow-y:auto;padding:0 20px 20px;flex:1;-webkit-overflow-scrolling:touch}
+.hueb,.fin{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;margin-top:-4px}.hueb{margin-right:-6px}.hueb:hover{background:var(--accent-wash)}
+.hueb i{width:26px;height:26px;border-radius:50%;background:hsl(var(--h),calc(var(--t-s)*var(--k)),calc(var(--t-l) + var(--kl)));border:2px solid hsl(var(--h),calc(55%*var(--k)),calc(var(--t-line) + var(--kl)))}
+.fin::before{content:"";grid-area:1/1;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink)}.fin svg{grid-area:1/1;opacity:0;stroke-width:3;width:20px;height:20px}
+@media (hover:hover){.fin:hover svg{opacity:.4}}.fin[aria-pressed=true]::before{background:var(--accent);border-color:var(--accent)}.fin[aria-pressed=true] svg{opacity:1;color:var(--on-accent)}
+.pal{padding:6px 20px 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.card .pal .sw{display:flex;max-width:none;gap:0}.card .pal .sw button{width:36px;min-height:36px}.pal .sw .tc i{border-radius:50%}
+.nth{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px;min-height:34px}.nth label{font-weight:650;font-size:15px}
+.copy{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:9px;color:var(--soft);font-size:13.5px;font-weight:600}.copy:hover{background:var(--accent-wash);color:var(--ink)}.copy:disabled{opacity:.4;background:none}.copy svg{width:16px;height:16px}
+.card details{border-top:1px solid var(--line)}.card details:first-of-type{margin-top:16px}
+.card summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none;font-size:15px;border-radius:8px}.card summary::-webkit-details-marker{display:none}
+.card summary::before{content:"";width:7px;height:7px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 3px;flex:none}.card details[open]>summary::before{transform:rotate(45deg) translate(-2px,-1px)}
+.card summary b{font-weight:650;white-space:nowrap}.card summary span{margin-left:auto;color:var(--soft);font-size:13.5px;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .in{padding:0 0 16px 23px}.in .hint:first-child{margin-top:0}
+.span{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.span label{flex:1 1 150px;font-size:13px;color:var(--soft)}.span .fld{margin-top:3px;color:var(--ink)}
+.lab1{font-size:13px;color:var(--soft);margin:12px 0 5px}.days1{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:420px}
+.dy{min-height:38px;border-radius:19px;border:1px solid var(--line);background:var(--field);font-size:13.5px;font-weight:600}.dy.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.rep{display:inline-flex;align-items:center;gap:10px;min-height:42px;margin-top:6px;cursor:pointer}.rep input{width:20px;height:20px;accent-color:var(--accent)}
 .card h3,.card .lab{font-size:14px;font-weight:650;margin:20px 0 6px;display:block}
 .card .foot{display:flex;align-items:center;gap:8px;padding:10px 12px 12px 20px;border-top:1px solid var(--line);color:var(--soft);font-size:13px}
 .card .foot span{flex:1}
@@ -367,7 +383,6 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 .chip .x svg{width:14px;height:14px}
 .chip>span,.chip>button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .chips .fld{width:auto;flex:1 1 130px;min-width:110px;min-height:38px;padding:6px 12px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .sug{border:1px solid var(--line);border-radius:10px;margin-top:6px;background:var(--field);max-height:200px;overflow:auto}
 .sug button{display:block;width:100%;text-align:left;padding:10px 12px;overflow-wrap:anywhere}
 .sug button:hover,.sug button:focus-visible{background:var(--accent-wash);outline-offset:-2px}
@@ -403,7 +418,6 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
   .card{width:100vw;border-radius:20px 20px 0 0;max-height:calc(var(--vvh) - 28px - var(--top))}
   dialog[open]{place-items:end center}
   .card .foot{padding-bottom:calc(12px + var(--bot))}
-  .two{grid-template-columns:1fr}
   .pull i{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
@@ -465,8 +479,8 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 'use strict';
 const KEY='braindump.board', VKEY='braindump.view', BKEY='braindump.lastBackup', NKEY='braindump.nudged', IKEY='braindump.boards', TKEY='braindump.templates', UKEY='braindump.ui';
 // Goes up by 0.0001 with every change. Add a line to NEWS each time.
-const VERSION='1.0006';
-const NEWS=[['1.0006',['Give any tile its own color, calendar entries too. Right-click it and choose Color, or open it. Reset color puts it back to automatic.','On shared whiteboards, new tiles show who made them, with a colored edge and a small badge.','On shared whiteboards, Text sets your own color, font and size. They go on the tiles you create, and everyone sees them.','Calendar entries can have a first and a last day. They stretch across the calendar, and dragging one moves all of its days.','An Upload button brings back whiteboards from a backup file, from any earlier version.','The toolbar no longer slides out of sight after Dump mode.']],['1.0005',['A calendar for your whiteboard. Press Calendar to add a month, then drop tiles on its days.','Drag a tile to another day to reschedule it, or off the calendar to clear its date.','Set a date inside any tile, and it shows up on the calendar. A tile in a section stays in its section too.','Unfinished tiles from past days move along to today, with a small note saying where they’re from.']],['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
+const VERSION='1.0007';
+const NEWS=[['1.0007',['An open tile is tidier. Notes are on top with a Copy button, and the other options fold away. Each one shows what’s set, and the app remembers which ones you keep open.','The bold circle at the upper right checks a tile off. Close only closes the window.','Events can run on exact weekdays, such as Monday to Thursday, and can repeat every week. Open a tile and look under When.','Checking off a repeating event finishes only that day.']],['1.0006',['Give any tile its own color, calendar entries too. Right-click it and choose Color, or open it. Reset color puts it back to automatic.','On shared whiteboards, new tiles show who made them, with a colored edge and a small badge.','On shared whiteboards, Text sets your own color, font and size. They go on the tiles you create, and everyone sees them.','Calendar entries can have a first and a last day. They stretch across the calendar, and dragging one moves all of its days.','An Upload button brings back whiteboards from a backup file, from any earlier version.','The toolbar no longer slides out of sight after Dump mode.']],['1.0005',['A calendar for your whiteboard. Press Calendar to add a month, then drop tiles on its days.','Drag a tile to another day to reschedule it, or off the calendar to clear its date.','Set a date inside any tile, and it shows up on the calendar. A tile in a section stays in its section too.','Unfinished tiles from past days move along to today, with a small note saying where they’re from.']],['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
 // The web version needs a login. A downloaded copy, opened as a file, works alone.
 const canShare=/^https?:$/.test(location.protocol);
 if(canShare)document.body.classList.add('gated','out');
@@ -481,7 +495,7 @@ const vp=$('#vp'),world=$('#world'),tilesEl=$('#tiles'),secsEl=$('#secs'),dock=$
 const P={cal:'M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8',left:'M14 7l-5 5 5 5',right:'M10 7l5 5-5 5',people:'M9 5a3 3 0 100 6 3 3 0 000-6zM3 19c0-3 2.500-5 6-5s6 2 6 5M16 5.500a3 3 0 010 5M17.500 14.500c2 .600 3.500 2.200 3.500 4.500',person:'M12 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM5 20c0-3 3-5 7-5s7 2 7 5',text:'M4 7V5h12v2M10 5v14M7 19h6M15 12v-1h6v1M18 11v8M16.500 19h3',stamp:'M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.500 14c1 1.500 2.200 2 3.500 2s2.500-.500 3.500-2',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',chev:'M7 10l5 5 5-5',join:'M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a3 3 0 003 3h4',copy:'M8 8h11v11H8zM5 15V5h10',spark:'M12 4v5M12 15v5M4 12h5M15 12h5',grid:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',dump:'M12 4v10M8 10l4 4 4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4',move:'M4 12h12M11 7l5 5-5 5M20 5v14',pen:'M5 19l1-4L16 5l3 3L9 18z',check:'M5 12.5l4.5 4.5L19 7.5',sec:'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M12 8v8M8 12h8',
   find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',board:'M4 5h7v6H4zM14 5h6v9h-6zM4 14h7v5H4z',
   more:'M5 12h.01M12 12h.01M19 12h.01',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
-  drop:'M12 4c4 4.500 6 7.500 6 10a6 6 0 01-12 0c0-2.500 2-5.500 6-10z',clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',note:'M5 6h14M5 11h14M5 16h8',out:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  rep:'M5 11a7 7 0 0112-4l2 2M19 4.500V9h-4.500M19 13a7 7 0 01-12 4l-2-2M5 19.500V15h4.500',drop:'M12 4c4 4.500 6 7.500 6 10a6 6 0 01-12 0c0-2.500 2-5.500 6-10z',clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',note:'M5 6h14M5 11h14M5 16h8',out:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   back:'M9 7L4 12l5 5M4 12h10a6 6 0 016 6',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6',up:'M12 16V4M7 9l5-5 5 5M5 20h14',down:'M12 4v12M7 11l5 5 5-5M5 20h14',link:'M4 12h13M12 7l5 5-5 5M20 5v14',open:'M4 5h16v14H4zM4 10h16',tidy:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',help:'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18h.01'};
 function ic(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',P[n]);s.append(p);return s}
@@ -501,6 +515,18 @@ const fontKey=v=>Object.hasOwn(FONTS,v)?v:null, sizeOf=v=>Number.isFinite(v)?cla
 // Dates are plain local days, such as 2027-01-05, so they mean the same day everywhere.
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, today=()=>iso(new Date()), dayOf=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, plusDays=(s,n)=>{const d=dayOf(s);d.setDate(d.getDate()+n);return iso(d)};
 const isDay=v=>typeof v==='string'&&/^[12]\d{3}-\d\d-\d\d$/.test(v)&&iso(dayOf(v))===v;
+// When a tile happens: due is its first day and end its last. days limits that to some weekdays (0 is Sunday). With rep it comes back every week
+// until end, or for good without one, and did lists the days already checked off.
+const wd=d=>dayOf(d).getDay(), apart=(a,b)=>Math.round((dayOf(b)-dayOf(a))/864e5);
+const on=(t,d)=>!!t.due&&d>=t.due&&(t.end?d<=t.end:t.rep||d===t.due)&&(!t.days||t.days.includes(wd(d)));
+const week=d=>Array.from({length:7},(_,i)=>plusDays(d,i));
+const NODATE=()=>({due:null,end:null,days:null,rep:false,did:[]});
+// Puts these fields in order after any of them changed, so a tile with a date always has at least one day.
+function fixDays(t){if(!t.due)return Object.assign(t,NODATE());if(t.end&&t.end<=t.due)t.end=null;if(t.rep){if(!t.days)t.days=[wd(t.due)];if(t.end&&!week(t.due).some(d=>on(t,d)))t.end=null}
+  else{t.did=[];if(t.days&&(!t.end||!week(t.due).some(d=>on(t,d))||!week(t.due).some(d=>d<=t.end&&!on(t,d))))t.days=null}return t}
+const dates=t=>{const l=Array.isArray(t.days)?[...new Set(t.days.filter(n=>Number.isInteger(n)&&n>=0&&n<7))].sort():[];return{days:l.length?l:null,rep:t.rep===true,did:Array.isArray(t.did)?[...new Set(t.did.filter(isDay))].sort().slice(-2000):[]}};
+// Fields a newer version added are kept as they are, so an old open tab can't erase them for everyone.
+function keep(raw,o){let n=0;for(const k in raw)if(!(k in o)&&/^[a-z]\w{0,19}$/i.test(k)&&n++<20&&JSON.stringify(raw[k]).length<5000)o[k]=raw[k];return o}
 const T=id=>S.tiles.find(t=>t.id===id), sec=id=>S.sections.find(s=>s.id===id);
 const live=()=>S.tiles.filter(t=>!t.done);
 // A calendar is a section with cal set. Tiles that live in it are drawn as chips on their day, so they take no room on the board.
@@ -511,12 +537,12 @@ function clean(o,loose){
   if(o.v>1)throw Error('This backup came from a newer version of Brain dump.');
   const str=(v,n=20000)=>typeof v==='string'?v.slice(0,n):'',num=(v,d=0)=>Number.isFinite(v)?clamp(v,-1e6,1e6):d,when=v=>Number.isFinite(v)&&v>0&&v<8e15?v:null,seen=new Set();
   const id=v=>{let i=str(v,60);if(!i||seen.has(i))i=uid();seen.add(i);return i};
-  const sections=o.sections.filter(s=>s&&typeof s==='object').map(s=>({id:id(s.id),name:str(s.name,200),x:num(s.x),y:num(s.y),w:clamp(num(s.w,420),220,20000),h:clamp(num(s.h,300),120,50000),hue:num(s.hue,210),bg:Object.hasOwn(BACKS,s.bg)?s.bg:null,notes:str(s.notes),showNotes:!!s.showNotes,cal:!!s.cal}));
+  const sections=o.sections.filter(s=>s&&typeof s==='object').map(s=>keep(s,{id:id(s.id),name:str(s.name,200),x:num(s.x),y:num(s.y),w:clamp(num(s.w,420),220,20000),h:clamp(num(s.h,300),120,50000),hue:num(s.hue,210),bg:Object.hasOwn(BACKS,s.bg)?s.bg:null,notes:str(s.notes),showNotes:!!s.showNotes,cal:!!s.cal}));
   const calId=new Set(sections.filter(s=>s.cal).map(s=>s.id)),sid=new Set(sections.map(s=>s.id));
-  const tiles=o.tiles.filter(t=>t&&typeof t==='object').map(t=>({id:id(t.id),text:str(t.text,5000),x:num(t.x),y:num(t.y),created:when(t.created)||Date.now(),done:when(t.done),notes:str(t.notes,100000),
+  const tiles=o.tiles.filter(t=>t&&typeof t==='object').map(t=>keep(t,fixDays({id:id(t.id),text:str(t.text,5000),x:num(t.x),y:num(t.y),created:when(t.created)||Date.now(),done:when(t.done),notes:str(t.notes,100000),
     tags:Array.isArray(t.tags)?[...new Set(t.tags.map(g=>str(g,40)).filter(Boolean))]:[],est:Number.isFinite(t.est)&&t.est>0?Math.min(Math.round(t.est),1e5):null,
     subs:Array.isArray(t.subs)?t.subs.filter(b=>b&&typeof b==='object').map(b=>({id:id(b.id),text:str(b.text,2000),created:when(b.created)||Date.now(),done:when(b.done)})):[],
-    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],due:isDay(t.due)?t.due:null,end:isDay(t.due)&&isDay(t.end)&&t.end>t.due?t.end:null,section:loose?str(t.section,60)||null:sid.has(t.section)&&(isDay(t.due)||!calId.has(t.section))?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),bg:Object.hasOwn(BACKS,t.bg)?t.bg:null,by:str(t.by,200).toLowerCase()||null,w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
+    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],due:isDay(t.due)?t.due:null,end:isDay(t.due)&&isDay(t.end)&&t.end>t.due?t.end:null,...dates(t),section:loose?str(t.section,60)||null:sid.has(t.section)&&(isDay(t.due)||!calId.has(t.section))?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),bg:Object.hasOwn(BACKS,t.bg)?t.bg:null,by:str(t.by,200).toLowerCase()||null,w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null})));
   const tid=new Set(tiles.map(t=>t.id));tiles.forEach(t=>t.needs=[...new Set(t.needs)].filter(n=>(loose||tid.has(n))&&n!==t.id));
   const at=new Set([...tid,...sid]),stamps=(Array.isArray(o.stamps)?o.stamps:[]).filter(p=>p&&typeof p==='object'&&str(p.e,40)).map(p=>({id:id(p.id),e:str(p.e,40),x:num(p.x),y:num(p.y),s:clamp(num(p.s,40),12,600),on:loose?str(p.on,60)||null:at.has(p.on)?p.on:null}));
   return{v:1,tiles,sections,stamps,font:fontKey(o.font),size:sizeOf(o.size)}
@@ -554,7 +580,7 @@ function load(){const x=boards();boardId=x.list.some(b=>b.id===x.cur)?x.cur:x.li
   S=d;last=JSON.stringify(S)}
 
 /* ---------- view ---------- */
-let ui={dock:'top',a:null,x:200,y:120,min:false,ask:true,stamp:40};
+let ui={dock:'top',a:null,x:200,y:120,min:false,ask:true,stamp:40,rows:{}};
 {const u=readJ(UKEY);if(u&&typeof u==='object'){for(const k in ui)if(typeof u[k]===typeof ui[k]||k==='a'&&Number.isFinite(u.a))ui[k]=u[k];if(!['top','bottom','left','right','float'].includes(ui.dock))ui.dock='top'}}
 const saveUi=()=>store.set(UKEY,JSON.stringify(ui));
 let grid=true, V={x:0,y:0,z:1}, mode='board', filter='', sel=new Set(), stampSel=null, caret=null; // caret: where the next on-board draft goes
@@ -601,7 +627,7 @@ function spot(hh,{w=W,at=null,section=null,skip=new Set()}={}){
 function addThought(text,at){text=text.trim();if(!text)return null;
   const s=at&&secAt(at.x,at.y),t=blank({text:text.slice(0,5000),section:s?s.id:null}),hh=measure(t);
   Object.assign(t,spot(hh,{at,section:s||null}));S.tiles.push(t);fresh.add(t.id);if(at)caret={x:t.x,y:t.y+hh+GAP};return t}
-const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],due:null,end:null,section:null,who:null,from:null,font:null,size:null,bg:null,by:me()||null,w:null,h:null,...o});
+const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],...NODATE(),section:null,who:null,from:null,font:null,size:null,bg:null,by:me()||null,w:null,h:null,...o});
 const fresh=new Set();
 function measure(t){const e=h('div',{class:'tile',style:'visibility:hidden'});tilesEl.append(e);drawTile(t,e);const hh=e.offsetHeight;e.remove();return hh}
 const lines=s=>s.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•▪◦]|\d+[.)]|\[[ x]?\])\s+/i,'').trim()).filter(Boolean);
@@ -646,7 +672,7 @@ function match(t){if(!filter)return true;const f=filter.toLowerCase();if(f[0]===
 function ckBtn(on,label,fn){return h('button',{class:'ck'+(on?' on':''),type:'button','aria-label':label,title:label,onclick:e=>{e.stopPropagation();fn(e)}},ic('check'))}
 function meta(t){const w=waits(t),m=h('div',{class:'meta'});
   if(w.length)m.append(h('span',{class:'wait',title:'Waiting on: '+w.map(n=>n.text).join(', ')},'Waiting on: '+(w.length>1?plural(w.length,'thing'):short(w[0].text))));
-  if(t.due&&!t.done)m.append(h('span',{class:'onday',title:longDay(t.due)+(t.end?' to '+longDay(t.end):'')},ic('cal'),dateText(t)));
+  if(t.due&&!t.done)m.append(h('span',{class:'onday',title:t.end||t.rep?dateText(t):longDay(t.due)},ic(t.rep?'rep':'cal'),dateText(t)));
   if(t.who&&shared())m.append(h('span',{class:'who'+(t.who===me()?' me':''),title:'Assigned to '+t.who},ic('person'),h('i',{},called(t.who))));
   if(t.subs.length)m.append(h('span',{class:'ln'},`${t.subs.filter(s=>s.done).length} of ${plural(t.subs.length,'subtask')}`));
   if(t.est)m.append(h('span',{},'About '+dur(t.est)));
@@ -655,7 +681,7 @@ function meta(t){const w=waits(t),m=h('div',{class:'meta'});
   return m.childNodes.length?m:null}
 const hue=t=>{const s=sec(t.section);return s?s.hue:LOOSE};
 // A tile's own color, or else the one its section gives it: hue, strength and lightness shift.
-const look=t=>{const c=BACKS[t.bg]||[hue(t),1,0];return`--h:${c[0]};--k:${c[1]};--kl:${c[2]}%`};
+const lookOf=t=>{const c=BACKS[t.bg]||[hue(t),1,0];return`--h:${c[0]};--k:${c[1]};--kl:${c[2]}%`}, look=lookOf;
 const maker=t=>t.by&&shared()?t.by:'';
 function dress(e,t){look(t).split(';').forEach(x=>{const[k,v]=x.split(':');e.style.setProperty(k,v)});const b=maker(t);e.classList.toggle('made',!!b);if(b)ink(e,b);return e}
 const fontOf=t=>t.font||styleOf(maker(t)).font||S.font, sizeFor=t=>t.size||styleOf(maker(t)).size||S.size;
@@ -734,7 +760,11 @@ function showDone(on){doneEl.classList.toggle('shut',!on);$('#doneBtn').setAttri
 /* ---------- actions ---------- */
 function toast(msg,label,fn,ms=5000){const t=h('div',{class:'toast'},h('span',{},msg),label&&h('button',{onclick:()=>{t.remove();fn()}},label));(document.querySelector('dialog[open]')||document.body).append(toasts);
   toasts.replaceChildren(t);setTimeout(()=>t.remove(),ms)}
-function finish(ids){ids=ids.filter(i=>T(i)&&!T(i).done);if(!ids.length)return;if(dlg.open)dlg.close();
+// Checks one day of a repeating tile off, or takes that back.
+function tickDay(id,d){const t=T(id),was=t.did.includes(d);t.did=was?t.did.filter(x=>x!==d):[...t.did,d].sort();commit();if(dlg.open)drawFocus();if(was)return;const n=nextOn(t),c=secsEl.querySelector(`.day[data-day="${d}"] .dchip[data-id="${id}"]`);if(c&&!calm.matches)c.animate([{scale:1.08},{scale:1}],{duration:350,easing:'ease-out'});
+  toast(`Done for ${d===today()?'today':longDay(d)}.`+(n?` Next: ${n===today()?'today':longDay(n)}.`:''),'Undo',undo)}
+// A repeating tile is only finished for its next day, or the day given, unless it's for good.
+function finish(ids,day,forGood){ids=ids.filter(i=>T(i)&&!T(i).done);if(!forGood){const r=ids.filter(i=>dayFor(T(i),day));if(r.length===1&&ids.length===1)return tickDay(r[0],dayFor(T(r[0]),day));r.forEach(i=>{const t=T(i),d=dayFor(t,day);if(!t.did.includes(d))t.did=[...t.did,d].sort()});ids=ids.filter(i=>!r.includes(i));if(r.length&&!ids.length){commit();return toast(`${r.length} things done for now.`,'Undo',undo)}}if(!ids.length)return;if(dlg.open)dlg.close();
   const now=Date.now(),freed=[];ids.forEach(id=>T(id).done=now);
   live().forEach(t=>{if(t.needs.some(n=>ids.includes(n))&&!waits(t).length)freed.push(t)});
   ids.forEach(id=>{sel.delete(id);const e=els.get(id);if(mode==='board'){if(e)fade(e,id)}else fadeRow(id)});commit();ids.forEach(id=>{const c=chipEl(id);if(c&&!calm.matches)c.animate([{scale:1.08},{scale:1}],{duration:350,easing:'ease-out'})});
@@ -819,7 +849,7 @@ addEventListener('keydown',e=>{const a=document.activeElement,mod=e.ctrlKey||e.m
   if(stampSel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();cutStamp(stampSel);return}
   if(stampSel&&(e.key==='+'||e.key==='=')){growStamp(stampSel,1.2);return}if(stampSel&&e.key==='-'){growStamp(stampSel,1/1.2);return}
   if(sel.size&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();remove([...sel]);return}
-  if(sel.size&&e.key.startsWith('Arrow')){e.preventDefault();const n=grid?G:e.shiftKey?30:6,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];sel.forEach(i=>{const t=T(i);if(inCal(t)){setStart(t,plusDays(t.due,Math.sign(d[0])+7*Math.sign(d[1])));return}t.x+=d[0];t.y+=d[1];home(t)});commit();return}
+  if(sel.size&&e.key.startsWith('Arrow')){e.preventDefault();const n=grid?G:e.shiftKey?30:6,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];sel.forEach(i=>{const t=T(i);if(inCal(t)){shift(t,Math.sign(d[0])+7*Math.sign(d[1]));return}t.x+=d[0];t.y+=d[1];home(t)});commit();return}
   if(e.key==='Enter'){e.preventDefault();sel.size===1?openTile([...sel][0]):dockIn.focus();return}
   if((e.key.length===1&&e.key!==' ')||e.key==='Dead'||e.key==='Process'){if(sel.size){sel.clear();render()}dockIn.focus()}});
 
@@ -867,7 +897,7 @@ addEventListener('pointermove',e=>{
 function begin(){
   if(g.kind==='stamp'||g.kind==='ssize'){const p=S.stamps.find(p=>p.id===g.id);g.st={...p,...stampAt(p)};g.keep={...p};stampSel=g.id;drawStamps()}
   if(g.kind==='tile'){if(!sel.has(g.id)){sel.clear()}const ids=sel.size?[...sel]:[g.id];g.ids=ids;const k=new Set(ids);S.tiles=[...S.tiles.filter(t=>!k.has(t.id)),...S.tiles.filter(t=>k.has(t.id))];g.orig=ids.map(i=>({id:i,x:T(i).x,y:T(i).y}));render();ids.forEach(i=>els.get(i).classList.add('drag'))}
-  if(g.kind==='chip'){const t=T(g.id);g.from=dayAt(toWorld(g.sx,g.sy))?.day;sel.clear();const e=h('div',{class:'tile drag lift'});tilesEl.append(e);drawTile({...t,w:null,h:null,due:null,end:null},e);e.style.zIndex=9000;g.lift=e;const c=chipEl(g.id);c&&c.classList.add('drag')}
+  if(g.kind==='chip'){const t=T(g.id);g.from=dayAt(toWorld(g.sx,g.sy))?.day;sel.clear();const e=h('div',{class:'tile drag lift'});tilesEl.append(e);drawTile({...t,w:null,h:null,...NODATE()},e);e.style.zIndex=9000;g.lift=e;const c=chipEl(g.id);c&&c.classList.add('drag')}
   if(g.kind==='sec'){const s=sec(g.id);g.orig=[{id:s.id,x:s.x,y:s.y},...S.tiles.filter(t=>t.section===s.id).map(t=>({id:t.id,x:t.x,y:t.y}))]}
   if(g.kind==='tsize'){const t=T(g.id);g.r=rect(t);g.orig=[{id:t.id,x:t.x,y:t.y,w:t.w,h:t.h}];els.get(t.id).classList.add('drag')}
   if(g.kind==='size'){const s=sec(g.id);g.orig=[{id:s.id,x:s.x,y:s.y,w:s.w,h:s.h}]}
@@ -910,7 +940,7 @@ function tap(q){if(tool&&tool.stamp){putStamp(q.w);return}if(q.kind==='stamp'||q
   else if(q.kind==='pick'){if(tool)pick(q.id)}
   else if(q.kind==='tsize'&&!q.touch&&twice){const t=T(q.id);t.w=t.h=null;commit()}
   else if(q.day&&q.kind==='blank'&&(q.touch||twice)){sel.clear();render();dayView(q.day,q.cal)}
-  else if(q.kind==='tile'||q.kind==='hook'||q.kind==='tsize'||q.kind==='chip'){if(q.shift){sel.has(q.id)?sel.delete(q.id):sel.add(q.id);render()}else if(q.touch||twice)openTile(q.id);else{sel=new Set([q.id]);render()}}
+  else if(q.kind==='tile'||q.kind==='hook'||q.kind==='tsize'||q.kind==='chip'){if(q.shift){sel.has(q.id)?sel.delete(q.id):sel.add(q.id);render()}else if(q.touch||twice)openTile(q.id,q.kind==='chip'&&dayAt(q.w)?.day);else{sel=new Set([q.id]);render()}}
   else if(q.kind==='sec'&&q.inp){q.inp.focus();q.inp.select()}
   else{sel.clear();if(twice)thoughtAt(q.w);else render()}}
 function thoughtAt(w){const s=secAt(w.x,w.y),y=w.y-20;startDraft(s?{x:clamp(w.x,s.x+PAD,Math.max(s.x+PAD,s.x+s.w-PAD-W)),y:Math.max(y,secTop(s))}:{x:grid?Math.floor(w.x/G)*G:w.x,y:grid?Math.floor(w.y/G)*G:y})}
@@ -919,9 +949,9 @@ vp.addEventListener('wheel',e=>{if(e.target.tagName==='TEXTAREA'&&e.target.scrol
 let gz=1;['gesturestart','gesturechange','gestureend'].forEach(n=>addEventListener(n,e=>{e.preventDefault();if(pts.size||mode!=='board'||dlg.open)return;if(n==='gesturestart')gz=V.z;else zoomAt(e.clientX,e.clientY,gz*e.scale)},{passive:false}));
 vp.addEventListener('contextmenu',e=>{if(inField(e.target)&&e.target===document.activeElement)return;e.preventDefault();if(menuEl||e.pointerType==='touch'||pts.size)return;if(tool&&tool.stamp){setMode(null);return}const pe=e.target.closest('.stamp');if(pe){stampMenu(pe.dataset.stamp,e.clientX,e.clientY);return}const t=e.target.closest('.tile,.dchip'),s=e.target.closest('.sec header');context(t&&t.dataset.id,s&&s.parentNode.dataset.sec,e.clientX,e.clientY)});
 function moveMenu(ids,x,y){menu(x,y,[{note:'Move to'},...S.sections.filter(s=>!s.cal).map(s=>({i:'sec',t:s.name||'Unnamed section',f:()=>moveTo(ids,sec(s.id))})),{i:'out',t:'Unsorted',f:()=>moveTo(ids,null)}])}
-function context(id,sid,x,y){if(id){if(mode==='list')sel=new Set([id]);if(!sel.has(id)){sel=new Set([id]);render()}const many=sel.size>1,ids=[...sel];
+function context(id,sid,x,y){if(id){if(mode==='list')sel=new Set([id]);if(!sel.has(id)){sel=new Set([id]);render()}const many=sel.size>1,ids=[...sel],day=dayFor(T(id),mode==='board'?dayAt(toWorld(x,y))?.day:null);
     menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu(ids,x,y)},{i:'cal',t:'Set a date…',f:()=>dateMenu(ids,x,y)},{i:'drop',t:'Color…',f:()=>colorMenu(ids,x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
-      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&!inCal(T(id))&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'cal',t:T(id).due?'Change the date…':'Set a date…',f:()=>dateMenu([id],x,y)},{i:'drop',t:'Color…',f:()=>colorMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&!inCal(T(id))&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
+      [{i:'open',t:'Open',f:()=>openTile(id,day)},{i:'check',t:day?doneOn(T(id),day)?`Not done for ${dayNo(day)}`:`Mark ${dayNo(day)} done`:'Mark done',f:()=>day?tickDay(id,day):finish([id])},day&&{i:'check',t:'Finish it for good',f:()=>finish([id],null,true)},mode==='board'&&!inCal(T(id))&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'cal',t:T(id).due?'Change the date…':'Set a date…',f:()=>dateMenu([id],x,y)},{i:'drop',t:'Color…',f:()=>colorMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&!inCal(T(id))&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
   else if(sid)secMenu(sid,x,y);
   else{const w=toWorld(x,y);menu(x,y,[{i:'plus',t:'New thought here',f:()=>thoughtAt(w)},{i:'sec',t:'New section here',f:()=>addSection(w.x,w.y,420,300)},{i:'tidy',t:'Tidy loose tiles',f:()=>tidy()}])}}
 
@@ -937,18 +967,38 @@ const monthOf=new Map(); // which month each calendar shows, on this device only
 const longDay=d=>dayOf(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:d.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
 const daysFrom=d=>Math.round((dayOf(d)-dayOf(today()))/864e5);
 function whenText(d){const n=daysFrom(d),s=dayOf(d).toLocaleDateString(undefined,{weekday:n>0&&n<300?'short':undefined,month:'short',day:'numeric',year:Math.abs(n)<300?undefined:'numeric'});return n===0?'Today':n===1?'Tomorrow':n===-1?'From yesterday':n<0?'From '+s:s}
-// A tile can run over several days: due is its first day and end its last, or null for one day.
-const lastDay=t=>t.end||t.due, isLate=t=>!!t.due&&!t.done&&lastDay(t)<today(), apart=(a,b)=>Math.round((dayOf(b)-dayOf(a))/864e5);
+const firstDay=t=>week(t.due).find(d=>on(t,d))||t.due, lastDay=t=>t.end?Array.from({length:7},(_,i)=>plusDays(t.end,-i)).find(d=>on(t,d))||t.due:t.rep?'2999-12-31':t.due;
+// A repeating tile never runs late: each week has its own days.
+const isLate=t=>!!t.due&&!t.done&&!t.rep&&lastDay(t)<today(), doneOn=(t,d)=>!!t.done||t.rep&&t.did.includes(d);
+// The next day a tile is on that isn't checked off yet, from today or the day given. None once it's over.
+function nextOn(t,from=today()){let d=from<t.due?t.due:from;for(let i=0;i<800&&(!t.end||d<=t.end);i++,d=plusDays(d,1))if(on(t,d)&&!doneOn(t,d))return d;return null}
+const dayFor=(t,d)=>t.rep&&!t.done?d&&on(t,d)?d:nextOn(t):null;
 const dayNo=d=>dayOf(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:Math.abs(daysFrom(d))<300?undefined:'numeric'});
-const dateText=t=>isLate(t)||!t.end?whenText(lastDay(t)):dayNo(t.due)+' to '+dayNo(t.end);
-// Moves a tile to another first day. One that runs over several days keeps its length.
-function setStart(t,d){if(t.end)t.end=d?plusDays(d,apart(t.due,t.end)):null;t.due=d}
+const wdays=()=>Array.from({length:7},(_,i)=>(week1+i)%7), wdName=n=>new Date(2023,0,1+n).toLocaleDateString(undefined,{weekday:'short'});
+function dayList(l){const w=wdays().filter(n=>l.includes(n)),i=wdays().indexOf(w[0]);return w.length>2&&w.every((n,k)=>n===wdays()[i+k])?`${wdName(w[0])} to ${wdName(w[w.length-1])}`:w.map(wdName).join(', ')}
+function dateText(t){if(t.rep)return(t.days.length===7?'Every day':'Every '+dayList(t.days))+(t.end?' until '+dayNo(lastDay(t)):'');if(isLate(t)||!t.end)return whenText(lastDay(t));
+  const a=firstDay(t),b=lastDay(t);if(a===b)return whenText(a);let gaps=false;if(t.days)gaps=week(a).some(d=>d<b&&!on(t,d));return(gaps?(apart(a,b)>6?dayList(t.days):week(a).filter(d=>on(t,d)).map(d=>wdName(wd(d))).join(', '))+', ':'')+dayNo(a)+' to '+dayNo(b)}
+// Moves a tile by whole days, weekdays included: Monday to Thursday, moved by one day, becomes Tuesday to Friday.
+function shift(t,n){if(!n)return;t.due=plusDays(t.due,n);if(t.end)t.end=plusDays(t.end,n);if(t.days)t.days=t.days.map(x=>((x+n)%7+7)%7).sort()}
+const dropOn=(t,d)=>{t.due?shift(t,apart(firstDay(t),d)):t.due=d};
+// A new first day typed in. The tile keeps its length and its chosen weekdays.
+function setStart(t,d){if(!d)return Object.assign(t,NODATE());const n=t.due?apart(t.due,d):0;if(t.days&&t.days.length===1)shift(t,n);else{t.due=d;if(t.end)t.end=plusDays(t.end,n)}fixDays(t)}
+// The weekdays that are switched on in the picker.
+const picked=t=>!t.due?[]:t.days||[...new Set((t.end?week(t.due).filter(d=>d<=t.end):[t.due]).map(wd))].sort();
+// Switches one weekday. Short events grow or shrink to fit the days picked; long ones keep their dates.
+function pickDay(t,w){if(!t.due){t.due=week(today()).find(d=>wd(d)===w);return true}const l=picked(t),add=!l.includes(w),next=add?[...l,w].sort():l.filter(x=>x!==w);if(!next.length)return false;
+  if(t.rep){t.days=next;fixDays(t);return true}const long=t.end&&apart(t.due,t.end)>6;if(add&&!long){const from=t.end||t.due;t.end=week(plusDays(from,1)).find(d=>wd(d)===w);if(apart(t.due,t.end)>6)t.end=plusDays(t.due,6)}
+  t.days=next;if(!long){const a=firstDay(t),b=lastDay(t);t.due=a;t.end=b}fixDays(t);return true}
+function setRepeat(t,v){if(v){if(!t.due)t.due=today();t.days=picked(t).sort();if(t.end&&apart(t.due,t.end)<7)t.end=null;t.rep=true}
+  else{t.rep=false;if(!t.end&&!(t.days.length===1&&t.days[0]===wd(t.due)))t.end=plusDays(t.due,6)}fixDays(t)}
 const week1=(()=>{try{const l=new Intl.Locale(navigator.language),w=l.getWeekInfo?l.getWeekInfo():l.weekInfo;return(w?.firstDay??7)%7}catch(e){return 0}})();
 // Every dated tile by the day it shows on. Unfinished ones from past days come along to today.
-// Tiles that run over several days are on each of them. from and to limit which days are filled in.
-function byDay(from='1000-01-01',to='2999-12-31'){const m=new Map(),now=today(),put=(d,t)=>{if(d>=from&&d<=to)m.has(d)?m.get(d).push(t):m.set(d,[t])};
-  S.tiles.filter(t=>t.due).sort((a,b)=>{const x=isLate(a),y=isLate(b);return!!a.done-!!b.done||y-x||(x?lastDay(a).localeCompare(lastDay(b)):0)||a.created-b.created}).forEach(t=>{if(isLate(t))return put(now,t);if(!t.end)return put(t.due,t);
-    for(let d=t.due<from?from:t.due,e=t.end>to?to:t.end;d<=e;d=plusDays(d,1))put(d,t)});return m}
+// Tiles over several days are on each of them. from and to limit which days are filled in.
+function byDay(from=plusDays(today(),-400),to=plusDays(today(),400)){const m=new Map(),now=today(),put=(d,t)=>{if(d>=from&&d<=to)m.has(d)?m.get(d).push(t):m.set(d,[t])};
+  S.tiles.filter(t=>t.due).sort((a,b)=>{const x=isLate(a),y=isLate(b);return!!a.done-!!b.done||y-x||(x?lastDay(a).localeCompare(lastDay(b)):0)||a.created-b.created}).forEach(t=>{if(isLate(t))return put(now,t);if(!t.end&&!t.rep)return put(t.due,t);
+    // Checked-off days of a repeating tile stay where they were. Once the whole thing is finished, only those are left.
+    if(t.rep)t.did.forEach(d=>put(d,t));if(t.rep&&t.done)return;for(let d=t.due<from?from:t.due,e=t.end&&t.end<to?t.end:to;d<=e;d=plusDays(d,1))if(on(t,d)&&!(t.rep&&t.did.includes(d)))put(d,t)});
+  m.forEach((l,d)=>l.sort((a,b)=>doneOn(a,d)-doneOn(b,d)));return m}
 // The days a calendar shows, in whole weeks, and where they sit on the board.
 function calDays(s){const m=monthOf.get(s.id)||today().slice(0,7),a=dayOf(m+'-01'),lead=(a.getDay()-week1+7)%7,len=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),rows=Math.ceil((lead+len)/7),first=plusDays(m+'-01',-lead);
   return{m,rows,cw:(s.w-2*CALPAD)/7,ch:(s.h-CALTOP-CALPAD)/rows,days:Array.from({length:rows*7},(_,i)=>plusDays(first,i))}}
@@ -961,37 +1011,39 @@ function makeCal(id){const e=h('div',{class:'sec cal','data-sec':id}),go=n=>{con
   e._grid=h('div',{class:'days'});e.append(h('header',{},e._month,e._now,b('left','Previous month',()=>go(-1)),b('right','Next month',()=>go(1)),b('more','Calendar options',x=>{const r=x.currentTarget.getBoundingClientRect();secMenu(id,r.left,r.bottom+4)})),
     h('div',{class:'wds','aria-hidden':'true'},Array.from({length:7},(_,i)=>h('span',{},new Date(2023,0,1+(week1+i)%7).toLocaleDateString(undefined,{weekday:'short'})))),e._grid,h('div',{class:'rs',title:'Drag to resize'}));return e}
 function drawCal(s,e){const c=calDays(s),now=today(),map=byDay(c.days[0],c.days[c.days.length-1]),room=Math.max(1,Math.floor((c.ch-27)/25)),st=id=>S.stamps.filter(p=>p.on===id).map(p=>p.e).join('');
-  const key=JSON.stringify([c.m,now,s.w,s.h,c.days.map(d=>(map.get(d)||[]).map(t=>[t.id,t.text,!!t.done,t.due,t.end,look(t),mark1(t),t.who&&shared()&&called(t.who),match(t),sel.has(t.id),!!tool&&tool.first===t.id,inCal(t)&&st(t.id),waits(t).length]))]);if(e._key===key)return;e._key=key;
+  const key=JSON.stringify([c.m,now,s.w,s.h,c.days.map(d=>(map.get(d)||[]).map(t=>[t.id,t.text,!!t.done,t.due,t.end,t.days,t.rep,t.did,look(t),mark1(t),t.who&&shared()&&called(t.who),match(t),sel.has(t.id),!!tool&&tool.first===t.id,inCal(t)&&st(t.id),waits(t).length]))]);if(e._key===key)return;e._key=key;
   e._month.textContent=dayOf(c.m+'-01').toLocaleDateString(undefined,{month:'long',year:'numeric'});e._now.hidden=c.m===now.slice(0,7);e._grid.style.gridTemplateRows=`repeat(${c.rows},1fr)`;
   const cells=[];for(let w=0;w<c.days.length;w+=7)cells.push(...drawWeek(c.days.slice(w,w+7),c,s,map,room,now,st));e._grid.replaceChildren(...cells)}
 // One week. A tile over several days is a single bar that keeps the same height in the row on all of them, so each day is a stack of slots.
 function drawWeek(days,c,s,map,room,now,st){const slots=days.map(()=>[]),lists=days.map(d=>map.get(d)||[]),bars=[];
-  [...new Set(lists.flat())].filter(t=>t.end&&!isLate(t)).sort((a,b)=>a.due.localeCompare(b.due)||b.end.localeCompare(a.end)||a.created-b.created).forEach(t=>{const a=days.findIndex(d=>d>=t.due),n=days.filter(d=>d>=t.due&&d<=t.end).length;let k=0;while(slots.slice(a,a+n).some(x=>x[k]))k++;
-    const b={t,a,n,k};for(let i=a;i<a+n;i++)slots[i][k]=b;bars.push(b)});
-  lists.forEach((l,i)=>l.filter(t=>!t.end||isLate(t)).forEach(t=>{let k=0;while(slots[i][k])k++;slots[i][k]={t,a:i,n:1,k}}));
+  // Days in a row become one bar, so an event that skips a day has one before and one after it. Repeating ones stay apart, to be checked off by day.
+  const long=t=>t.end&&!t.rep&&!isLate(t);
+  [...new Set(lists.flat())].filter(long).sort((a,b)=>a.due.localeCompare(b.due)||b.end.localeCompare(a.end)||a.created-b.created).forEach(t=>{for(let a=0;a<7;a++){if(!on(t,days[a]))continue;let n=1;while(a+n<7&&on(t,days[a+n]))n++;let k=0;while(slots.slice(a,a+n).some(x=>x[k]))k++;
+    const b={t,a,n,k,bar:true};for(let i=a;i<a+n;i++)slots[i][k]=b;bars.push(b);a+=n}});
+  lists.forEach((l,i)=>l.filter(t=>!long(t)).forEach(t=>{let k=0;while(slots[i][k])k++;slots[i][k]={t,a:i,n:1,k}}));
   // When a day is too full, its last line says how many more there are. A bar shows only if it fits on every one of its days.
   const fits=slots.map(x=>x.length>room?room-1:x.length);bars.forEach(b=>b.out=fits.slice(b.a,b.a+b.n).some(v=>b.k>=v));
   return days.map((d,i)=>{const l=lists[i],show=slots[i].map((b,k)=>b&&!b.out&&k<fits[i]?b:null);while(show.length&&!show[show.length-1])show.pop();const seen=show.filter(Boolean).length,more=l.length-seen;
     if(more)while(show.length<Math.min(slots[i].length,room)-1)show.push(null);
     return h('div',{class:'day'+(d.slice(0,7)!==c.m?' off':'')+(d===now?' today':''),'data-day':d},
       h('div',{class:'dn1'},h('span',{},String(+d.slice(8))),h('button',{class:'add','aria-label':`${longDay(d)}, ${plural(l.length,'tile')}. Open`,title:'See or add to this day',onclick:()=>dayView(d,s.id)},ic('plus'))),
-      Array.from(show,b=>!b||b.a!==i?h('div',{class:'gap'}):b.n>1||b.t.end&&!isLate(b.t)?bar1(b,days,now,st):chip1(b.t,now,st)),more>0&&h('button',{class:'rest',onclick:()=>dayView(d,s.id)},seen?`+${more} more`:plural(more,'tile')))})}
-function bar1(b,days,now,st){const e=chip1(b.t,now,st);e.classList.add('bar');e.style.setProperty('--n',b.n);e.classList.toggle('since',b.t.due<days[0]);e.classList.toggle('goes',b.t.end>days[6]);return e}
-function chip1(t,now,st){return dress(chip2(t,now,st),t)}
-function chip2(t,now,st){const late=isLate(t);return h('div',{class:'dchip'+(t.done?' done':'')+(sel.has(t.id)?' sel':'')+(tool&&tool.first===t.id?' first':'')+(match(t)?'':' dim'),'data-id':t.id,title:t.text+(late?' ('+whenText(lastDay(t)).toLowerCase()+')':t.end?` (${dateText(t)})`:'')},
-  ckBtn(!!t.done,t.done?'Put back':'Mark done',()=>t.done?restore(t.id):finish([t.id])),h('span',{class:'tx1'},t.text||'Untitled',inCal(t)&&st(t.id)?' '+st(t.id):''),late?h('small',{class:'late'},ic('back'),h('i',{},whenText(lastDay(t)))):t.who&&shared()?h('small',{},called(t.who)):null,...badge(maker(t)))}
+      Array.from(show,b=>!b||b.a!==i?h('div',{class:'gap'}):b.bar?bar1(b,days,now,st):chip1(b.t,now,st,d)),more>0&&h('button',{class:'rest',onclick:()=>dayView(d,s.id)},seen?`+${more} more`:plural(more,'tile')))})}
+function bar1(b,days,now,st){const e=chip1(b.t,now,st);e.classList.add('bar');e.style.setProperty('--n',b.n);e.classList.toggle('since',on(b.t,plusDays(days[b.a],-1)));e.classList.toggle('goes',on(b.t,plusDays(days[b.a+b.n-1],1)));return e}
+function chip1(t,now,st,d){return dress(chip2(t,now,st,d),t)}
+function chip2(t,now,st,d){const late=isLate(t),fin=doneOn(t,d);return h('div',{class:'dchip'+(fin?' done':'')+(sel.has(t.id)?' sel':'')+(tool&&tool.first===t.id?' first':'')+(match(t)?'':' dim'),'data-id':t.id,title:t.text+(late?' ('+whenText(lastDay(t)).toLowerCase()+')':t.end||t.rep?` (${dateText(t)})`:'')},
+  ckBtn(fin,fin?'Put back':'Mark done',()=>t.done?restore(t.id):t.rep?tickDay(t.id,d):finish([t.id])),h('span',{class:'tx1'},t.text||'Untitled',inCal(t)&&st(t.id)?' '+st(t.id):''),late?h('small',{class:'late'},ic('back'),h('i',{},whenText(lastDay(t)))):t.who&&shared()?h('small',{},called(t.who)):null,...badge(maker(t)))}
 
 // Where a tile goes when it leaves the calendar without being dropped anywhere: beside it.
 const offCal=t=>{const s=sec(t.section),i=S.tiles.filter(q=>q.section===s.id).indexOf(t);return{section:null,x:snapUp(s.x+s.w+G),y:snapUp(s.y+i*60)}};
 const calendar=()=>S.sections.find(s=>s.cal), intoCal=(t,s=calendar())=>Object.assign(t,{section:s.id,x:s.x+CALPAD,y:s.y+CALTOP});
 // A loose tile with a date lives on the calendar. One in a section stays there and shows on its day as well.
-function setDue(ids,d,end){ids.forEach(i=>{const t=T(i);if(!t)return;const was=inCal(t)&&sec(t.section);setStart(t,d);if(d&&end!==undefined)t.end=end>d?end:null;if(d&&!t.section&&calendar())intoCal(t);else if(was&&!d){t.section=null;Object.assign(t,spot(measure(t),{w:tw(t),at:{x:was.x+was.w+G,y:was.y}}))}});commit();if(dlg.open)drawFocus()}
+function setDue(ids,d,end){ids.forEach(i=>{const t=T(i);if(!t)return;const was=inCal(t)&&sec(t.section);setStart(t,d);if(d&&end!==undefined){t.end=end>d?end:null;fixDays(t)}if(d&&!t.section&&calendar())intoCal(t);else if(was&&!d){t.section=null;Object.assign(t,spot(measure(t),{w:tw(t),at:{x:was.x+was.w+G,y:was.y}}))}});commit();if(dlg.open)drawFocus()}
 const EARLY='The last day can’t be before the first day.';
 // A loose tile moves onto the calendar. One from a section keeps its place there and shows up on the day as well.
-function putOnDay(q,o){const kept=[];q.ids.forEach(i=>{const t=T(i),a=q.orig.find(z=>z.id===i);if(!o.day||t.section){t.x=a.x;t.y=a.y}if(!o.day)return;setStart(t,o.day);if(t.section)kept.push(t);else intoCal(t,o.cal)});commit();
+function putOnDay(q,o){const kept=[];q.ids.forEach(i=>{const t=T(i),a=q.orig.find(z=>z.id===i);if(!o.day||t.section){t.x=a.x;t.y=a.y}if(!o.day)return;dropOn(t,o.day);if(t.section)kept.push(t);else intoCal(t,o.cal)});commit();
   if(kept.length&&o.day)toast(`Set for ${longDay(o.day)}. It stays in “${short(sec(kept[0].section).name||'its section',24)}” too.`,'Undo',undo)}
 // from is the day it was picked up on, so a tile over several days moves by as many days as it was dragged.
-function moveChip(id,o,p,from){const t=T(id);if(!t)return render();if(o){if(o.day)setStart(t,t.end&&!isLate(t)&&from?plusDays(t.due,apart(from,o.day)):o.day);commit();return}const mine=inCal(t);setStart(t,null);if(mine){t.section=null;t.x=snap(p.x-24);t.y=snap(p.y-20);home(t)}commit();toast('Date cleared','Undo',undo)}
+function moveChip(id,o,p,from){const t=T(id);if(!t)return render();if(o){const move=o.day&&from!==o.day;if(move)from&&!isLate(t)?shift(t,apart(from,o.day)):dropOn(t,o.day);commit();if(move&&t.rep)toast('It repeats, so every week moved.','Undo',undo);return}const mine=inCal(t);setStart(t,null);if(mine){t.section=null;t.x=snap(p.x-24);t.y=snap(p.y-20);home(t)}commit();toast('Date cleared','Undo',undo)}
 function dateMenu(ids,x,y){const go=d=>()=>setDue(ids,d),t0=today(),one=ids.length===1&&T(ids[0]),pick=v=>h('input',{class:'fld',type:'date',value:v||'',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}),i=pick(one&&one.due),j=pick(one&&one.end),
   ok=()=>{if(!isDay(i.value))return i.focus();if(isDay(j.value)&&j.value<i.value)return toast(EARLY);shutMenu();setDue(ids,i.value,isDay(j.value)?j.value:null)};let was=i.value;
   i.addEventListener('change',()=>{if(isDay(i.value)&&isDay(was)&&isDay(j.value))j.value=plusDays(i.value,apart(was,j.value));if(isDay(i.value))was=i.value});
@@ -1004,13 +1056,13 @@ function openCal(){endDraft(true);let s=calendar();const isNew=!s;if(isNew){cons
   if(isNew)toast(mode==='list'?'Calendar added. Open a tile to give it a date.':'Calendar added. Drop a tile on a day to plan it.','Undo',undo,8000)}
 let dayBox=null;
 function dayView(d,calId){const list=h('div'),i=h('input',{class:'fld',id:'dayIn','aria-label':'Add a thought for this day',placeholder:'Add something for this day',autocomplete:'off',enterkeyhint:'enter'}),name=h('b');
-  const draw=()=>{const l=byDay(d,d).get(d)||[],now=today();name.textContent=longDay(d)+(d===now?' (today)':'');list.replaceChildren(...l.map(t=>h('div',{class:'dn'},ckBtn(!!t.done,t.done?'Put back: '+short(t.text):'Mark done: '+short(t.text),()=>t.done?restore(t.id):finish([t.id])),h('button',{class:'b'+(t.done?' gone1':''),onclick:()=>{ask.close();openTile(t.id)}},t.text,h('small',{},[(isLate(t)||t.end)&&dateText(t),!inCal(t)&&(sec(t.section)?.name||(t.section?'':'Unsorted')),t.est&&'About '+dur(t.est),t.who&&shared()&&called(t.who)].filter(Boolean).join(' · '))))));if(!l.length)list.append(h('p',{class:'empty'},'Nothing planned.'))};
+  const draw=()=>{const l=byDay(d,d).get(d)||[],now=today();name.textContent=longDay(d)+(d===now?' (today)':'');list.replaceChildren(...l.map(t=>h('div',{class:'dn'},ckBtn(doneOn(t,d),doneOn(t,d)?'Put back: '+short(t.text):'Mark done: '+short(t.text),()=>t.done?restore(t.id):t.rep?tickDay(t.id,d):finish([t.id])),h('button',{class:'b'+(doneOn(t,d)?' gone1':''),onclick:()=>{ask.close();openTile(t.id,d)}},t.text,h('small',{},[(isLate(t)||t.end||t.rep)&&dateText(t),!inCal(t)&&(sec(t.section)?.name||(t.section?'':'Unsorted')),t.est&&'About '+dur(t.est),t.who&&shared()&&called(t.who)].filter(Boolean).join(' · '))))));if(!l.length)list.append(h('p',{class:'empty'},'Nothing planned.'))};
   const add=()=>{const v=i.value.trim();if(!v)return;i.value='';const s=sec(calId),t=blank({text:v.slice(0,5000),due:d});if(s)intoCal(t,s);else Object.assign(t,spot(measure(t)));S.tiles.push(t);commit();list.lastChild.scrollIntoView({block:'nearest'})};
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();add()}});const go=n=>()=>{d=plusDays(d,n);draw()};
   dayBox=h('div',{class:'dayview'},h('div',{class:'daynav'},h('button',{class:'icon','aria-label':'Previous day',onclick:go(-1)},ic('left')),name,h('button',{class:'icon','aria-label':'Next day',onclick:go(1)},ic('right'))),list,h('div',{class:'invite'},i,h('button',{class:'btn pri',onclick:()=>{add();i.focus()}},'Add')));dayBox._draw=draw;draw();
   say('Day plan',[dayBox],'Close');if(!coarse.matches)i.focus()}
-// On a phone the calendar is a list of days, starting with today. A tile over several days is listed once, on its first day or today.
-function agenda(s,out,f){const now=today(),ok=new Set(f.map(t=>t.id)),m=[...byDay(now)].map(([d,l])=>[d,l.filter(t=>ok.has(t.id)&&(d===now||isLate(t)||d===t.due))]).filter(([d,l])=>l.length).sort((a,b)=>a[0]<b[0]?-1:1);if(filter&&!m.length)return;
+// On a phone the calendar is a list of days, starting with today. A tile over several days is listed once, on its next day.
+function agenda(s,out,f){const now=today(),by=new Map();f.filter(t=>t.due).sort((a,b)=>isLate(b)-isLate(a)||a.created-b.created).forEach(t=>{const d=isLate(t)?now:nextOn(t);if(d)by.set(d,[...by.get(d)||[],t])});const m=[...by].sort((a,b)=>a[0]<b[0]?-1:1);if(filter&&!m.length)return;
   const box=tint(h('div',{class:'grp','data-cal':s.id}),s.bg);out.append(box);box.append(h('h2',{},'Calendar',h('small'),h('button',{class:'icon','aria-label':'Plan a day',title:'Plan a day',onclick:()=>dayView(now,s.id)},ic('plus')),h('button',{class:'icon','aria-label':'Options for the calendar',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();secMenu(s.id,r.left,r.bottom+4)}},ic('more'))));
   if(!m.length)box.append(h('p',{},'Nothing planned yet. Open a tile to give it a date, or press + to plan a day.'));m.forEach(([d,l])=>{const n=daysFrom(d);box.append(h('h3',{},h('button',{onclick:()=>dayView(d,s.id)},(n<2?(n?'Tomorrow, ':'Today, '):'')+longDay(d))),...l.map(listRow))})}
 // Past midnight, today moves on.
@@ -1118,7 +1170,7 @@ function newBoard(){const nm=h('input',{class:'fld','aria-label':'Name',placehol
     const id=addBoard(nm.value.trim()||(t?t.name:'Whiteboard '+(boards().list.length+1)),d);switchBoard(id)});nm.focus()}
 // A template is a clean start: finished tiles are left out and every subtask is unchecked.
 function saveTemplate(){if(!S.sections.length&&!live().length&&!S.stamps.length)return toast('Add some sections or tiles first, then save it as a template');const nm=h('input',{class:'fld','aria-label':'Template name',value:board().name,maxlength:80});
-  const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,due:null,end:null,...(inCal(t)?offCal(t):{}),needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
+  const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,...NODATE(),...(inCal(t)?offCal(t):{}),needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
     addTemplate(name,d).then(good=>toast(good?`Saved the template “${short(name,30)}”. Pick it when you make a new whiteboard.`:'This browser wouldn’t save the template'))};
   say('Save as a template',[nm,h('p',{style:'margin-top:12px'},'Finished tiles are left out, and subtasks start unchecked.')],live().length?'Save sections and tiles':'Save',()=>save(true),live().length&&S.sections.length?['Sections only',()=>save(false)]:null);nm.focus();nm.select()}
 async function addTemplate(name,d){if(!online())return setLocalTpl([...localTpl(),{id:uid(),name,created:Date.now(),data:d,...(user?{by:user.uid}:{})}]);put(net.newId(),TPL+name.slice(0,79),d);return true}
@@ -1146,8 +1198,10 @@ const sets=d=>[...pieces(d)].map(([id,p])=>[id,p.kind,p.str]);
 const people=()=>C.meta?[...new Set([me(),C.meta.ownerEmail,...C.meta.members])].filter(Boolean):[];
 const called=e=>e===me()?'You':e.split('@')[0];
 const sameJ=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+// A tab still on an older version saves tiles without these fields. That doesn't mean someone cleared them, so ours stay and are saved again.
+const NEWER=['bg','by','end','days','rep','did'];
 // One item as it came from the database. References are kept, because what they point to may be further down the list.
-function readItem(id,v){const k=KINDS[v.kind];if(!k)return null;try{const o=clean({tiles:[],sections:[],stamps:[],[k]:[{...JSON.parse(v.data),id}]},true)[k][0];return o?{kind:v.kind,obj:o,str:flat(o)}:null}catch(e){return null}}
+function readItem(id,v){const k=KINDS[v.kind];if(!k)return null;try{const raw=JSON.parse(v.data),o=clean({tiles:[],sections:[],stamps:[],[k]:[{...raw,id}]},true)[k][0];return o?{kind:v.kind,obj:o,str:flat(o),miss:v.kind==='tile'?NEWER.filter(f=>!Object.hasOwn(raw,f)):[]}:null}catch(e){return null}}
 
 /* ---------- everyone's own color, font and size ---------- */
 // Each person has one small record on every shared board, which only counts when they saved it themselves. It's stored as a stamp without
@@ -1255,7 +1309,7 @@ function noteUnsent(){if(!C.ready)return;const{up,gone}=unsent(),old=id=>C.base.
 function rebase(f){const redo1=j=>{const d=JSON.parse(j);f(d);return JSON.stringify(clean(d))},step=e=>e.j?{...e,j:redo1(e.j)}:redo1(e);f(S);S=clean(S);last=redo1(last);undoS=undoS.map(step);redoS=redoS.map(step)}
 // Takes each field from the other person, unless it was also changed here.
 function fold(d,{id,was,now}){const l=d[KINDS[(now||was).kind]],i=l.findIndex(o=>o.id===id);if(!now){if(i>=0)l.splice(i,1);return}
-  if(i<0){if(!was)l.push(JSON.parse(now.str));return}for(const k in now.obj)if(k==='by'&&l[i].by)continue;else if(!was||sameJ(l[i][k],was.obj[k]))l[i][k]=JSON.parse(JSON.stringify(now.obj[k]??null))}
+  if(i<0){if(!was)l.push(JSON.parse(now.str));return}for(const k in now.obj)if(k==='by'&&l[i].by||now.miss.includes(k))continue;else if(k==='did'&&was){const a=new Set(was.obj.did),b=new Set(l[i].did);l[i].did=[...new Set([...now.obj.did.filter(d=>!a.has(d)||b.has(d)),...l[i].did.filter(d=>!a.has(d))])].sort()}else if(!was||sameJ(l[i][k],was.obj[k]))l[i][k]=JSON.parse(JSON.stringify(now.obj[k]??null))}
 function takeIn(){clearTimeout(C.wait);if(!C.ready||!C.queue.size)return;if(g&&g.moved||pinch){C.wait=setTimeout(takeIn,150);return}
   const q=[...C.queue],mv=[];C.queue.clear();
   for(const[id,v]of q){const was=C.base.get(id)||null,now=v&&readItem(id,v);if(v&&!now||(now?was&&was.str===now.str:!was))continue;now?C.base.set(id,now):C.base.delete(id);mv.push({id,was,now,by:v?v.by:''})}
@@ -1360,12 +1414,15 @@ $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
   say('Load this backup?',[h('p',{},`It holds ${what}. Add it next to what you have, or replace ${have.length>1?`all ${have.length} of your whiteboards`:'your whiteboard'} (${plural(old,'tile')}).${boards().list.some(b=>b.cloud)?' Shared whiteboards stay as they are.':''}`)],one?'Add as a new whiteboard':'Add as new whiteboards',add,['Replace mine',swap])});
 function say(title,body,yes,fn,alt){ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},title),...body,h('div',{class:'acts'},fn&&h('button',{class:'btn',onclick:()=>ask.close()},'Cancel'),alt&&h('button',{class:'btn',onclick:()=>{ask.close();alt[1]()}},alt[0]),h('button',{class:'btn pri',onclick:()=>{ask.close();fn&&fn()}},yes))));ask.showModal();ask.firstChild.focus()}
 function help(){const t=coarse.matches;say('How it works',[h('ul',{},(t?['Type in the bar at the bottom. Each thought becomes a tile.','Tap a tile to open it and break it into subtasks.','Press and hold a tile for quick actions, such as moving it to a section.','Add a calendar from the menu at the top right. Give a tile a date by opening it.','Switch to the board from the menu at the top right to drag tiles around.']:
-  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','Calendar adds a month to the board. Drop a tile on a day to give it that date, and double-click a day to see or add to it. A tile from a section stays there too. Open a tile to give it a last day as well.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected. On a shared whiteboard it sets your own color, font and size, for the tiles you create.','Right-click a tile and choose Color to give it its own color.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
+  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','Calendar adds a month to the board. Drop a tile on a day to give it that date, and double-click a day to see or add to it. A tile from a section stays there too. Open a tile and look under When to give it a last day, pick exact weekdays, or repeat it every week.','In an open tile, the bold circle checks it off, and Close only closes the window.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected. On a shared whiteboard it sets your own color, font and size, for the tiles you create.','Right-click a tile and choose Color to give it its own color.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
 
 /* ---------- focus view ---------- */
-let openId=null;
+let openId=null, openDay=null, palette=false; // openDay: which day of a repeating tile the circle is for
 function auto(ta){const f=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',f);requestAnimationFrame(f);return ta}
-function openTile(id){if(!T(id))return;shutMenu();openId=id;drawFocus();if(!dlg.open)dlg.showModal();dlg.querySelectorAll('textarea').forEach(t=>t.dispatchEvent(new Event('fit')));const a=$('#addSub');if(!coarse.matches&&a)a.focus();else dlg.firstChild.focus()}
+function openTile(id,day){if(!T(id))return;shutMenu();openId=id;palette=false;openDay=dayFor(T(id),day);drawFocus();if(!dlg.open)dlg.showModal();dlg.querySelectorAll('textarea').forEach(t=>t.dispatchEvent(new Event('fit')));const a=$('#addSub');if(!coarse.matches&&a&&a.offsetParent)a.focus();else dlg.firstChild.focus()}
+// Which options are folded open, remembered on this device.
+const rowOpen=k=>(ui.rows||{})[k]??k==='subs';
+async function copyText(v,ta){try{await navigator.clipboard.writeText(v);return true}catch(e){const a=ta.selectionStart,b=ta.selectionEnd;ta.focus();ta.select();let good=false;try{good=document.execCommand('copy')}catch(x){}if(good)ta.setSelectionRange(a,b);return good}}
 function drawFocus(){const id=openId,t=T(id);if(!t)return;const old=dlg.querySelector('.body'),y=old?old.scrollTop:0,set=(k,v)=>{T(id)[k]=v;commit();drawFocus()};
   const title=auto(h('textarea',{rows:1,'aria-label':'Thought',value:t.text,oninput:e=>{T(id).text=e.target.value.replace(/\n/g,' ');soon()},onchange:e=>{const k=T(id);if(!k)return;if(!k.text.trim()){k.text=JSON.parse(last).tiles.find(z=>z.id===id)?.text||'Untitled';e.target.value=k.text}commit()},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}}}));
   const subs=h('div',{},t.subs.map(s=>{const S1=()=>T(id).subs.find(q=>q.id===s.id);return h('div',{class:'sub'+(s.done?' on':'')},ckBtn(!!s.done,s.done?'Mark subtask not done':'Mark subtask done',()=>tickSub(id,s.id)),
@@ -1385,25 +1442,37 @@ function drawFocus(){const id=openId,t=T(id);if(!t)return;const old=dlg.querySel
     const mk=need.value.trim();if(mk&&!c.some(x=>x.text.toLowerCase()===q)){const n=h('button',{onclick:()=>{const k=near(id,mk);T(id).needs.push(k.id);commit();drawFocus()}},'Add new tile: “'+mk+'”');b.push(n)}sug.replaceChildren(...b);sug.hidden=!b.length};
   const links=(a,rm)=>h('div',{class:'chips'},a.map(n=>h('span',{class:'chip'},h('button',{onclick:()=>openTile(n.id)},(n.done?'✓ ':'')+n.text),rm&&h('button',{class:'x','aria-label':'Disconnect '+short(n.text),onclick:()=>{T(id).needs=T(id).needs.filter(q=>q!==n.id);commit();drawFocus()}},ic('x')))));
   const needs=t.needs.map(T).filter(Boolean),holds=S.tiles.filter(x=>x.needs.includes(id)&&!x.done),from=t.from&&T(t.from);
+  if(!t.rep||t.done)openDay=null;else if(!openDay||!on(t,openDay)&&!t.did.includes(openDay))openDay=nextOn(t);
+  const day1=openDay,fin=!!t.done||!!day1&&doneOn(t,day1),finName=t.done?'Put back on the board':day1?`${fin?'Not done for':'Mark done for'} ${longDay(day1)}`:'Mark done';
+  const row=(k,name,val,...kids)=>h('details',{open:rowOpen(k),ontoggle:e=>{const o=e.currentTarget.open;if(e.currentTarget.isConnected&&o!==rowOpen(k)){ui.rows={...ui.rows,[k]:o};saveUi()}}},h('summary',{},h('b',{},name),h('span',{},val||'')),h('div',{class:'in'},...kids));
+  const when=f=>{const k=T(id),was=inCal(k);if(f(k)===false)return toast('Keep at least one day, or press No date.');if(!k.section&&!was&&k.due&&calendar())intoCal(k);commit();drawFocus()},lit=picked(t);
+  const note=h('textarea',{class:'fld',id:'nt',value:t.notes,placeholder:'Anything worth remembering',oninput:e=>{T(id).notes=e.target.value;copy.disabled=!e.target.value.trim();soon()},onchange:commit}),
+    copy=h('button',{class:'copy',disabled:!t.notes.trim(),onclick:async()=>{const good=await copyText(note.value,note);copy.lastChild.textContent=good?'Copied':'Press Copy';setTimeout(()=>copy.lastChild.textContent='Copy',1600)}},ic('copy'),h('span',{'aria-live':'polite'},'Copy'));
+  const place=inCal(t)?'Calendar':sec(t.section)?sec(t.section).name||'Unnamed section':'Unsorted';
   const card=h('div',{class:'card',tabindex:-1},
-    h('div',{class:'top'},title,h('button',{class:'icon','aria-label':'Close',title:'Close',onclick:()=>dlg.close()},ic('x'))),
-    h('div',{class:'when'},[`Created ${day(t.created)} at ${clock(t.created)}${maker(t)?' by '+(t.by===me()?'you':called(t.by)):''}`,t.est&&'About '+dur(t.est),t.done&&`Done ${day(t.done)} at ${clock(t.done)}`].filter(Boolean).join(' · ')),
+    h('div',{class:'top'},title,h('button',{class:'hueb',title:'Color','aria-label':'Color','aria-expanded':String(palette),onclick:()=>{palette=!palette;drawFocus();dlg.querySelector('.hueb').focus()}},h('i',{style:lookOf(t)})),
+      h('button',{class:'fin','aria-label':finName,title:finName,'aria-pressed':String(fin),onclick:e=>{if(T(id).done)return restore(id);if(day1)return tickDay(id,day1);e.currentTarget.setAttribute('aria-pressed','true');setTimeout(()=>finish([id],null,true),calm.matches?0:200)}},ic('check'))),
+    palette&&h('div',{class:'pal'},tileSw([id]),t.bg&&h('button',{class:'chip',onclick:()=>paint([id],null)},'Reset color')),
+    h('div',{class:'when'},[`Created ${day(t.created)} at ${clock(t.created)}${maker(t)?' by '+(t.by===me()?'you':called(t.by)):''}`,t.done&&`Done ${day(t.done)} at ${clock(t.done)}`,day1&&`The circle is for ${day1===today()?'today':longDay(day1)}`].filter(Boolean).join(' · ')),
     h('div',{class:'body'},
-      from&&h('p',{class:'hint'},'Pulled out of ',h('button',{style:'text-decoration:underline',onclick:()=>openTile(from.id)},from.text)),
-      h('h3',{},t.subs.length?`Subtasks (${t.subs.filter(s=>s.done).length} of ${t.subs.length} done)`:'Break it into subtasks'),subs,add,
-      h('h3',{},'Connect a tile that has to happen first'),needs.length?links(needs,true):null,h('div',{style:needs.length?'margin-top:6px':''},need,sug),
-      holds.length?h('div',{},h('h3',{},'Comes after this'),links(holds)):null,
-      shared()&&C.meta?h('div',{},h('h3',{},'Who’s doing this?'),h('div',{class:'chips'},[...new Set([...people(),t.who])].filter(Boolean).map(e=>h('button',{class:'chip'+(t.who===e?' on':''),'aria-pressed':String(t.who===e),title:e,onclick:()=>give([id],T(id).who===e?null:e)},h('span',{},called(e)))))):null,
-      h('h3',{},'When?'),h('div',{class:'chips'},[['Today',today()],['Tomorrow',plusDays(today(),1)]].map(([n,d])=>h('button',{class:'chip'+(t.due===d?' on':''),'aria-pressed':String(t.due===d),onclick:()=>setDue([id],T(id).due===d?null:d)},n)),h('input',{class:'fld',type:'date',id:'due','aria-label':'First day',value:t.due||'',onchange:e=>{const v=e.target.value;if(!v||isDay(v))setDue([id],v||null)}}),t.due&&h('button',{class:'chip',onclick:()=>setDue([id],null)},'No date')),
-      t.due&&h('div',{class:'chips',style:'margin-top:8px'},h('label',{for:'end'},'Last day (optional)'),h('input',{class:'fld',type:'date',id:'end',min:t.due,value:t.end||'',onchange:e=>{const v=e.target.value,k=T(id);if(v&&!isDay(v))return;if(v&&v<k.due){toast(EARLY);e.target.value=k.end||'';return}setDue([id],k.due,v||null)}}),t.end&&h('button',{class:'chip',onclick:()=>setDue([id],T(id).due,null)},'Just one day')),
-      isLate(t)?h('p',{class:'hint'},`${whenText(lastDay(t))}. It’s on today’s list until you finish it or pick another day.`):null,
-      h('h3',{},'Color'),tileSw([id]),t.bg&&h('div',{class:'chips',style:'margin-top:6px'},h('button',{class:'chip',onclick:()=>paint([id],null)},'Reset color')),
-      h('label',{class:'lab',for:'nt'},'Notes'),h('textarea',{class:'fld',id:'nt',value:t.notes,placeholder:'Anything worth remembering',oninput:e=>{T(id).notes=e.target.value;soon()},onchange:commit}),
-      h('div',{class:'two'},
-        h('div',{},h('h3',{},'How long might it take? (optional)'),h('div',{class:'chips'},pre.map(m=>h('button',{class:'chip'+(t.est===m?' on':''),'aria-pressed':String(t.est===m),onclick:()=>set('est',T(id).est===m?null:m)},dur(m))),est)),
-        h('div',{},h('h3',{},'Tags'),h('div',{class:'chips'},t.tags.map(g=>h('span',{class:'chip'},h('span',{},'#'+g),h('button',{class:'x','aria-label':'Remove tag '+g,onclick:()=>set('tags',T(id).tags.filter(q=>q!==g))},ic('x')))),tagIn,h('datalist',{id:'tagl'},known.map(g=>h('option',{value:g})))))),
-      S.sections.some(x=>!x.cal)?h('div',{},h('label',{class:'lab',for:'ss'},'Section'),(()=>{const s=h('select',{class:'fld',id:'ss',onchange:e=>{const k=T(id),n=sec(e.target.value);if(n&&n.cal)return;moveTo([k.id],n)}},inCal(t)&&h('option',{value:t.section},'Calendar'),h('option',{value:''},'Unsorted'),S.sections.filter(x=>!x.cal).map(x=>h('option',{value:x.id},x.name||'Unnamed section')));s.value=t.section||'';return s})()):null),
-    h('div',{class:'foot'},h('button',{class:'btn bad',onclick:()=>remove([id])},'Delete'),h('span'),h('button',{class:'btn pri',onclick:()=>t.done?restore(id):finish([id])},t.done?'Put back on the board':'Done')));
+      h('div',{class:'nth'},h('label',{for:'nt'},'Notes'),copy),note,
+      row('subs','Subtasks',t.subs.length?`${t.subs.filter(s=>s.done).length} of ${t.subs.length} done`:'',subs,add),
+      row('when','When',t.due?dateText(t):'No date',
+        h('div',{class:'chips'},[['Today',today()],['Tomorrow',plusDays(today(),1)]].map(([n,d])=>h('button',{class:'chip'+(t.due===d?' on':''),'aria-pressed':String(t.due===d),onclick:()=>setDue([id],T(id).due===d?null:d)},n)),t.due&&h('button',{class:'chip',onclick:()=>setDue([id],null)},'No date')),
+        h('div',{class:'span'},h('label',{},t.due&&(t.end||t.rep)?'First day':'Date',h('input',{class:'fld',type:'date',id:'due',value:t.due||'',onchange:e=>{const v=e.target.value;if(!v||isDay(v))setDue([id],v||null)}})),
+          t.due&&h('label',{},t.rep?'Repeat until (optional)':'Last day (optional)',h('input',{class:'fld',type:'date',id:'end',min:t.due,value:t.end||'',onchange:e=>{const v=e.target.value,k=T(id);if(v&&!isDay(v))return;if(v&&v<k.due){toast(EARLY);e.target.value=k.end||'';return}setDue([id],k.due,v||null)}}))),
+        h('div',{class:'lab1',id:'dl'},'Only on these days'),h('div',{class:'days1',role:'group','aria-labelledby':'dl'},wdays().map(n=>h('button',{class:'dy'+(lit.includes(n)?' on':''),'aria-pressed':String(lit.includes(n)),'aria-label':new Date(2023,0,1+n).toLocaleDateString(undefined,{weekday:'long'}),'data-wd':n,onclick:()=>{when(k=>pickDay(k,n));dlg.querySelector(`[data-wd="${n}"]`)?.focus()}},wdName(n)))),
+        h('label',{class:'rep'},(()=>{const c=h('input',{type:'checkbox',id:'rep',onchange:e=>{const v=e.target.checked;when(k=>{setRepeat(k,v)});$('#rep').focus()}});c.checked=t.rep;return c})(),'Repeat every week'),
+        t.rep?h('p',{class:'hint'},'Checking it off finishes one day at a time.'):isLate(t)?h('p',{class:'hint'},`${whenText(lastDay(t))}. It’s on today’s list until you finish it or pick another day.`):null),
+      shared()&&C.meta?row('who','Who’s doing this',t.who?called(t.who):'Nobody yet',h('div',{class:'chips'},[...new Set([...people(),t.who])].filter(Boolean).map(e=>h('button',{class:'chip'+(t.who===e?' on':''),'aria-pressed':String(t.who===e),title:e,onclick:()=>give([id],T(id).who===e?null:e)},h('span',{},called(e)))))):null,
+      row('est','Time estimate',t.est?dur(t.est):'None',h('div',{class:'chips'},pre.map(m=>h('button',{class:'chip'+(t.est===m?' on':''),'aria-pressed':String(t.est===m),onclick:()=>set('est',T(id).est===m?null:m)},dur(m))),est)),
+      row('tags','Tags',t.tags.length?t.tags.map(g=>'#'+g).join(' '):'None',h('div',{class:'chips'},t.tags.map(g=>h('span',{class:'chip'},h('span',{},'#'+g),h('button',{class:'x','aria-label':'Remove tag '+g,onclick:()=>set('tags',T(id).tags.filter(q=>q!==g))},ic('x')))),tagIn,h('datalist',{id:'tagl'},known.map(g=>h('option',{value:g}))))),
+      S.sections.some(x=>!x.cal)?row('sec','Section',place,h('div',{class:'chips',id:'ss'},inCal(t)&&h('button',{class:'chip on','aria-pressed':'true'},'Calendar'),[...S.sections.filter(x=>!x.cal),null].map(x=>{const now=!inCal(t)&&(t.section||null)===(x?x.id:null);return h('button',{class:'chip'+(now?' on':''),'aria-pressed':String(now),onclick:()=>{if(!now){moveTo([id],x&&sec(x.id));drawFocus()}}},h('span',{},x?x.name||'Unnamed section':'Unsorted'))}))):null,
+      row('link','Connect a tile',needs.length?'Waiting on: '+(needs.length>1?plural(needs.length,'tile'):short(needs[0].text,28)):holds.length?'Comes before: '+(holds.length>1?plural(holds.length,'tile'):short(holds[0].text,28)):'None',
+        h('p',{class:'hint'},'What has to happen first?'),needs.length?links(needs,true):null,h('div',{style:'margin-top:6px'},need,sug),
+        holds.length?h('div',{},h('p',{class:'hint'},'Comes after this'),links(holds)):null,
+        from&&h('p',{class:'hint'},'Pulled out of ',h('button',{style:'text-decoration:underline',onclick:()=>openTile(from.id)},from.text)))),
+    h('div',{class:'foot'},h('button',{class:'btn bad',onclick:()=>remove([id])},'Delete'),h('span'),h('button',{class:'btn pri',onclick:()=>dlg.close()},'Close')));
   textStyle(card,t);card.style.removeProperty('--fs');if(old)card.style.animation='none';const keep=toasts.parentNode===dlg;dlg.replaceChildren(card);if(keep)dlg.append(toasts);card.querySelector('.body').scrollTop=y}
 function near(id,text,extra){const p=T(id),t=blank({text,section:p.section,due:inCal(p)?p.due:null,...extra});
   Object.assign(t,inCal(p)?{x:p.x,y:p.y}:spot(measure(t),{at:{x:p.x,y:p.y+rect(p).h+GAP},section:sec(p.section)||null}));S.tiles.push(t);fresh.add(t.id);return t}
