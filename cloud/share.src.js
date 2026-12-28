@@ -46,13 +46,58 @@ export function start({ onUser, onLists, onListError }) {
     if (u) stopLists = watchLists(u, onLists, onListError);
   });
 }
-export const ready = () => auth.authStateReady();
+export const ready = () => returned.then(() => auth.authStateReady());
+
+// The app on an iPhone's Home Screen can't get an answer back from the Google window. It goes to Google in the same
+// window instead, and Google sends it back here with the login in the address. That address has to be on the list
+// of the project's web client, under Authorized redirect URIs.
+const CLIENT = '71122067311-6v32l2n00tpd8qbb4rpksh25qileommv.apps.googleusercontent.com', TRIP = 'braindump.trip';
+const random = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, '0')).join('');
+let trouble = null;
+export const problem = () => { const e = trouble; trouble = null; return e; };
+function goToGoogle() {
+  const trip = { state: random(), nonce: random(), hash: location.hash, at: Date.now() };
+  localStorage.setItem(TRIP, JSON.stringify(trip));
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
+    client_id: CLIENT, redirect_uri: location.origin + location.pathname, response_type: 'id_token', scope: 'openid email profile',
+    state: trip.state, nonce: trip.nonce, prompt: 'select_account',
+  }));
+  return new Promise(() => {});
+}
+async function comeBack() {
+  const back = new URLSearchParams(location.hash.slice(1)), token = back.get('id_token');
+  if (!back.has('state') || !token && !back.has('error')) return;
+  let trip = null;
+  try { trip = JSON.parse(localStorage.getItem(TRIP)); localStorage.removeItem(TRIP); } catch { /* counts as no trip */ }
+  // The login leaves the address right away. A board link that was open before comes back.
+  const ours = trip && trip.state === back.get('state') && trip.at > Date.now() - 15 * 60e3;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    if (back.get('error') === 'access_denied') return;
+    if (!ours || !token) throw Error('Sign-in did not come back as expected');
+    if (JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).nonce !== trip.nonce) throw Error('Wrong login');
+    await signInWithCredential(auth, GoogleAuthProvider.credential(token));
+    if (trip.hash) location.hash = trip.hash;
+  } catch (e) { console.error(e); trouble = e; }
+}
+const returned = comeBack();
 
 // Call this straight from a click, or Safari blocks the Google window.
 export function signIn() {
+  if (navigator.standalone === true) return goToGoogle();
   const google = new GoogleAuthProvider();
   google.setCustomParameters({ prompt: 'select_account' });
   return signInWithPopup(auth, google);
+}
+
+// Asks the reminder service (../reminders/) for something, with this person's login.
+const SERVICE = EMULATOR ? 'http://127.0.0.1:8090/' : 'https://brain-dump.brain-dumper.workers.dev/';
+export async function remind(what, body = {}) {
+  const token = await auth.currentUser.getIdToken();
+  const r = await within(fetch(SERVICE + what, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(body) }), 15000);
+  const answer = await r.json();
+  if (!r.ok) throw Object.assign(Error(answer.error), { code: answer.error });
+  return answer;
 }
 
 // True once every edit made here has reached the database.
