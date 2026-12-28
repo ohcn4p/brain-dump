@@ -28,10 +28,13 @@
   --lift:0 4px 8px rgba(0,0,0,.4),0 18px 36px rgba(0,0,0,.45);
   --t-s:42%; --t-l:25%; --t-ink:92%; --t-sub:78%; --t-line:40%; --b-s:38%; --b-l:15%; --b-line:32%; --b-sub:78%;
 }}
+@media (prefers-color-scheme:dark){.sw .pc i,.by{color:#10151b!important}.sw .pc i{background:hsl(var(--p),var(--ps),68%)!important}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--board);color:var(--ink);font:15px/1.4 var(--text)}
 body{position:fixed;inset:0}
+/* Focusing something must never scroll the page itself sideways. */
+body{overflow:clip}
 button,input,textarea,select{font:inherit;color:inherit;margin:0}
 button{cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -60,7 +63,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .due::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--glow)}
 #find{display:flex;align-items:center;gap:6px;height:38px;padding:0 9px;border-radius:10px;background:var(--board);width:150px}
 #bar.tight #find{width:110px}
-#bar.snug :is(#dumpBtn,#gridBtn,#bakBtn,#doneBtn,#secBtn) .t{display:none}
+#bar.snug :is(#dumpBtn,#gridBtn,#bakBtn,#upBtn,#doneBtn,#secBtn) .t{display:none}
 @media (max-height:800px){#bar.v .tb{height:33px}#bar.v #grip{height:20px}}@media (max-height:640px){#bar.v .tb{height:26px}}
 #bar.v #find{display:none}#bar.v #findBtn{display:flex!important}
 body.finding #bar.v #find{display:flex;position:absolute;top:30px;left:calc(100% + 8px);width:210px;height:44px;background:var(--panel);box-shadow:var(--lift)}
@@ -83,7 +86,15 @@ body.list #vp,body.dumping #vp{visibility:hidden}
 #links .hit{fill:none;stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
 #links g:hover .l{stroke-dasharray:none}
 #links marker path{fill:var(--accent)}
-.tile,.row{--h:42;background:hsl(var(--h),var(--t-s),var(--t-l));color:hsl(var(--h),60%,var(--t-ink));box-shadow:inset 0 0 0 1px hsl(var(--h),55%,var(--t-line))}
+.tile,.row,.dchip,.sw .tc i{--h:42;--k:1;--kl:0%;background:hsl(var(--h),calc(var(--t-s)*var(--k)),calc(var(--t-l) + var(--kl)));color:hsl(var(--h),calc(60%*var(--k)),var(--t-ink));box-shadow:inset 0 0 0 1px hsl(var(--h),calc(55%*var(--k)),calc(var(--t-line) + var(--kl)))}
+/* A tile on a shared board has an edge and a badge in the color of the person who made it. */
+.made,.by{--pc:hsl(var(--p),var(--ps),var(--pl))}
+@media (prefers-color-scheme:dark){.made,.by{--pc:hsl(var(--p),var(--ps),68%)}.tile .by,.row .by,.by{color:#10151b}}
+.tile.made,.row.made,.dchip.made{box-shadow:inset 4px 0 0 var(--pc),inset 0 0 0 1px hsl(var(--h),calc(55%*var(--k)),calc(var(--t-line) + var(--kl)))}
+.by{display:inline-grid;place-items:center;flex:none;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--pc);color:#fff;font:700 11px/18px var(--text);font-style:normal}
+.tile>.by,.row>.by{position:absolute;left:-7px;top:-7px;box-shadow:0 0 0 2px var(--board)}
+.row{position:relative}
+.dchip .by{min-width:14px;height:14px;padding:0 3px;font-size:9.5px;line-height:14px}.dchip.made{padding-left:8px}
 .tile{position:absolute;left:0;top:0;width:180px;border-radius:9px;padding:10px 36px 10px 12px;--fs:15px;--ff:var(--round);font:600 var(--fs)/calc(var(--fs)*1.334) var(--ff);min-height:40px;cursor:grab;outline-offset:2px}
 .tile .tx{overflow-wrap:anywhere;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
 .tile.first,.row.first{outline:3px solid var(--glow);outline-offset:2px}
@@ -106,7 +117,7 @@ body.list #vp,body.dumping #vp{visibility:hidden}
 .tile>.ck{position:absolute;right:9px;top:10px}
 .dn .ck,.card .ck{color:var(--soft)}.dn .ck.on,.card .ck.on{color:var(--on-accent)}
 .sub .ck{border-radius:6px}
-.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px;margin-right:-26px;font:500 max(12px,calc(var(--fs,15px)*.834))/1.44 var(--text);color:hsl(var(--h),40%,var(--t-sub))}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:3px;margin-right:-26px;font:500 max(12px,calc(var(--fs,15px)*.834))/1.44 var(--text);color:hsl(var(--h),calc(40%*var(--k,1)),var(--t-sub))}
 .meta span{display:inline-flex;align-items:center;gap:3px;min-width:0}
 .meta svg.i{width:13px;height:13px}
 .meta .tag{overflow-wrap:anywhere}
@@ -118,7 +129,7 @@ body.list #vp,body.dumping #vp{visibility:hidden}
 .subs span{min-width:0;overflow-wrap:anywhere}
 .subs .on+span{text-decoration:line-through;opacity:.7}
 .subs .ck{width:1.2em;height:1.2em;margin-top:.08em;border-radius:4px;border-width:1.5px}.subs .ck::after{inset:-4px}.subs .ck svg{width:.8em;height:.8em}
-.subs .ck.on{color:hsl(var(--h),var(--t-s),var(--t-l));background:hsl(var(--h),45%,var(--t-sub));border-color:transparent}
+.subs .ck.on{color:hsl(var(--h),calc(var(--t-s)*var(--k,1)),var(--t-l));background:hsl(var(--h),calc(45%*var(--k,1)),var(--t-sub));border-color:transparent}
 .subs p{margin:0;opacity:.75}
 .far .subs .ck{pointer-events:none}
 .rz{position:absolute;right:0;bottom:0;width:17px;height:17px;z-index:1;cursor:nwse-resize;opacity:0}
@@ -219,17 +230,19 @@ body.dumping #dock{bottom:auto;z-index:18;top:calc(var(--vvh)*.42);max-width:620
 .wds,.days{position:absolute;left:10px;right:10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wds{top:42px;height:26px;align-items:center;color:var(--soft);font-size:12.5px;font-weight:600}.wds span{padding-left:7px}
 .days{top:68px;bottom:10px;border:solid var(--line);border-width:1px 0 0 1px}
-.day{border:solid var(--line);border-width:0 1px 1px 0;padding:0 3px;min-width:0;min-height:0;overflow:hidden;position:relative}
+.day{border:solid var(--line);border-width:0 1px 1px 0;padding:0 3px;min-width:0;min-height:0;position:relative}
 .day.off{background:color-mix(in srgb,var(--ink) 4%,transparent)}.day.off .dn1 span{opacity:.6}
 .day.over{box-shadow:inset 0 0 0 2px var(--accent);background:var(--accent-wash)}
 .dn1{display:flex;justify-content:space-between;align-items:center;height:25px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .dn1 span{min-width:22px;height:21px;line-height:21px;text-align:center;padding:0 4px;border-radius:11px}
 .day.today .dn1 span{background:var(--accent);color:var(--on-accent)}
 .dn1 .add{width:24px;height:22px;display:grid;place-items:center;border-radius:6px;color:var(--soft);opacity:0}.dn1 .add svg{width:15px;height:15px}.day:hover .add,.dn1 .add:focus-visible{opacity:1}.dn1 .add:hover{background:var(--accent-wash);color:var(--ink)}
-.dchip{--h:42;display:flex;align-items:center;gap:5px;height:23px;margin-bottom:2px;padding:0 5px;border-radius:6px;background:hsl(var(--h),var(--t-s),var(--t-l));color:hsl(var(--h),60%,var(--t-ink));box-shadow:inset 0 0 0 1px hsl(var(--h),55%,var(--t-line));font-size:13px;font-weight:600;cursor:grab;position:relative}
+.dchip{display:flex;align-items:center;gap:5px;height:23px;margin-bottom:2px;padding:0 5px;border-radius:6px;font-size:13px;font-weight:600;cursor:grab;position:relative}
+.gap{height:25px}.dchip.bar{width:calc(var(--n)*(100% + 7px) - 7px);z-index:1}.dchip.since{border-radius:0 6px 6px 0}.dchip.goes{border-radius:6px 0 0 6px}.dchip.since.goes{border-radius:0}
+.menu .dates{display:block;padding:4px 10px;font-size:12.5px;color:var(--soft)}.dates .fld{margin-top:3px;color:var(--ink)}
 .dchip .ck{width:13px;height:13px;border-width:1.5px;opacity:.6}.dchip .ck svg{width:9px;height:9px}.dchip .ck::after{inset:-5px -4px}
 .dchip .tx1{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dchip small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:500;color:hsl(var(--h),40%,var(--t-sub))}
+.dchip small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:500;color:hsl(var(--h),calc(40%*var(--k,1)),var(--t-sub))}
 .dchip small.late{display:flex;align-items:center;gap:3px;flex:none}.dchip small.late svg{width:13px;height:13px}.dchip small i{font-style:normal;display:none}
 .dchip{container-type:inline-size}@container (min-width:190px){.dchip small i{display:inline}}
 .dchip.done{background:none;box-shadow:none;color:var(--soft)}.dchip.done .tx1{text-decoration:line-through}
@@ -272,7 +285,7 @@ body.out :is(#bar,#name,#dock,#zoom,#done,#modehint,#vp,#list,#toasts,#dump){dis
 .folk span{flex:1;min-width:0;overflow-wrap:anywhere}.folk small{color:var(--soft);display:block}
 .share .msg{font-weight:600}
 .acct{margin-top:16px!important;overflow-wrap:anywhere}.acct button{text-decoration:underline;text-underline-offset:3px;min-height:32px}
-.meta .who{font-weight:650;border-radius:6px;padding:0 6px 0 4px;margin-left:-2px;background:hsl(var(--h),45%,var(--t-sub));color:hsl(var(--h),var(--t-s),var(--t-l));max-width:100%}
+.meta .who{font-weight:650;border-radius:6px;padding:0 6px 0 4px;margin-left:-2px;background:hsl(var(--h),calc(45%*var(--k,1)),var(--t-sub));color:hsl(var(--h),calc(var(--t-s)*var(--k,1)),var(--t-l));max-width:100%}
 .meta .who i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ping{animation:ready .8s ease 2}
 
@@ -314,6 +327,11 @@ body.out :is(#bar,#name,#dock,#zoom,#done,#modehint,#vp,#list,#toasts,#dump){dis
 .sw.bgs{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center}
 .sw .bg i{width:26px;height:26px;background:hsl(var(--b),calc(var(--bs)*var(--b-s)),calc(var(--b-l) + var(--bl)));border:1px solid hsl(var(--b),calc(var(--bs)*var(--b-s)),calc(var(--b-line) + var(--bl)));border-radius:6px}
 .sw .bg.none i{background:linear-gradient(135deg,transparent 46%,var(--danger) 46% 54%,transparent 54%),var(--sec);border-color:var(--line)}
+.sw .tc i{width:26px;height:26px;border-radius:6px}.sw .tc.none i{background:conic-gradient(hsl(2,60%,62%),hsl(47,70%,62%),hsl(138,50%,55%),hsl(215,60%,62%),hsl(300,50%,62%),hsl(2,60%,62%));box-shadow:none}
+.card .sw{padding:0;justify-items:start;max-width:330px}.card .sw button{width:40px;min-height:40px;display:grid;place-items:center}
+.sw .pc i{display:grid;place-items:center;width:28px;height:28px;background:hsl(var(--p),var(--ps),var(--pl));color:#fff;font:700 11px/1 var(--text)}.sw.pcs{gap:2px}.menu .sw .pc{width:36px}
+.folk .by{flex:none;min-width:24px;height:24px;border-radius:12px;font-size:13px;line-height:24px}
+#hello .btn,.first1 .btn{pointer-events:auto;margin-top:18px;background:var(--panel);box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:8px}
 .sw .on i{outline:2px solid var(--ink);outline-offset:2px}
 
 /* focus view */
@@ -380,7 +398,7 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
   #find{display:none}#findBtn{display:flex}
   body.finding #find{display:flex;flex:1;width:auto;height:40px;background:var(--panel);box-shadow:var(--shadow)}
   body.finding #bar>:not(#find):not(#menuBtn){display:none}
-  #gridBtn,#secBtn,#dumpBtn,#bakBtn{display:none}
+  #gridBtn,#secBtn,#dumpBtn,#bakBtn,#upBtn{display:none}
   #find input{font-size:16px}
   .card{width:100vw;border-radius:20px 20px 0 0;max-height:calc(var(--vvh) - 28px - var(--top))}
   dialog[open]{place-items:end center}
@@ -410,7 +428,7 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
     <div id="tiles"></div>
     <div id="stamps"></div>
   </div>
-  <div id="hello"><h1>What’s on your mind?</h1><p id="helloP"></p></div>
+  <div id="hello"><h1>What’s on your mind?</h1><p id="helloP"></p><button class="btn" id="helloUp"></button></div>
 </div>
 <main id="list" hidden></main>
 <button id="name" title="Your whiteboards" aria-haspopup="menu"></button>
@@ -421,14 +439,15 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
   <button class="tb" id="undoBtn" title="Undo" aria-label="Undo"></button>
   <button class="tb" id="dumpBtn" title="Dump mode: hide everything but the typing box" aria-label="Dump mode"></button>
   <button class="tb" id="linkBtn" title="Connect two tiles, so one waits on the other" aria-label="Connect"></button>
-  <button class="tb" id="textBtn" title="Font and text size" aria-label="Font and text size"></button>
+  <button class="tb" id="textBtn" title="Font and text size" aria-label="Text"></button>
   <button class="tb" id="stampBtn" title="Stamp emojis" aria-label="Stamp emojis"></button>
   <button class="tb" id="gridBtn" title="Grid: tiles snap into line"></button>
   <button class="tb" id="shareBtn" title="Share this whiteboard" aria-label="Share"></button>
   <button class="tb" id="calBtn" title="Calendar: plan tiles by day" aria-label="Calendar"></button>
   <button class="tb" id="secBtn" title="Add a section" aria-label="Add a section"></button>
   <button class="tb" id="doneBtn" aria-expanded="false" title="Show or hide finished tiles"></button>
-  <button class="tb" id="bakBtn" title="Save or load a backup"></button>
+  <button class="tb" id="upBtn" title="Upload a backup file, from any version" aria-label="Upload"></button>
+  <button class="tb" id="bakBtn" title="Save or load a backup" aria-label="Backup"></button>
   <button class="tb" id="menuBtn" title="More" aria-label="More"></button>
   <button class="tb" id="minBtn"></button>
 </div>
@@ -446,8 +465,8 @@ textarea.fld{min-height:96px;resize:vertical;display:block}
 'use strict';
 const KEY='braindump.board', VKEY='braindump.view', BKEY='braindump.lastBackup', NKEY='braindump.nudged', IKEY='braindump.boards', TKEY='braindump.templates', UKEY='braindump.ui';
 // Goes up by 0.0001 with every change. Add a line to NEWS each time.
-const VERSION='1.0005';
-const NEWS=[['1.0005',['A calendar for your whiteboard. Press Calendar to add a month, then drop tiles on its days.','Drag a tile to another day to reschedule it, or off the calendar to clear its date.','Set a date inside any tile, and it shows up on the calendar. A tile in a section stays in its section too.','Unfinished tiles from past days move along to today, with a small note saying where they’re from.']],['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
+const VERSION='1.0006';
+const NEWS=[['1.0006',['Give any tile its own color, calendar entries too. Right-click it and choose Color, or open it. Reset color puts it back to automatic.','On shared whiteboards, new tiles show who made them, with a colored edge and a small badge.','On shared whiteboards, Text sets your own color, font and size. They go on the tiles you create, and everyone sees them.','Calendar entries can have a first and a last day. They stretch across the calendar, and dragging one moves all of its days.','An Upload button brings back whiteboards from a backup file, from any earlier version.','The toolbar no longer slides out of sight after Dump mode.']],['1.0005',['A calendar for your whiteboard. Press Calendar to add a month, then drop tiles on its days.','Drag a tile to another day to reschedule it, or off the calendar to clear its date.','Set a date inside any tile, and it shows up on the calendar. A tile in a section stays in its section too.','Unfinished tiles from past days move along to today, with a small note saying where they’re from.']],['1.0004',['The web version opens with a login page. Sign in with any Google account.','Your whiteboards and templates are saved to your account and follow you to every device. They stay private unless you invite someone.','Whiteboards that were in this browser move into your account the first time you sign in.','Sign out from the ⋯ menu. The next person to use the browser won’t see your whiteboards.']],['1.0003',['Share a whiteboard: invite people by their Google email, and you all see changes as they happen.','Give a task to someone on a shared whiteboard. Search @me to see only yours.','Everything you don’t share stays private in this browser.']],['1.0002',['Stretch a tile taller and its subtasks appear on it, ready to check off.','Pick from 8 fonts and any text size, for selected tiles or the whole whiteboard.','Stamp emojis anywhere, then drag, resize or delete them.','Move a whole section to another whiteboard from its ⋯ menu.']],['1.0001',['Give a section one of 16 background colors from its ⋯ menu.','Section titles are larger.','Stretch a tile to any size by dragging its bottom right corner. Double-click the corner to reset it.','Keep several whiteboards. Click the name at the top left to switch.','Save a whiteboard as a template and start new ones from it.','Delete all clears a whiteboard, and Undo brings it back.','A Connect button: click what comes first, then what waits on it.','Move the toolbar anywhere, snap it to any side, or shrink it.','Dump mode has a starry sky, and asks a gentle question when you pause.']],['1.0',['The first version.']]];
 // The web version needs a login. A downloaded copy, opened as a file, works alone.
 const canShare=/^https?:$/.test(location.protocol);
 if(canShare)document.body.classList.add('gated','out');
@@ -462,7 +481,7 @@ const vp=$('#vp'),world=$('#world'),tilesEl=$('#tiles'),secsEl=$('#secs'),dock=$
 const P={cal:'M4 6h16v14H4zM4 10.500h16M8.500 3.500V8M15.500 3.500V8',left:'M14 7l-5 5 5 5',right:'M10 7l5 5-5 5',people:'M9 5a3 3 0 100 6 3 3 0 000-6zM3 19c0-3 2.500-5 6-5s6 2 6 5M16 5.500a3 3 0 010 5M17.500 14.500c2 .600 3.500 2.200 3.500 4.500',person:'M12 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM5 20c0-3 3-5 7-5s7 2 7 5',text:'M4 7V5h12v2M10 5v14M7 19h6M15 12v-1h6v1M18 11v8M16.500 19h3',stamp:'M12 4a8 8 0 100 16 8 8 0 000-16zM9 10h.01M15 10h.01M8.500 14c1 1.500 2.200 2 3.500 2s2.500-.500 3.500-2',grip:'M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01',chev:'M7 10l5 5 5-5',join:'M4 5h6v5H4zM14 14h6v5h-6zM7 10v4a3 3 0 003 3h4',copy:'M8 8h11v11H8zM5 15V5h10',spark:'M12 4v5M12 15v5M4 12h5M15 12h5',grid:'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',dump:'M12 4v10M8 10l4 4 4-4M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4',move:'M4 12h12M11 7l5 5-5 5M20 5v14',pen:'M5 19l1-4L16 5l3 3L9 18z',check:'M5 12.5l4.5 4.5L19 7.5',sec:'M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M12 8v8M8 12h8',
   find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5',list:'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',board:'M4 5h7v6H4zM14 5h6v9h-6zM4 14h7v5H4z',
   more:'M5 12h.01M12 12h.01M19 12h.01',x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',minus:'M5 12h14',fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
-  clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',note:'M5 6h14M5 11h14M5 16h8',out:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  drop:'M12 4c4 4.500 6 7.500 6 10a6 6 0 01-12 0c0-2.500 2-5.500 6-10z',clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',note:'M5 6h14M5 11h14M5 16h8',out:'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',trash:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
   back:'M9 7L4 12l5 5M4 12h10a6 6 0 016 6',redo:'M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6',up:'M12 16V4M7 9l5-5 5 5M5 20h14',down:'M12 4v12M7 11l5 5 5-5M5 20h14',link:'M4 12h13M12 7l5 5-5 5M20 5v14',open:'M4 5h16v14H4zM4 10h16',tidy:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',help:'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18h.01'};
 function ic(n){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','i');s.setAttribute('aria-hidden','true');
   const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',P[n]);s.append(p);return s}
@@ -497,7 +516,7 @@ function clean(o,loose){
   const tiles=o.tiles.filter(t=>t&&typeof t==='object').map(t=>({id:id(t.id),text:str(t.text,5000),x:num(t.x),y:num(t.y),created:when(t.created)||Date.now(),done:when(t.done),notes:str(t.notes,100000),
     tags:Array.isArray(t.tags)?[...new Set(t.tags.map(g=>str(g,40)).filter(Boolean))]:[],est:Number.isFinite(t.est)&&t.est>0?Math.min(Math.round(t.est),1e5):null,
     subs:Array.isArray(t.subs)?t.subs.filter(b=>b&&typeof b==='object').map(b=>({id:id(b.id),text:str(b.text,2000),created:when(b.created)||Date.now(),done:when(b.done)})):[],
-    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],due:isDay(t.due)?t.due:null,section:loose?str(t.section,60)||null:sid.has(t.section)&&(isDay(t.due)||!calId.has(t.section))?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
+    needs:Array.isArray(t.needs)?t.needs.filter(n=>typeof n==='string'):[],due:isDay(t.due)?t.due:null,end:isDay(t.due)&&isDay(t.end)&&t.end>t.due?t.end:null,section:loose?str(t.section,60)||null:sid.has(t.section)&&(isDay(t.due)||!calId.has(t.section))?t.section:null,who:str(t.who,200).toLowerCase()||null,from:str(t.from,60)||null,font:fontKey(t.font),size:sizeOf(t.size),bg:Object.hasOwn(BACKS,t.bg)?t.bg:null,by:str(t.by,200).toLowerCase()||null,w:Number.isFinite(t.w)?clamp(t.w,100,1600):null,h:Number.isFinite(t.h)?clamp(t.h,40,2000):null}));
   const tid=new Set(tiles.map(t=>t.id));tiles.forEach(t=>t.needs=[...new Set(t.needs)].filter(n=>(loose||tid.has(n))&&n!==t.id));
   const at=new Set([...tid,...sid]),stamps=(Array.isArray(o.stamps)?o.stamps:[]).filter(p=>p&&typeof p==='object'&&str(p.e,40)).map(p=>({id:id(p.id),e:str(p.e,40),x:num(p.x),y:num(p.y),s:clamp(num(p.s,40),12,600),on:loose?str(p.on,60)||null:at.has(p.on)?p.on:null}));
   return{v:1,tiles,sections,stamps,font:fontKey(o.font),size:sizeOf(o.size)}
@@ -524,7 +543,7 @@ function write(){clearTimeout(saveT);saveT=0;if(gone||canShare&&!user)return;con
   if(!good&&!broken)toast('This browser isn’t letting Brain dump save. Download a backup before you close it.','Back up',backup,15000);broken=!good;pushSoon()}
 // Copies a board's contents with new ids, so two boards never share one.
 function reid(d){const m=new Map(),id=o=>{if(!m.has(o))m.set(o,uid());return m.get(o)};const c=JSON.parse(JSON.stringify(d));c.sections.forEach(s=>s.id=id(s.id));c.tiles.forEach(t=>t.id=id(t.id));(c.stamps||=[]).forEach(p=>{p.id=uid();p.on=p.on?id(p.on):null});
-  c.tiles.forEach(t=>{t.who=null;t.section=t.section?id(t.section):null;t.needs=t.needs.map(id);t.from=t.from?id(t.from):null;t.subs.forEach(b=>b.id=uid())});return c}
+  c.tiles.forEach(t=>{t.who=null;if(t.by!==me())t.by=null;t.section=t.section?id(t.section):null;t.needs=t.needs.map(id);t.from=t.from?id(t.from):null;t.subs.forEach(b=>b.id=uid())});return c}
 const soon=()=>{clearTimeout(saveT);saveT=setTimeout(write,300)};
 // Any message on screen offers to undo the previous change, so it goes once something else changes.
 function commit(){toasts.replaceChildren();render();const moved=settle(),j=JSON.stringify(S),changed=j!==last;if(changed){undoS.push(last);if(undoS.length>60)undoS.shift();redoS=[];last=j}write();if(moved||changed)render()}
@@ -582,7 +601,7 @@ function spot(hh,{w=W,at=null,section=null,skip=new Set()}={}){
 function addThought(text,at){text=text.trim();if(!text)return null;
   const s=at&&secAt(at.x,at.y),t=blank({text:text.slice(0,5000),section:s?s.id:null}),hh=measure(t);
   Object.assign(t,spot(hh,{at,section:s||null}));S.tiles.push(t);fresh.add(t.id);if(at)caret={x:t.x,y:t.y+hh+GAP};return t}
-const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],due:null,section:null,who:null,from:null,font:null,size:null,w:null,h:null,...o});
+const blank=o=>({id:uid(),text:'',x:0,y:0,created:Date.now(),done:null,notes:'',tags:[],est:null,subs:[],needs:[],due:null,end:null,section:null,who:null,from:null,font:null,size:null,bg:null,by:me()||null,w:null,h:null,...o});
 const fresh=new Set();
 function measure(t){const e=h('div',{class:'tile',style:'visibility:hidden'});tilesEl.append(e);drawTile(t,e);const hh=e.offsetHeight;e.remove();return hh}
 const lines=s=>s.split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-*•▪◦]|\d+[.)]|\[[ x]?\])\s+/i,'').trim()).filter(Boolean);
@@ -627,7 +646,7 @@ function match(t){if(!filter)return true;const f=filter.toLowerCase();if(f[0]===
 function ckBtn(on,label,fn){return h('button',{class:'ck'+(on?' on':''),type:'button','aria-label':label,title:label,onclick:e=>{e.stopPropagation();fn(e)}},ic('check'))}
 function meta(t){const w=waits(t),m=h('div',{class:'meta'});
   if(w.length)m.append(h('span',{class:'wait',title:'Waiting on: '+w.map(n=>n.text).join(', ')},'Waiting on: '+(w.length>1?plural(w.length,'thing'):short(w[0].text))));
-  if(t.due&&!t.done)m.append(h('span',{class:'onday',title:longDay(t.due)},ic('cal'),whenText(t.due)));
+  if(t.due&&!t.done)m.append(h('span',{class:'onday',title:longDay(t.due)+(t.end?' to '+longDay(t.end):'')},ic('cal'),dateText(t)));
   if(t.who&&shared())m.append(h('span',{class:'who'+(t.who===me()?' me':''),title:'Assigned to '+t.who},ic('person'),h('i',{},called(t.who))));
   if(t.subs.length)m.append(h('span',{class:'ln'},`${t.subs.filter(s=>s.done).length} of ${plural(t.subs.length,'subtask')}`));
   if(t.est)m.append(h('span',{},'About '+dur(t.est)));
@@ -635,18 +654,23 @@ function meta(t){const w=waits(t),m=h('div',{class:'meta'});
   t.tags.forEach(g=>m.append(h('span',{class:'tag'},'#'+g)));
   return m.childNodes.length?m:null}
 const hue=t=>{const s=sec(t.section);return s?s.hue:LOOSE};
+// A tile's own color, or else the one its section gives it: hue, strength and lightness shift.
+const look=t=>{const c=BACKS[t.bg]||[hue(t),1,0];return`--h:${c[0]};--k:${c[1]};--kl:${c[2]}%`};
+const maker=t=>t.by&&shared()?t.by:'';
+function dress(e,t){look(t).split(';').forEach(x=>{const[k,v]=x.split(':');e.style.setProperty(k,v)});const b=maker(t);e.classList.toggle('made',!!b);if(b)ink(e,b);return e}
+const fontOf=t=>t.font||styleOf(maker(t)).font||S.font, sizeFor=t=>t.size||styleOf(maker(t)).size||S.size;
 const fitTile=(t,e)=>{e.style.width=tw(t)+'px';e.style.minHeight=t.h?t.h+'px':'';e.classList.toggle('sized',!!t.h);textStyle(e,t);listSubs(t,e)};
 // A tile stretched taller than its words lists its subtasks, as many as fit.
-function listSubs(t,e){const k=t.h&&t.subs.length?JSON.stringify([t.h,tw(t),t.font||S.font,t.size||S.size,t.text,t.tags,t.subs]):'';if(e._ss===k)return;e._ss=k;let box=e.querySelector('.subs');if(box)box.remove();if(!k||!e.isConnected)return;
+function listSubs(t,e){const k=t.h&&t.subs.length?JSON.stringify([t.h,tw(t),fontOf(t),sizeFor(t),t.text,t.tags,t.subs]):'';if(e._ss===k)return;e._ss=k;let box=e.querySelector('.subs');if(box)box.remove();if(!k||!e.isConnected)return;
   e.style.minHeight='';const room=t.h-e.offsetHeight;if(room>14){box=h('div',{class:'subs'},t.subs.map(b=>h('div',{},ckBtn(!!b.done,b.done?'Mark subtask not done':'Mark subtask done',()=>tickSub(t.id,b.id)),h('span',{},b.text))));e.insertBefore(box,e.querySelector('.hook'));
     let hidden=0;const more=h('p');while(e.offsetHeight>t.h&&hidden<t.subs.length){box.children[t.subs.length-1-hidden].remove();hidden++;more.textContent=`+ ${hidden} more`;box.append(more)}if(hidden===t.subs.length)box.remove()}
   e.style.minHeight=t.h+'px'}
 function tickSub(id,sid){const b=T(id)?.subs.find(q=>q.id===sid);if(!b)return;b.done=b.done?null:Date.now();commit();if(dlg.open)drawFocus();const k=T(id);if(b.done&&!k.done&&k.subs.every(z=>z.done))toast('That was the last subtask.','Finish the whole thing',()=>finish([id]),8000)}
 function showSubs(id){const t=T(id),e=els.get(id);t.h=2000;fitTile(t,e);e.style.minHeight='';t.h=Math.max(40,snapUp(e.offsetHeight));commit()}
-// A tile uses its own font and size when it has them, then the whiteboard's.
-function textStyle(e,t){const f=FONTS[t.font||S.font],z=t.size||S.size;f?e.style.setProperty('--ff',f[1]):e.style.removeProperty('--ff');z?e.style.setProperty('--fs',z+'px'):e.style.removeProperty('--fs');return e}
-function drawTile(t,e){e._ss=null;e.style.setProperty('--h',hue(t));e.replaceChildren(ckBtn(false,'Mark done',()=>finish([t.id])),h('div',{class:'tx'},t.text||'Untitled'),...[meta(t)].filter(Boolean),h('div',{class:'hook',title:'Drag to what comes next'}),h('div',{class:'rz',title:'Drag to resize. Double-click to reset.'}));fitTile(t,e);return e}
-const sig=t=>JSON.stringify([hue(t),t.text,t.subs.map(s=>!!s.done),t.est,!!t.notes.trim(),t.tags,t.due&&whenText(t.due),t.who&&shared()&&called(t.who),waits(t).map(n=>n.text)]);
+// A tile uses its own font and size when it has them, then its maker's on a shared board, then the whiteboard's.
+function textStyle(e,t){const f=FONTS[fontOf(t)],z=sizeFor(t);f?e.style.setProperty('--ff',f[1]):e.style.removeProperty('--ff');z?e.style.setProperty('--fs',z+'px'):e.style.removeProperty('--fs');return e}
+function drawTile(t,e){e._ss=null;dress(e,t);e.replaceChildren(...badge(maker(t)),ckBtn(false,'Mark done',()=>finish([t.id])),h('div',{class:'tx'},t.text||'Untitled'),...[meta(t)].filter(Boolean),h('div',{class:'hook',title:'Drag to what comes next'}),h('div',{class:'rz',title:'Drag to resize. Double-click to reset.'}));fitTile(t,e);return e}
+const sig=t=>JSON.stringify([look(t),mark1(t),t.text,t.subs.map(s=>!!s.done),t.est,!!t.notes.trim(),t.tags,t.due&&dateText(t),t.who&&shared()&&called(t.who),waits(t).map(n=>n.text)]);
 const at=(e,x,y)=>e.style.transform=`translate(${x}px,${y}px)`;
 function render(){
   const bf=FONTS[S.font];bf?document.body.style.setProperty('--bf',bf[1]):document.body.style.removeProperty('--bf');
@@ -684,7 +708,8 @@ function makeSec(id){const e=h('div',{class:'sec','data-sec':id});
   e._name=h('input',{placeholder:'Name this section','aria-label':'Section name',maxlength:200,oninput:()=>{sec(id).name=e._name.value;soon()},onchange:commit,onkeydown:x=>{if(x.key==='Enter'||x.key==='Escape')e._name.blur()}});
   e._sum=h('span',{class:'sum'});e._notes=h('textarea',{placeholder:'Notes for this section','aria-label':'Section notes',oninput:()=>{sec(id).notes=e._notes.value;soon()},onchange:commit});
   e.append(h('header',{},e._name,e._sum,h('button',{class:'more','aria-label':'Section options',title:'Section options',onclick:x=>{const r=x.currentTarget.getBoundingClientRect();secMenu(id,r.left,r.bottom+4)}},ic('more'))),e._notes,h('div',{class:'rs',title:'Drag to resize'}));return e}
-function listRow(t){const st=S.stamps.filter(p=>p.on===t.id).map(p=>p.e).join('');return textStyle(h('div',{class:'row'+(tool&&tool.first===t.id?' first':''),'data-row':t.id,style:'--h:'+hue(t),onclick:()=>tool?pick(t.id):openTile(t.id)},h('button',{class:'b'},t.text,st&&h('span',{class:'st'},' '+st),meta(t)),ckBtn(false,'Mark done',()=>finish([t.id]))),t)}
+function listRow(t){return dress(row1(t),t)}
+function row1(t){const st=S.stamps.filter(p=>p.on===t.id).map(p=>p.e).join('');return textStyle(h('div',{class:'row'+(tool&&tool.first===t.id?' first':''),'data-row':t.id,onclick:()=>tool?pick(t.id):openTile(t.id)},...badge(maker(t)),h('button',{class:'b'},t.text,st&&h('span',{class:'st'},' '+st),meta(t)),ckBtn(false,'Mark done',()=>finish([t.id]))),t)}
 function drawList(){const out=h('div',{class:'in'});let box=out;const f=live().filter(match);
   const grp=(name,ts,s)=>{if(filter&&!ts.length)return;box=tint(h('div',{class:'grp'}),s?s.bg:null);out.append(box);box.append(h('h2',{},name,h('small',{},total(s?s.id:null)),s&&h('button',{class:'icon','aria-label':'Options for '+name,onclick:e=>{const r=e.currentTarget.getBoundingClientRect();secMenu(s.id,r.left,r.bottom+4)}},ic('more'))));
     if(s&&s.showNotes)box.append(h('textarea',{class:'fld','aria-label':'Notes for '+name,placeholder:'Notes for this section',value:s.notes,oninput:e=>{sec(s.id).notes=e.target.value;soon()},onchange:commit}));
@@ -693,7 +718,7 @@ function drawList(){const out=h('div',{class:'in'});let box=out;const f=live().f
   if(loose.length||!S.sections.length&&S.tiles.length)grp('Unsorted',loose);
   S.sections.forEach(s=>s.cal?agenda(s,out,f):grp(s.name||'Unnamed section',f.filter(t=>t.section===s.id).sort((a,b)=>a.y-b.y||a.x-b.x),s));
   box=out;if(filter&&!f.length)box.append(h('p',{class:'empty'},'Nothing matches “'+filter+'”.'));
-  if(!S.sections.length&&!S.tiles.length)box.append(h('div',{style:'text-align:center;padding-top:16vh'},h('h1',{style:'font:700 28px/1.15 var(--round);margin:0 0 10px'},'What’s on your mind?'),h('p',{},$('#helloP').textContent)));
+  if(!S.sections.length&&!S.tiles.length)box.append(h('div',{class:'first1',style:'text-align:center;padding-top:16vh'},h('h1',{style:'font:700 28px/1.15 var(--round);margin:0 0 10px'},'What’s on your mind?'),h('p',{},$('#helloP').textContent),h('button',{class:'btn',onclick:pickFile},ic('up'),'Upload a backup file')));
   const y=listEl.scrollTop;listEl.replaceChildren(box);listEl.scrollTop=y}
 function drawDone(){const ts=S.tiles.filter(t=>t.done).sort((a,b)=>b.done-a.done),sc=h('div',{class:'sc'});let d='';
   if(!ts.length)sc.append(h('p',{class:'empty'},'Things you finish land here, out of the way.'));
@@ -760,7 +785,7 @@ dock.addEventListener('submit',e=>{e.preventDefault();if(gated()){sendLater=true
 // Some keyboards confirm a word with Enter; that must not send the thought.
 dockIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.isComposing||e.keyCode===229))e.preventDefault();else if(e.key==='Escape'){if(document.body.classList.contains('dumping'))dumpMode(false);else dockIn.blur()}});
 dockIn.addEventListener('paste',e=>{const s=e.clipboardData.getData('text');if(lines(s).length>1&&!gated()){e.preventDefault();dockAdd(lines(s))}});
-function dumpMode(on){endDraft(true);shutMenu();setMode(null);showDone(false);document.body.classList.toggle('dumping',on);sky(on);if(on){dumped=0;$('#dump p').textContent='One thought at a time. You’ll sort them later.';drawAsk();dockIn.focus();waitAsk()}else{hideAsk();dockIn.blur();render();if(mode==='board'&&dumped){const t=live()[live().length-1];if(t)reveal(rect(t))}}}
+function dumpMode(on){endDraft(true);shutMenu();setMode(null);showDone(false);document.body.classList.toggle('dumping',on);layoutBar();sky(on);if(on){dumped=0;$('#dump p').textContent='One thought at a time. You’ll sort them later.';drawAsk();dockIn.focus();waitAsk()}else{hideAsk();dockIn.blur();render();if(mode==='board'&&dumped){const t=live()[live().length-1];if(t)reveal(rect(t))}}}
 // A slow night sky. It only runs while dump mode is open, and stays still for people who prefer less motion.
 let skyT=0;
 function sky(on){cancelAnimationFrame(skyT);if(!on)return;const c=$('#dump canvas'),x=c.getContext('2d'),R=Math.random,n=clamp(Math.round(innerWidth*innerHeight/6500),60,220);let w=0,hh=0,t0=0;
@@ -794,7 +819,7 @@ addEventListener('keydown',e=>{const a=document.activeElement,mod=e.ctrlKey||e.m
   if(stampSel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();cutStamp(stampSel);return}
   if(stampSel&&(e.key==='+'||e.key==='=')){growStamp(stampSel,1.2);return}if(stampSel&&e.key==='-'){growStamp(stampSel,1/1.2);return}
   if(sel.size&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();remove([...sel]);return}
-  if(sel.size&&e.key.startsWith('Arrow')){e.preventDefault();const n=grid?G:e.shiftKey?30:6,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];sel.forEach(i=>{const t=T(i);if(inCal(t)){t.due=plusDays(t.due,Math.sign(d[0])+7*Math.sign(d[1]));return}t.x+=d[0];t.y+=d[1];home(t)});commit();return}
+  if(sel.size&&e.key.startsWith('Arrow')){e.preventDefault();const n=grid?G:e.shiftKey?30:6,d={ArrowLeft:[-n,0],ArrowRight:[n,0],ArrowUp:[0,-n],ArrowDown:[0,n]}[e.key];sel.forEach(i=>{const t=T(i);if(inCal(t)){setStart(t,plusDays(t.due,Math.sign(d[0])+7*Math.sign(d[1])));return}t.x+=d[0];t.y+=d[1];home(t)});commit();return}
   if(e.key==='Enter'){e.preventDefault();sel.size===1?openTile([...sel][0]):dockIn.focus();return}
   if((e.key.length===1&&e.key!==' ')||e.key==='Dead'||e.key==='Process'){if(sel.size){sel.clear();render()}dockIn.focus()}});
 
@@ -842,7 +867,7 @@ addEventListener('pointermove',e=>{
 function begin(){
   if(g.kind==='stamp'||g.kind==='ssize'){const p=S.stamps.find(p=>p.id===g.id);g.st={...p,...stampAt(p)};g.keep={...p};stampSel=g.id;drawStamps()}
   if(g.kind==='tile'){if(!sel.has(g.id)){sel.clear()}const ids=sel.size?[...sel]:[g.id];g.ids=ids;const k=new Set(ids);S.tiles=[...S.tiles.filter(t=>!k.has(t.id)),...S.tiles.filter(t=>k.has(t.id))];g.orig=ids.map(i=>({id:i,x:T(i).x,y:T(i).y}));render();ids.forEach(i=>els.get(i).classList.add('drag'))}
-  if(g.kind==='chip'){const t=T(g.id);sel.clear();const e=h('div',{class:'tile drag lift'});tilesEl.append(e);drawTile({...t,w:null,h:null,due:null},e);e.style.zIndex=9000;g.lift=e;const c=chipEl(g.id);c&&c.classList.add('drag')}
+  if(g.kind==='chip'){const t=T(g.id);g.from=dayAt(toWorld(g.sx,g.sy))?.day;sel.clear();const e=h('div',{class:'tile drag lift'});tilesEl.append(e);drawTile({...t,w:null,h:null,due:null,end:null},e);e.style.zIndex=9000;g.lift=e;const c=chipEl(g.id);c&&c.classList.add('drag')}
   if(g.kind==='sec'){const s=sec(g.id);g.orig=[{id:s.id,x:s.x,y:s.y},...S.tiles.filter(t=>t.section===s.id).map(t=>({id:t.id,x:t.x,y:t.y}))]}
   if(g.kind==='tsize'){const t=T(g.id);g.r=rect(t);g.orig=[{id:t.id,x:t.x,y:t.y,w:t.w,h:t.h}];els.get(t.id).classList.add('drag')}
   if(g.kind==='size'){const s=sec(g.id);g.orig=[{id:s.id,x:s.x,y:s.y,w:s.w,h:s.h}]}
@@ -869,7 +894,7 @@ function up(e){const was=pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=n
   if(!q.moved){g=null;const act=()=>tap(q);if(q.touch)pend=act;else if(e.button===0)act();return}
   const b=box(),drop1=toWorld(q.x,q.y),day=dayAt(drop1);g=null;overDay(null);if(q.lift)q.lift.remove();document.querySelectorAll('.drag,.over,.target').forEach(x=>x.classList.remove('drag','over','target'));$('#rubber')&&$('#rubber').remove();vp.classList.remove('pan');
   if(q.kind==='tile'){if(day)putOnDay(q,day);else{q.ids.forEach(i=>home(T(i)));commit()}}
-  else if(q.kind==='chip')moveChip(q.id,day,drop1);
+  else if(q.kind==='chip')moveChip(q.id,day,drop1,q.from);
   else if(q.kind==='sec')commit();
   else if(q.kind==='size'){const s=sec(q.id);secEls.get(q.id)._r=null;if(!s.cal)S.tiles.forEach(t=>{if(t.done)return;if(!t.section||t.section===s.id)home(t)});commit()}
   else if(q.kind==='stamp'){pin(S.stamps.find(p=>p.id===q.id));commit()}
@@ -895,8 +920,8 @@ let gz=1;['gesturestart','gesturechange','gestureend'].forEach(n=>addEventListen
 vp.addEventListener('contextmenu',e=>{if(inField(e.target)&&e.target===document.activeElement)return;e.preventDefault();if(menuEl||e.pointerType==='touch'||pts.size)return;if(tool&&tool.stamp){setMode(null);return}const pe=e.target.closest('.stamp');if(pe){stampMenu(pe.dataset.stamp,e.clientX,e.clientY);return}const t=e.target.closest('.tile,.dchip'),s=e.target.closest('.sec header');context(t&&t.dataset.id,s&&s.parentNode.dataset.sec,e.clientX,e.clientY)});
 function moveMenu(ids,x,y){menu(x,y,[{note:'Move to'},...S.sections.filter(s=>!s.cal).map(s=>({i:'sec',t:s.name||'Unnamed section',f:()=>moveTo(ids,sec(s.id))})),{i:'out',t:'Unsorted',f:()=>moveTo(ids,null)}])}
 function context(id,sid,x,y){if(id){if(mode==='list')sel=new Set([id]);if(!sel.has(id)){sel=new Set([id]);render()}const many=sel.size>1,ids=[...sel];
-    menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu(ids,x,y)},{i:'cal',t:'Set a date…',f:()=>dateMenu(ids,x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
-      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&!inCal(T(id))&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'cal',t:T(id).due?'Change the date…':'Set a date…',f:()=>dateMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&!inCal(T(id))&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
+    menu(x,y,many?[{note:plural(ids.length,'tile')+' selected'},{i:'check',t:'Mark all done',f:()=>finish(ids)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu(ids,x,y)},{i:'cal',t:'Set a date…',f:()=>dateMenu(ids,x,y)},{i:'drop',t:'Color…',f:()=>colorMenu(ids,x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems(ids))},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu(ids,x,y)},{i:'trash',t:'Delete all',bad:1,f:()=>remove(ids)}]:
+      [{i:'open',t:'Open',f:()=>openTile(id)},{i:'check',t:'Mark done',f:()=>finish([id])},mode==='board'&&!inCal(T(id))&&T(id).subs.length&&{i:'list',t:'Show subtasks on the tile',f:()=>showSubs(id)},shared()&&{i:'person',t:'Assign to…',f:()=>giveMenu([id],x,y)},{i:'cal',t:T(id).due?'Change the date…':'Set a date…',f:()=>dateMenu([id],x,y)},{i:'drop',t:'Color…',f:()=>colorMenu([id],x,y)},{i:'text',t:'Font and size…',f:()=>menu(x,y,textItems([id]))},mode==='board'&&!inCal(T(id))&&(T(id).w||T(id).h)&&{i:'fit',t:'Reset size',f:()=>{const t=T(id);t.w=t.h=null;commit()}},mode==='board'&&{i:'link',t:'Needs something first…',f:()=>setMode({link:id},`Pick what has to happen before “${short(T(id).text,24)}”`)},S.sections.length&&{i:'move',t:'Move to…',f:()=>moveMenu([id],x,y)},'-',{i:'trash',t:'Delete',bad:1,f:()=>remove([id])}])}
   else if(sid)secMenu(sid,x,y);
   else{const w=toWorld(x,y);menu(x,y,[{i:'plus',t:'New thought here',f:()=>thoughtAt(w)},{i:'sec',t:'New section here',f:()=>addSection(w.x,w.y,420,300)},{i:'tidy',t:'Tidy loose tiles',f:()=>tidy()}])}}
 
@@ -912,10 +937,18 @@ const monthOf=new Map(); // which month each calendar shows, on this device only
 const longDay=d=>dayOf(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:d.slice(0,4)===today().slice(0,4)?undefined:'numeric'});
 const daysFrom=d=>Math.round((dayOf(d)-dayOf(today()))/864e5);
 function whenText(d){const n=daysFrom(d),s=dayOf(d).toLocaleDateString(undefined,{weekday:n>0&&n<300?'short':undefined,month:'short',day:'numeric',year:Math.abs(n)<300?undefined:'numeric'});return n===0?'Today':n===1?'Tomorrow':n===-1?'From yesterday':n<0?'From '+s:s}
+// A tile can run over several days: due is its first day and end its last, or null for one day.
+const lastDay=t=>t.end||t.due, isLate=t=>!!t.due&&!t.done&&lastDay(t)<today(), apart=(a,b)=>Math.round((dayOf(b)-dayOf(a))/864e5);
+const dayNo=d=>dayOf(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:Math.abs(daysFrom(d))<300?undefined:'numeric'});
+const dateText=t=>isLate(t)||!t.end?whenText(lastDay(t)):dayNo(t.due)+' to '+dayNo(t.end);
+// Moves a tile to another first day. One that runs over several days keeps its length.
+function setStart(t,d){if(t.end)t.end=d?plusDays(d,apart(t.due,t.end)):null;t.due=d}
 const week1=(()=>{try{const l=new Intl.Locale(navigator.language),w=l.getWeekInfo?l.getWeekInfo():l.weekInfo;return(w?.firstDay??7)%7}catch(e){return 0}})();
 // Every dated tile by the day it shows on. Unfinished ones from past days come along to today.
-function byDay(){const m=new Map(),now=today(),day=d=>m.get(d)||(m.set(d,[]),m.get(d));
-  S.tiles.filter(t=>t.due).sort((a,b)=>!!a.done-!!b.done||(a.due<now&&b.due<now?a.due.localeCompare(b.due):(a.due<now)-(b.due<now))||a.created-b.created).forEach(t=>day(!t.done&&t.due<now?now:t.due).push(t));return m}
+// Tiles that run over several days are on each of them. from and to limit which days are filled in.
+function byDay(from='1000-01-01',to='2999-12-31'){const m=new Map(),now=today(),put=(d,t)=>{if(d>=from&&d<=to)m.has(d)?m.get(d).push(t):m.set(d,[t])};
+  S.tiles.filter(t=>t.due).sort((a,b)=>{const x=isLate(a),y=isLate(b);return!!a.done-!!b.done||y-x||(x?lastDay(a).localeCompare(lastDay(b)):0)||a.created-b.created}).forEach(t=>{if(isLate(t))return put(now,t);if(!t.end)return put(t.due,t);
+    for(let d=t.due<from?from:t.due,e=t.end>to?to:t.end;d<=e;d=plusDays(d,1))put(d,t)});return m}
 // The days a calendar shows, in whole weeks, and where they sit on the board.
 function calDays(s){const m=monthOf.get(s.id)||today().slice(0,7),a=dayOf(m+'-01'),lead=(a.getDay()-week1+7)%7,len=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),rows=Math.ceil((lead+len)/7),first=plusDays(m+'-01',-lead);
   return{m,rows,cw:(s.w-2*CALPAD)/7,ch:(s.h-CALTOP-CALPAD)/rows,days:Array.from({length:rows*7},(_,i)=>plusDays(first,i))}}
@@ -927,26 +960,42 @@ function makeCal(id){const e=h('div',{class:'sec cal','data-sec':id}),go=n=>{con
   e._month=h('b',{'aria-live':'polite'});e._now=h('button',{class:'now',onclick:()=>{monthOf.delete(id);render()}},'Today');
   e._grid=h('div',{class:'days'});e.append(h('header',{},e._month,e._now,b('left','Previous month',()=>go(-1)),b('right','Next month',()=>go(1)),b('more','Calendar options',x=>{const r=x.currentTarget.getBoundingClientRect();secMenu(id,r.left,r.bottom+4)})),
     h('div',{class:'wds','aria-hidden':'true'},Array.from({length:7},(_,i)=>h('span',{},new Date(2023,0,1+(week1+i)%7).toLocaleDateString(undefined,{weekday:'short'})))),e._grid,h('div',{class:'rs',title:'Drag to resize'}));return e}
-function drawCal(s,e){const c=calDays(s),now=today(),map=byDay(),room=Math.max(1,Math.floor((c.ch-27)/25)),st=id=>S.stamps.filter(p=>p.on===id).map(p=>p.e).join('');
-  const key=JSON.stringify([c.m,now,s.w,s.h,c.days.map(d=>(map.get(d)||[]).map(t=>[t.id,t.text,!!t.done,t.due,hue(t),t.who&&shared()&&called(t.who),match(t),sel.has(t.id),!!tool&&tool.first===t.id,inCal(t)&&st(t.id),waits(t).length]))]);if(e._key===key)return;e._key=key;
+function drawCal(s,e){const c=calDays(s),now=today(),map=byDay(c.days[0],c.days[c.days.length-1]),room=Math.max(1,Math.floor((c.ch-27)/25)),st=id=>S.stamps.filter(p=>p.on===id).map(p=>p.e).join('');
+  const key=JSON.stringify([c.m,now,s.w,s.h,c.days.map(d=>(map.get(d)||[]).map(t=>[t.id,t.text,!!t.done,t.due,t.end,look(t),mark1(t),t.who&&shared()&&called(t.who),match(t),sel.has(t.id),!!tool&&tool.first===t.id,inCal(t)&&st(t.id),waits(t).length]))]);if(e._key===key)return;e._key=key;
   e._month.textContent=dayOf(c.m+'-01').toLocaleDateString(undefined,{month:'long',year:'numeric'});e._now.hidden=c.m===now.slice(0,7);e._grid.style.gridTemplateRows=`repeat(${c.rows},1fr)`;
-  e._grid.replaceChildren(...c.days.map(d=>{const l=map.get(d)||[],n=l.length>room?room-1:l.length;return h('div',{class:'day'+(d.slice(0,7)!==c.m?' off':'')+(d===now?' today':''),'data-day':d},
-    h('div',{class:'dn1'},h('span',{},String(+d.slice(8))),h('button',{class:'add','aria-label':`${longDay(d)}, ${plural(l.length,'tile')}. Open`,title:'See or add to this day',onclick:()=>dayView(d,s.id)},ic('plus'))),
-    l.slice(0,n).map(t=>chip1(t,now,st)),l.length>n&&h('button',{class:'rest',onclick:()=>dayView(d,s.id)},(n?'+':'')+(n?`${l.length-n} more`:plural(l.length,'tile'))))}))}
-function chip1(t,now,st){const late=!t.done&&t.due<now;return h('div',{class:'dchip'+(t.done?' done':'')+(sel.has(t.id)?' sel':'')+(tool&&tool.first===t.id?' first':'')+(match(t)?'':' dim'),'data-id':t.id,style:'--h:'+hue(t),title:t.text+(late?' ('+whenText(t.due).toLowerCase()+')':'')},
-  ckBtn(!!t.done,t.done?'Put back':'Mark done',()=>t.done?restore(t.id):finish([t.id])),h('span',{class:'tx1'},t.text||'Untitled',inCal(t)&&st(t.id)?' '+st(t.id):''),late?h('small',{class:'late'},ic('back'),h('i',{},whenText(t.due))):t.who&&shared()?h('small',{},called(t.who)):null)}
+  const cells=[];for(let w=0;w<c.days.length;w+=7)cells.push(...drawWeek(c.days.slice(w,w+7),c,s,map,room,now,st));e._grid.replaceChildren(...cells)}
+// One week. A tile over several days is a single bar that keeps the same height in the row on all of them, so each day is a stack of slots.
+function drawWeek(days,c,s,map,room,now,st){const slots=days.map(()=>[]),lists=days.map(d=>map.get(d)||[]),bars=[];
+  [...new Set(lists.flat())].filter(t=>t.end&&!isLate(t)).sort((a,b)=>a.due.localeCompare(b.due)||b.end.localeCompare(a.end)||a.created-b.created).forEach(t=>{const a=days.findIndex(d=>d>=t.due),n=days.filter(d=>d>=t.due&&d<=t.end).length;let k=0;while(slots.slice(a,a+n).some(x=>x[k]))k++;
+    const b={t,a,n,k};for(let i=a;i<a+n;i++)slots[i][k]=b;bars.push(b)});
+  lists.forEach((l,i)=>l.filter(t=>!t.end||isLate(t)).forEach(t=>{let k=0;while(slots[i][k])k++;slots[i][k]={t,a:i,n:1,k}}));
+  // When a day is too full, its last line says how many more there are. A bar shows only if it fits on every one of its days.
+  const fits=slots.map(x=>x.length>room?room-1:x.length);bars.forEach(b=>b.out=fits.slice(b.a,b.a+b.n).some(v=>b.k>=v));
+  return days.map((d,i)=>{const l=lists[i],show=slots[i].map((b,k)=>b&&!b.out&&k<fits[i]?b:null);while(show.length&&!show[show.length-1])show.pop();const seen=show.filter(Boolean).length,more=l.length-seen;
+    if(more)while(show.length<Math.min(slots[i].length,room)-1)show.push(null);
+    return h('div',{class:'day'+(d.slice(0,7)!==c.m?' off':'')+(d===now?' today':''),'data-day':d},
+      h('div',{class:'dn1'},h('span',{},String(+d.slice(8))),h('button',{class:'add','aria-label':`${longDay(d)}, ${plural(l.length,'tile')}. Open`,title:'See or add to this day',onclick:()=>dayView(d,s.id)},ic('plus'))),
+      Array.from(show,b=>!b||b.a!==i?h('div',{class:'gap'}):b.n>1||b.t.end&&!isLate(b.t)?bar1(b,days,now,st):chip1(b.t,now,st)),more>0&&h('button',{class:'rest',onclick:()=>dayView(d,s.id)},seen?`+${more} more`:plural(more,'tile')))})}
+function bar1(b,days,now,st){const e=chip1(b.t,now,st);e.classList.add('bar');e.style.setProperty('--n',b.n);e.classList.toggle('since',b.t.due<days[0]);e.classList.toggle('goes',b.t.end>days[6]);return e}
+function chip1(t,now,st){return dress(chip2(t,now,st),t)}
+function chip2(t,now,st){const late=isLate(t);return h('div',{class:'dchip'+(t.done?' done':'')+(sel.has(t.id)?' sel':'')+(tool&&tool.first===t.id?' first':'')+(match(t)?'':' dim'),'data-id':t.id,title:t.text+(late?' ('+whenText(lastDay(t)).toLowerCase()+')':t.end?` (${dateText(t)})`:'')},
+  ckBtn(!!t.done,t.done?'Put back':'Mark done',()=>t.done?restore(t.id):finish([t.id])),h('span',{class:'tx1'},t.text||'Untitled',inCal(t)&&st(t.id)?' '+st(t.id):''),late?h('small',{class:'late'},ic('back'),h('i',{},whenText(lastDay(t)))):t.who&&shared()?h('small',{},called(t.who)):null,...badge(maker(t)))}
 
 // Where a tile goes when it leaves the calendar without being dropped anywhere: beside it.
 const offCal=t=>{const s=sec(t.section),i=S.tiles.filter(q=>q.section===s.id).indexOf(t);return{section:null,x:snapUp(s.x+s.w+G),y:snapUp(s.y+i*60)}};
 const calendar=()=>S.sections.find(s=>s.cal), intoCal=(t,s=calendar())=>Object.assign(t,{section:s.id,x:s.x+CALPAD,y:s.y+CALTOP});
 // A loose tile with a date lives on the calendar. One in a section stays there and shows on its day as well.
-function setDue(ids,d){ids.forEach(i=>{const t=T(i);if(!t)return;const was=inCal(t)&&sec(t.section);t.due=d;if(d&&!t.section&&calendar())intoCal(t);else if(was&&!d){t.section=null;Object.assign(t,spot(measure(t),{w:tw(t),at:{x:was.x+was.w+G,y:was.y}}))}});commit();if(dlg.open)drawFocus()}
+function setDue(ids,d,end){ids.forEach(i=>{const t=T(i);if(!t)return;const was=inCal(t)&&sec(t.section);setStart(t,d);if(d&&end!==undefined)t.end=end>d?end:null;if(d&&!t.section&&calendar())intoCal(t);else if(was&&!d){t.section=null;Object.assign(t,spot(measure(t),{w:tw(t),at:{x:was.x+was.w+G,y:was.y}}))}});commit();if(dlg.open)drawFocus()}
+const EARLY='The last day can’t be before the first day.';
 // A loose tile moves onto the calendar. One from a section keeps its place there and shows up on the day as well.
-function putOnDay(q,o){const kept=[];q.ids.forEach(i=>{const t=T(i),a=q.orig.find(z=>z.id===i);if(!o.day||t.section){t.x=a.x;t.y=a.y}if(!o.day)return;t.due=o.day;if(t.section)kept.push(t);else intoCal(t,o.cal)});commit();
+function putOnDay(q,o){const kept=[];q.ids.forEach(i=>{const t=T(i),a=q.orig.find(z=>z.id===i);if(!o.day||t.section){t.x=a.x;t.y=a.y}if(!o.day)return;setStart(t,o.day);if(t.section)kept.push(t);else intoCal(t,o.cal)});commit();
   if(kept.length&&o.day)toast(`Set for ${longDay(o.day)}. It stays in “${short(sec(kept[0].section).name||'its section',24)}” too.`,'Undo',undo)}
-function moveChip(id,o,p){const t=T(id);if(!t)return render();if(o){if(o.day){t.due=o.day}commit();return}const mine=inCal(t);t.due=null;if(mine){t.section=null;t.x=snap(p.x-24);t.y=snap(p.y-20);home(t)}commit();toast('Date cleared','Undo',undo)}
-function dateMenu(ids,x,y){const go=d=>()=>setDue(ids,d),t0=today(),i=h('input',{class:'fld',type:'date','aria-label':'Pick a date',value:ids.length===1&&T(ids[0]).due||'',style:'margin:4px 6px;width:calc(100% - 12px)',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}),ok=()=>{if(isDay(i.value)){shutMenu();setDue(ids,i.value)}};
-  menu(x,y,[{i:'cal',t:'Today',f:go(t0)},{i:'cal',t:'Tomorrow',f:go(plusDays(t0,1))},{i:'cal',t:'In a week',f:go(plusDays(t0,7))},{note:'Or pick a day'},{el:i},{el:h('button',{onclick:ok},ic('check'),'Use this day')},ids.some(i=>T(i).due)&&'-',ids.some(i=>T(i).due)&&{i:'x',t:'No date',f:go(null)}])}
+// from is the day it was picked up on, so a tile over several days moves by as many days as it was dragged.
+function moveChip(id,o,p,from){const t=T(id);if(!t)return render();if(o){if(o.day)setStart(t,t.end&&!isLate(t)&&from?plusDays(t.due,apart(from,o.day)):o.day);commit();return}const mine=inCal(t);setStart(t,null);if(mine){t.section=null;t.x=snap(p.x-24);t.y=snap(p.y-20);home(t)}commit();toast('Date cleared','Undo',undo)}
+function dateMenu(ids,x,y){const go=d=>()=>setDue(ids,d),t0=today(),one=ids.length===1&&T(ids[0]),pick=v=>h('input',{class:'fld',type:'date',value:v||'',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}),i=pick(one&&one.due),j=pick(one&&one.end),
+  ok=()=>{if(!isDay(i.value))return i.focus();if(isDay(j.value)&&j.value<i.value)return toast(EARLY);shutMenu();setDue(ids,i.value,isDay(j.value)?j.value:null)};let was=i.value;
+  i.addEventListener('change',()=>{if(isDay(i.value)&&isDay(was)&&isDay(j.value))j.value=plusDays(i.value,apart(was,j.value));if(isDay(i.value))was=i.value});
+  menu(x,y,[{i:'cal',t:'Today',f:go(t0)},{i:'cal',t:'Tomorrow',f:go(plusDays(t0,1))},{i:'cal',t:'In a week',f:go(plusDays(t0,7))},'-',{el:h('label',{class:'dates'},'First day',i)},{el:h('label',{class:'dates'},'Last day (optional)',j)},{el:h('button',{onclick:ok},ic('check'),'Use these dates')},ids.some(i=>T(i).due)&&'-',ids.some(i=>T(i).due)&&{i:'x',t:'No date',f:go(null)}])}
 // One whiteboard needs one calendar, so the button goes to it once it exists.
 function openCal(){endDraft(true);let s=calendar();const isNew=!s;if(isNew){const all=[...placed().map(rect),...S.sections],a=seen(),used=S.sections.map(s=>s.hue);s={id:uid(),name:'Calendar',x:snapUp(all.length?Math.max(...all.map(o=>o.x+o.w))+G:a.x0),y:snapUp(all.length?Math.min(...all.map(o=>o.y)):a.y0),w:840,h:700,hue:HUES.find(c=>!used.includes(c)&&c!==330)??178,bg:null,notes:'',showNotes:false,cal:true};S.sections.push(s);S.tiles.forEach(t=>{if(t.due&&!t.section)intoCal(t,s)});commit()}
   if(mode==='list'){const e=listEl.querySelector(`[data-cal="${s.id}"]`);e&&e.scrollIntoView({block:'start'});listEl.scrollBy(0,-70)}else{const n=inset(),aw=innerWidth-n.l-n.r,ah=innerHeight-n.t-n.b;V.z=clamp(Math.min(aw/s.w,ah/s.h,1),coarse.matches?.5:.2,1);V.x=n.l+Math.max(0,(aw-s.w*V.z)/2)-s.x*V.z;V.y=n.t+Math.max(0,(ah-s.h*V.z)/2)-s.y*V.z;applyView();
@@ -955,13 +1004,13 @@ function openCal(){endDraft(true);let s=calendar();const isNew=!s;if(isNew){cons
   if(isNew)toast(mode==='list'?'Calendar added. Open a tile to give it a date.':'Calendar added. Drop a tile on a day to plan it.','Undo',undo,8000)}
 let dayBox=null;
 function dayView(d,calId){const list=h('div'),i=h('input',{class:'fld',id:'dayIn','aria-label':'Add a thought for this day',placeholder:'Add something for this day',autocomplete:'off',enterkeyhint:'enter'}),name=h('b');
-  const draw=()=>{const l=byDay().get(d)||[],now=today();name.textContent=longDay(d)+(d===now?' (today)':'');list.replaceChildren(...l.map(t=>h('div',{class:'dn'},ckBtn(!!t.done,t.done?'Put back: '+short(t.text):'Mark done: '+short(t.text),()=>t.done?restore(t.id):finish([t.id])),h('button',{class:'b'+(t.done?' gone1':''),onclick:()=>{ask.close();openTile(t.id)}},t.text,h('small',{},[!t.done&&t.due<now&&whenText(t.due),!inCal(t)&&(sec(t.section)?.name||(t.section?'':'Unsorted')),t.est&&'About '+dur(t.est),t.who&&shared()&&called(t.who)].filter(Boolean).join(' · '))))));if(!l.length)list.append(h('p',{class:'empty'},'Nothing planned.'))};
+  const draw=()=>{const l=byDay(d,d).get(d)||[],now=today();name.textContent=longDay(d)+(d===now?' (today)':'');list.replaceChildren(...l.map(t=>h('div',{class:'dn'},ckBtn(!!t.done,t.done?'Put back: '+short(t.text):'Mark done: '+short(t.text),()=>t.done?restore(t.id):finish([t.id])),h('button',{class:'b'+(t.done?' gone1':''),onclick:()=>{ask.close();openTile(t.id)}},t.text,h('small',{},[(isLate(t)||t.end)&&dateText(t),!inCal(t)&&(sec(t.section)?.name||(t.section?'':'Unsorted')),t.est&&'About '+dur(t.est),t.who&&shared()&&called(t.who)].filter(Boolean).join(' · '))))));if(!l.length)list.append(h('p',{class:'empty'},'Nothing planned.'))};
   const add=()=>{const v=i.value.trim();if(!v)return;i.value='';const s=sec(calId),t=blank({text:v.slice(0,5000),due:d});if(s)intoCal(t,s);else Object.assign(t,spot(measure(t)));S.tiles.push(t);commit();list.lastChild.scrollIntoView({block:'nearest'})};
   i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();add()}});const go=n=>()=>{d=plusDays(d,n);draw()};
   dayBox=h('div',{class:'dayview'},h('div',{class:'daynav'},h('button',{class:'icon','aria-label':'Previous day',onclick:go(-1)},ic('left')),name,h('button',{class:'icon','aria-label':'Next day',onclick:go(1)},ic('right'))),list,h('div',{class:'invite'},i,h('button',{class:'btn pri',onclick:()=>{add();i.focus()}},'Add')));dayBox._draw=draw;draw();
   say('Day plan',[dayBox],'Close');if(!coarse.matches)i.focus()}
-// On a phone the calendar is a list of days, starting with today.
-function agenda(s,out,f){const now=today(),ok=new Set(f.map(t=>t.id)),m=[...byDay()].map(([d,l])=>[d,l.filter(t=>ok.has(t.id))]).filter(([d,l])=>l.length&&d>=now).sort((a,b)=>a[0]<b[0]?-1:1);if(filter&&!m.length)return;
+// On a phone the calendar is a list of days, starting with today. A tile over several days is listed once, on its first day or today.
+function agenda(s,out,f){const now=today(),ok=new Set(f.map(t=>t.id)),m=[...byDay(now)].map(([d,l])=>[d,l.filter(t=>ok.has(t.id)&&(d===now||isLate(t)||d===t.due))]).filter(([d,l])=>l.length).sort((a,b)=>a[0]<b[0]?-1:1);if(filter&&!m.length)return;
   const box=tint(h('div',{class:'grp','data-cal':s.id}),s.bg);out.append(box);box.append(h('h2',{},'Calendar',h('small'),h('button',{class:'icon','aria-label':'Plan a day',title:'Plan a day',onclick:()=>dayView(now,s.id)},ic('plus')),h('button',{class:'icon','aria-label':'Options for the calendar',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();secMenu(s.id,r.left,r.bottom+4)}},ic('more'))));
   if(!m.length)box.append(h('p',{},'Nothing planned yet. Open a tile to give it a date, or press + to plan a day.'));m.forEach(([d,l])=>{const n=daysFrom(d);box.append(h('h3',{},h('button',{onclick:()=>dayView(d,s.id)},(n<2?(n?'Tomorrow, ':'Today, '):'')+longDay(d))),...l.map(listRow))})}
 // Past midnight, today moves on.
@@ -994,13 +1043,16 @@ vp.addEventListener('pointermove',e=>{if(!(tool&&tool.stamp)||e.pointerType==='t
 vp.addEventListener('pointerleave',()=>{const g=$('#ghost');g&&g.remove()});
 
 /* ---------- font and text size ---------- */
-function textItems(ids){ids=ids.filter(T);const all=!ids.length,box=h('div',{class:'panel'}),get=k=>{if(all)return S[k];const v=new Set(ids.map(i=>T(i)[k]||S[k]));return v.size===1?[...v][0]:undefined};
-  // Setting the whole whiteboard also clears that setting on single tiles, so everything really changes.
-  const put=(k,v)=>{if(all){S[k]=v;S.tiles.forEach(t=>t[k]=null)}else ids.forEach(i=>{const t=T(i);if(t)t[k]=v===null?null:v});commit();draw()};
+// The font and size picker. get and put read and set 'font' and 'size'; get gives undefined when tiles differ.
+function textBox(get,put){const box=h('div',{class:'panel'}),set=(k,v)=>{put(k,v);draw()};
   const draw=()=>{const f=get('font'),z=get('size'),now=z===undefined?null:z||15,up=SIZES.find(x=>x>(now||15)),down=[...SIZES].reverse().find(x=>x<(now||15));
-    box.replaceChildren(h('div',{class:'fonts'},Object.entries(FONTS).map(([k,v])=>h('button',{class:f!==undefined&&(f||'standard')===k?'on':'','aria-pressed':String(f!==undefined&&(f||'standard')===k),style:'font-family:'+v[1],onclick:()=>put('font',k)},v[0]))),
-      h('div',{class:'size'},h('b',{},'Size'),h('button',{'aria-label':'Smaller text',disabled:!down,onclick:()=>put('size',down)},ic('minus')),h('output',{'aria-live':'polite'},now||'Mixed'),h('button',{'aria-label':'Larger text',disabled:!up,onclick:()=>put('size',up)},ic('plus')),h('button',{onclick:()=>put('size',null)},'Reset')))};draw();
-  return[{note:all?'Text on the whole whiteboard':ids.length===1?`Text on “${short(T(ids[0]).text,26)}”`:`Text on ${ids.length} selected tiles`},{el:box}]}
+    box.replaceChildren(h('div',{class:'fonts'},Object.entries(FONTS).map(([k,v])=>h('button',{class:f!==undefined&&(f||'standard')===k?'on':'','aria-pressed':String(f!==undefined&&(f||'standard')===k),style:'font-family:'+v[1],onclick:()=>set('font',k)},v[0]))),
+      h('div',{class:'size'},h('b',{},'Size'),h('button',{'aria-label':'Smaller text',disabled:!down,onclick:()=>set('size',down)},ic('minus')),h('output',{'aria-live':'polite'},now||'Mixed'),h('button',{'aria-label':'Larger text',disabled:!up,onclick:()=>set('size',up)},ic('plus')),h('button',{onclick:()=>set('size',null)},'Reset')))};draw();return box}
+function textItems(ids,whole){ids=ids.filter(T);const all=!ids.length;if(all&&shared()&&!whole)return myItems();
+  const get=k=>{if(all)return S[k];const v=new Set(ids.map(i=>(k==='font'?fontOf:sizeFor)(T(i))));return v.size===1?[...v][0]:undefined};
+  // Setting the whole whiteboard also clears that setting on single tiles, so everything really changes. On a shared one, people's own choices stay.
+  const put=(k,v)=>{if(all){S[k]=v;if(!shared())S.tiles.forEach(t=>t[k]=null)}else ids.forEach(i=>{const t=T(i);if(t)t[k]=v});commit()};
+  return[{note:all?shared()?'Section titles, and tiles by anyone who hasn’t picked their own font or size':'Text on the whole whiteboard':ids.length===1?`Text on “${short(T(ids[0]).text,26)}”`:`Text on ${ids.length} selected tiles`},{el:textBox(get,put)}]}
 $('#textBtn').append(ic('text'),h('span',{class:'t'},'Text'));
 $('#textBtn').addEventListener('click',e=>drop(e.currentTarget,textItems([...sel])));
 
@@ -1014,7 +1066,8 @@ function moveSection(id,to){commit();const s=sec(id),d=readBoard(to),name=boards
   const ts=S.tiles.filter(t=>t.section===id),k=new Set(ts.map(t=>t.id)),cut=S.tiles.reduce((a,t)=>a+t.needs.filter(n=>k.has(t.id)!==k.has(n)&&!t.done&&!T(n)?.done).length,0);
   const all=[...d.sections,...d.tiles.filter(t=>!t.done).map(t=>({x:t.x,y:t.y,w:tw(t)}))],nx=all.length?snapUp(Math.max(...all.map(o=>o.x+o.w))+G):40,ny=all.length?snapUp(Math.min(...(d.sections.length?d.sections:all).map(o=>o.y))):100,dx=nx-s.x,dy=ny-s.y;
   // Tiles keep the look they have here, even if the other whiteboard uses another font or size.
-  const part=reid({sections:[{...s,x:nx,y:ny}],tiles:ts.map(t=>{const f=t.font||S.font,z=t.size||S.size;return{...t,x:t.x+dx,y:t.y+dy,needs:t.needs.filter(n=>k.has(n)),from:k.has(t.from)?t.from:null,font:f===d.font?null:f||(d.font?'standard':null),size:z===d.size?null:z||(d.size?15:null)}}),stamps:S.stamps.filter(p=>p.on===id||k.has(p.on))});
+  const far=boards().list.find(b=>b.id===to)?.shared,mine=k=>t=>far&&t.by===me()&&(myStyle()||{})[k]||d[k],df=mine('font'),dz=mine('size');
+  const part=reid({sections:[{...s,x:nx,y:ny}],tiles:ts.map(t=>{const f=fontOf(t),z=sizeFor(t);return{...t,x:t.x+dx,y:t.y+dy,needs:t.needs.filter(n=>k.has(n)),from:k.has(t.from)?t.from:null,font:f===df(t)?null:f||(df(t)?'standard':null),size:z===dz(t)?null:z||(dz(t)?15:null)}}),stamps:S.stamps.filter(p=>p.on===id||k.has(p.on))});
   const x={to,part,back:false};if(!passSection(x)){passSection({...x,back:true});return toast('This browser wouldn’t save the move, so the section is still here')}
   S.sections=S.sections.filter(o=>o.id!==id);S.tiles=S.tiles.filter(t=>!k.has(t.id));S.tiles.forEach(t=>{t.needs=t.needs.filter(n=>!k.has(n));if(k.has(t.from))t.from=null});S.stamps=S.stamps.filter(p=>p.on!==id&&!k.has(p.on));sel.clear();commit();undoS[undoS.length-1]={j:undoS[undoS.length-1],x:{...x,back:true}};
   toast(`Moved “${short(s.name||'Unnamed section',24)}” to “${short(name,24)}”.${cut?` ${plural(cut,'connection')} to tiles that stayed ${cut===1?'was':'were'} removed.`:''}`,'Undo',undo,12000)}
@@ -1028,15 +1081,20 @@ function menu(x,y,items){shutMenu();menuFrom=document.activeElement;menuEl=h('di
   document.body.append(menuEl);const r=menuEl.getBoundingClientRect();menuEl.style.left=clamp(x,8,innerWidth-r.width-8)+'px';menuEl.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';if(!coarse.matches){const b=menuEl.querySelector('button.on')||menuEl.querySelector('button');b&&b.focus({preventScroll:true})}}
 addEventListener('pointerdown',e=>{if(menuEl&&!menuEl.contains(e.target)){const same=e.target.closest('#menuBtn,#bakBtn,#name,#grip,#textBtn,#stampBtn');skipMenu=same&&menuOwner===same.id;shutMenu()}},true);
 let skipMenu=false, menuOwner='';
+// Colors for single tiles: the same ones sections have. The first choice is automatic.
+function tileSw(ids,done){const now=new Set(ids.map(i=>T(i)?.bg||null));return h('div',{class:'sw bgs'},[null,...Object.keys(BACKS)].map(c=>{const on=now.size===1&&now.has(c),n=c?c[0].toUpperCase()+c.slice(1):'Automatic',b=h('button',{class:'tc'+(on?' on':'')+(c?'':' none'),title:n,'aria-label':'Color: '+n,'aria-pressed':String(on),onclick:()=>{done&&done();paint(ids,c)}},h('i'));if(c){const v=BACKS[c];b.firstChild.style.cssText=`--h:${v[0]};--k:${v[1]};--kl:${v[2]}%`}return b}))}
+function paint(ids,c){ids.forEach(i=>{const t=T(i);if(t)t.bg=c});commit();if(dlg.open)drawFocus()}
+function colorMenu(ids,x,y){ids=ids.filter(T);menu(x,y,[{note:ids.length===1?`Color of “${short(T(ids[0]).text,26)}”`:`Color of ${ids.length} tiles`},{el:tileSw(ids,shutMenu)},ids.some(i=>T(i).bg)&&{i:'back',t:'Reset color',f:()=>paint(ids,null)}])}
 function secMenu(id,x,y){const s=sec(id);menu(x,y,[{note:'Background'},{el:h('div',{class:'sw bgs'},[null,...Object.keys(BACKS)].map(c=>{const on=(s.bg||null)===c,n=c?c[0].toUpperCase()+c.slice(1):'None',b=h('button',{class:'bg'+(on?' on':'')+(c?'':' none'),title:n,'aria-label':'Background: '+n,'aria-pressed':String(on),onclick:()=>{shutMenu();sec(id).bg=c;commit()}},h('i'));if(c){tint(b,c);b.classList.remove('tint')}return b}))},{note:'Tile color'},{el:h('div',{class:'sw'},HUES.map((c,i)=>h('button',{class:s.hue===c?'on':'','aria-label':'Tile color '+(i+1),style:`--h:${c}`,onclick:()=>{shutMenu();sec(id).hue=c;commit()}},h('i'))))},
   ...s.cal?[{i:'cal',t:'Open a day…',f:()=>dayView(today(),id)}]:[{i:'pen',t:'Rename',f:()=>mode==='board'?(secEls.get(id)._name.focus(),secEls.get(id)._name.select()):askText('Rename section',sec(id).name,v=>{sec(id).name=v;commit()})},mode==='board'&&{i:'tidy',t:'Tidy tiles',f:()=>tidy(sec(id))},{i:'note',t:s.showNotes?'Hide section notes':'Add section notes',f:()=>{const s=sec(id);s.showNotes=!s.showNotes;if(s.showNotes){s.h=Math.max(s.h,200);const ts=live().filter(t=>t.section===id);if(ts.some(t=>t.y<secTop(s)))ts.forEach(t=>t.y+=80),s.h+=80}commit();if(s.showNotes&&mode==='board')secEls.get(id)._notes.focus()}}],{i:'out',t:'Move to another whiteboard…',f:()=>sendMenu(id,x,y)},'-',{i:'trash',t:s.cal?'Remove calendar':'Remove section',bad:1,f:()=>delSection(id)}])}
-const bakItems=()=>[{i:'down',t:'Save a backup file',f:backup},{i:'up',t:'Load a backup file',f:()=>$('#file').click()},{note:lastBackup()?'Last backup: '+day(lastBackup()):'No backup saved yet'}];
+const pickFile=()=>$('#file').click();
+const bakItems=()=>[{i:'down',t:'Save a backup file',f:backup},{i:'up',t:'Upload a backup file',f:pickFile},{note:lastBackup()?'Last backup: '+day(lastBackup()):'No backup saved yet'}];
 const drop=(b,items)=>{if(skipMenu){skipMenu=false;return}const r=b.getBoundingClientRect(),v=$('#bar').classList.contains('v')&&b.id!=='name';if(v)menu(ui.dock==='right'?r.left-300:r.right+8,r.top,items);else menu(b.id==='name'||b.id==='grip'?r.left:r.right-230,r.bottom+6,items);
   const m=menuEl.getBoundingClientRect();if(v&&ui.dock==='right')menuEl.style.left=r.left-m.width-8+'px';else if(!v&&r.bottom+6+m.height>innerHeight)menuEl.style.top=Math.max(8,r.top-m.height-6)+'px';menuOwner=b.id};
 $('#bakBtn').addEventListener('click',e=>drop(e.currentTarget,bakItems()));
 $('#menuBtn').addEventListener('click',e=>{const n=narrow.matches,l=mode==='list';drop(e.currentTarget,[
   {i:l?'board':'list',t:l?'Show as a board':'Show as a list',f:()=>{setView(l?'board':'list');if(l&&n)fitPhone()}},
-  n&&{i:'dump',t:'Dump mode',f:()=>dumpMode(true)},n&&{i:'sec',t:'Add a section',f:newSection},n&&{i:'cal',t:'Calendar',f:openCal},n&&{i:'join',t:'Connect two tiles',f:startConnect},n&&{i:'text',t:'Font and size…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([]))}},n&&{i:'stamp',t:'Stamp emojis…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,stampItems())}},n&&!l&&{i:'grid',t:grid?'Turn grid off':'Turn grid on',f:toggleGrid},
+  n&&{i:'dump',t:'Dump mode',f:()=>dumpMode(true)},n&&{i:'sec',t:'Add a section',f:newSection},n&&{i:'cal',t:'Calendar',f:openCal},n&&{i:'join',t:'Connect two tiles',f:startConnect},n&&{i:'text',t:shared()?'Your color, font and size…':'Font and size…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([]))}},n&&{i:'stamp',t:'Stamp emojis…',f:()=>{const b=$('#menuBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,stampItems())}},n&&!l&&{i:'grid',t:grid?'Turn grid off':'Turn grid on',f:toggleGrid},
   !l&&{i:'tidy',t:'Tidy unsorted tiles',f:()=>tidy()},shared()&&{i:'person',t:filter==='@me'?'Show everyone’s tasks':'Show only my tasks',f:onlyMine},n&&{i:'people',t:shared()?'People on this whiteboard…':'Share this whiteboard…',f:openShare},{i:'redo',t:'Redo',f:redo},{i:'trash',t:'Delete all…',bad:1,f:deleteAll},...(n?['-',...bakItems()]:[]),'-',{i:'help',t:'How it works',f:help},{i:'spark',t:'What’s new',f:news},user&&{i:'out',t:'Sign out…',f:askSignOut},user&&{note:'Signed in as '+user.email},{note:'Version '+VERSION}])});
 function news(){say('What’s new',NEWS.flatMap(([v,l])=>[h('h3',{style:'margin:14px 0 0'},'Version '+v),h('ul',{},l.map(x=>h('li',{},x)))]),'Got it')}
 
@@ -1056,11 +1114,11 @@ function addBoard(name,data){const id=uid(),cid=online()?net.newId():'';name=nam
 function newBoard(){const nm=h('input',{class:'fld','aria-label':'Name',placeholder:'Name, such as Work',maxlength:80,onkeydown:e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();ask.querySelector('.pri').click()}}}),box=h('div');let pickd='';
   const opt=(id,name,sub)=>{const i=h('input',{type:'radio',name:'tpl',value:id,onchange:()=>pickd=id});i.checked=id===pickd;return h('div',{class:'pick'},h('label',{},i,h('span',{},name,h('small',{},sub))),id&&h('button',{class:'icon',title:'Delete this template','aria-label':'Delete template '+name,onclick:e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.style.cssText='width:auto;padding:0 10px;color:var(--danger)';b.textContent='Delete?';return}const t=templates().find(t=>t.id===id);if(pickd===id)pickd='';b.disabled=true;Promise.resolve(t&&dropTemplate(t)).then(()=>setTimeout(draw,50),()=>toast('That template couldn’t be deleted. Check your connection.'))}},ic('trash')))};
   const draw=()=>{const t=templates();box.replaceChildren(h('h3',{style:'font-size:14px;margin:16px 0 6px'},'Start from'),opt('','Blank','An empty whiteboard'),...t.map(x=>opt(x.id,x.name,x.data?`${plural(x.data.sections.length,'section')}, ${plural(x.data.tiles.length,'tile')}`:'Your template')),t.length?'':h('p',{class:'hint'},'Save any whiteboard as a template to see it here.'))};draw();
-  say('New whiteboard',[nm,box],'Create',async()=>{const t=templates().find(x=>x.id===pickd);let d=EMPTY();if(t)try{d=reid(clean(t.data||await fetchBoard(t.cid)));const now=Date.now();d.tiles.forEach(k=>{k.created=now;k.subs.forEach(b=>b.created=now)})}catch(e){toast('That template couldn’t be read');return}
+  say('New whiteboard',[nm,box],'Create',async()=>{const t=templates().find(x=>x.id===pickd);let d=EMPTY();if(t)try{d=reid(clean(t.data||await fetchBoard(t.cid)));const now=Date.now();d.tiles.forEach(k=>{k.created=now;k.by=me()||null;k.subs.forEach(b=>b.created=now)})}catch(e){toast('That template couldn’t be read');return}
     const id=addBoard(nm.value.trim()||(t?t.name:'Whiteboard '+(boards().list.length+1)),d);switchBoard(id)});nm.focus()}
 // A template is a clean start: finished tiles are left out and every subtask is unchecked.
 function saveTemplate(){if(!S.sections.length&&!live().length&&!S.stamps.length)return toast('Add some sections or tiles first, then save it as a template');const nm=h('input',{class:'fld','aria-label':'Template name',value:board().name,maxlength:80});
-  const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,due:null,...(inCal(t)?offCal(t):{}),needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
+  const save=all=>{const keep=new Set(all?live().map(t=>t.id):[]),d=reid({v:1,font:S.font,size:S.size,stamps:S.stamps.filter(p=>p.on?keep.has(p.on)||!!sec(p.on):all),sections:S.sections,tiles:S.tiles.filter(t=>keep.has(t.id)).map(t=>({...t,done:null,due:null,end:null,...(inCal(t)?offCal(t):{}),needs:t.needs.filter(n=>keep.has(n)),from:keep.has(t.from)?t.from:null,subs:t.subs.map(b=>({...b,done:null}))}))}),name=nm.value.trim()||board().name;
     addTemplate(name,d).then(good=>toast(good?`Saved the template “${short(name,30)}”. Pick it when you make a new whiteboard.`:'This browser wouldn’t save the template'))};
   say('Save as a template',[nm,h('p',{style:'margin-top:12px'},'Finished tiles are left out, and subtasks start unchecked.')],live().length?'Save sections and tiles':'Save',()=>save(true),live().length&&S.sections.length?['Sections only',()=>save(false)]:null);nm.focus();nm.select()}
 async function addTemplate(name,d){if(!online())return setLocalTpl([...localTpl(),{id:uid(),name,created:Date.now(),data:d,...(user?{by:user.uid}:{})}]);put(net.newId(),TPL+name.slice(0,79),d);return true}
@@ -1078,7 +1136,7 @@ function deleteBoard(){const b=board();if(b.cloud&&!shared())return say(`Delete 
 const WEB='https://ohcn4p.github.io/brain-dump/', RULES='https://console.firebase.google.com/project/brain-dump-7e38b/firestore/rules', SKEY='braindump.signedin', TPL='\u2063';
 let net=null, netP=null, netErr=false, lists=null, noRules=false, want='', busy=new Set(), shareBox=null, shareMsg='', gateMsg='', gone=false, moving=false, letIn=false, letT=0, sendLater=false;
 // The open shared whiteboard. base holds every item as the database last had it, so our edits and other people's can be told apart.
-const C={cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:'',push:0,wait:0,tries:0};
+const C={cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),folk:new Map(),stop:null,err:'',push:0,wait:0,tries:0};
 const online=()=>!!(canShare&&net&&user&&!noRules), isTpl=b=>b.name[0]===TPL, gotOthers=(b,own)=>!own||b.members.length>0;
 const shared=()=>!!(C.cid&&C.meta&&user)&&gotOthers(C.meta,C.meta.owner===user.uid), me=()=>user?user.email:'';
 const KINDS={tile:'tiles',section:'sections',stamp:'stamps'};
@@ -1090,6 +1148,30 @@ const called=e=>e===me()?'You':e.split('@')[0];
 const sameJ=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 // One item as it came from the database. References are kept, because what they point to may be further down the list.
 function readItem(id,v){const k=KINDS[v.kind];if(!k)return null;try{const o=clean({tiles:[],sections:[],stamps:[],[k]:[{...JSON.parse(v.data),id}]},true)[k][0];return o?{kind:v.kind,obj:o,str:flat(o)}:null}catch(e){return null}}
+
+/* ---------- everyone's own color, font and size ---------- */
+// Each person has one small record on every shared board, which only counts when they saved it themselves. It's stored as a stamp without
+// an emoji, so the access rules stay as they are and older versions skip it. The newest copy wins, so a choice follows them between devices.
+const INKS={blue:[215,75,45],orange:[22,85,40],green:[145,70,28],purple:[268,60,50],pink:[328,70,45],teal:[185,80,27],red:[2,70,46],lime:[80,75,27]}, GONE=[215,8,45], MKEY='braindump.me', NOSTYLE={color:null,font:null,size:null,at:0};
+const pid=e=>{let a=5381,b=52711;for(const c of e){a=Math.imul(a,33)^c.charCodeAt(0);b=Math.imul(b,31)+c.charCodeAt(0)|0}return'me-'+(a>>>0).toString(36)+(b>>>0).toString(36)};
+const tidyStyle=o=>({color:Object.hasOwn(INKS,o.color)?o.color:null,font:fontKey(o.font),size:sizeOf(o.size),at:Number.isFinite(o.at)?o.at:0});
+const styleOf=e=>e&&C.folk.get(e)||NOSTYLE;
+function myStyle(){const o=readJ(MKEY);return o&&user&&o.uid===user.uid?tidyStyle(o):null}
+// Everyone gets a color right away. The order is the same for everyone, so they all see the same ones.
+function inkOf(e){if(!C.meta)return GONE;const all=[...new Set([C.meta.ownerEmail,...C.meta.members])],own=styleOf(e).color;if(own)return INKS[own];if(!all.includes(e))return GONE;
+  const free=Object.keys(INKS).filter(k=>!all.some(x=>styleOf(x).color===k));return INKS[free[all.filter(x=>!styleOf(x).color).indexOf(e)%free.length]]||GONE}
+function ink(el,e){const c=inkOf(e);el.style.setProperty('--p',c[0]);el.style.setProperty('--ps',c[1]+'%');el.style.setProperty('--pl',c[2]+'%');return el}
+const initial=e=>{const n=people().some(x=>x!==e&&x[0]===e[0])?2:1;return e[0].toUpperCase()+e.slice(1,n)};
+const mark1=t=>{const e=maker(t);return e?[e,inkOf(e),initial(e)]:0};
+const badge=e=>e?[ink(h('i',{class:'by',title:'Made by '+(e===me()?'you':e)},h('span',{class:'sr'},'Made by '),initial(e)),e)]:[];
+// Takes the records out of what came from the database, before the rest is read as tiles, sections and stamps.
+function takeFolk(map,all){let hit=false;if(all&&C.folk.size){C.folk.clear();hit=true}for(const[id,v]of[...map]){if(!id.startsWith('me-'))continue;map.delete(id);hit=true;
+    if(!v)C.folk.forEach((_,e)=>{if(pid(e)===id)C.folk.delete(e)});else if(pid(v.by)===id)try{C.folk.set(v.by,tidyStyle(JSON.parse(v.data)))}catch(e){}}return hit}
+function syncMe(){if(!C.ready||!shared()||busy.has(C.cid))return;const here=myStyle(),there=C.folk.get(me());if(there&&(!here||there.at>here.at))store.set(MKEY,JSON.stringify({...there,uid:user.uid}));
+  else if(here&&(!there||there.at<here.at)){C.folk.set(me(),here);net.write(C.cid,[[pid(me()),'stamp',JSON.stringify({person:1,...here})]],[]).catch(()=>{});commit();drawShare()}}
+function setMine(k,v){store.set(MKEY,JSON.stringify({...(myStyle()||styleOf(me())),[k]:v,at:Math.max(Date.now(),styleOf(me()).at+1),uid:user.uid}));syncMe()}
+function myItems(){const row=h('div',{class:'sw pcs'}),draw=()=>row.replaceChildren(...Object.entries(INKS).map(([k,c])=>{const on=inkOf(me())===c,who=people().find(e=>e!==me()&&inkOf(e)===c),n=k[0].toUpperCase()+k.slice(1);return h('button',{class:'pc'+(on?' on':''),style:`--p:${c[0]};--ps:${c[1]}%;--pl:${c[2]}%`,title:who?`${n}, used by ${called(who)}`:n,'aria-label':'Your color: '+n+(who?`, used by ${called(who)}`:''),'aria-pressed':String(on),disabled:!!who,onclick:()=>{setMine('color',k);draw()}},h('i',{},who?initial(who):on?initial(me()):''))}));draw();
+  return[{note:'Your style goes on the tiles you create, on every shared whiteboard. Everyone sees it.'},{el:row},{el:textBox(k=>styleOf(me())[k]||S[k],setMine)},'-',{i:'board',t:'Text on the whole whiteboard…',f:()=>{const b=$(narrow.matches?'#menuBtn':'#textBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,textItems([],true))}}]}
 
 function loadNet(){return netP||=import('./share.js?v='+VERSION).then(m=>{m.start({onUser,onLists,onListError});return m.ready().then(()=>{net=m})}).then(()=>{drawGate();drawShare();listen();findWanted()}).catch(e=>{console.error(e);netErr=true;drawGate();drawShare()})}
 function onUser(u){if(gone)return;if(user&&(!u||u.uid!==user.uid)){gone=true;location.reload();return}
@@ -1115,7 +1197,7 @@ function removeHere(b){C.ready=false;busy.add(b.cloud);closeCloud();forget(b);en
 const fail1=()=>toast('That couldn’t be saved online. Check your connection.',null,null,9000);
 const put=(cid,name,d)=>{net.put(cid,{name,font:d.font,size:d.size,members:[]},sets(d)).catch(fail1)};
 // Deletes a private board from the account. Its item list comes from d, or from the database.
-function scrap(cid,d){busy.add(cid);(d?net.scrap(cid,[...pieces(d).keys()]):net.destroy(cid)).catch(fail1)}
+function scrap(cid,d){busy.add(cid);(d?net.scrap(cid,[...pieces(d).keys(),pid(me())]):net.destroy(cid)).catch(fail1)}
 function assemble(map,meta){const d=EMPTY(),base=new Map();map.forEach((v,id)=>{const o=readItem(id,v);if(o){base.set(id,o);d[KINDS[o.kind]].push(JSON.parse(o.str))}});d.font=meta.font??null;d.size=meta.size??null;return{d,base}}
 async function fetchBoard(cid){const{meta,items}=await net.fetchBoard(cid);return clean(assemble(items,meta).d)}
 async function freshCopy(b){try{store.set(bkey(b.id),JSON.stringify(await fetchBoard(b.cloud)))}catch(e){if(!store.get(bkey(b.id)))throw e}}
@@ -1143,20 +1225,20 @@ function dropWant(){want='';if(location.hash)history.replaceState(null,'',locati
 function readHash(){const m=canShare&&location.hash.match(/^#board=([\w-]{8,40})$/);if(!m)return;want=m[1];drawGate();loadNet().then(findWanted)}
 
 function openCloud(){C.cid=canShare&&user&&board().cloud||'';drawGate();listen()}
-function closeCloud(){if(!C.cid)return;flush();if(C.stop)C.stop();clearTimeout(C.wait);clearTimeout(C.push);Object.assign(C,{push:0,tries:0,cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),stop:null,err:''})}
+function closeCloud(){if(!C.cid)return;flush();if(C.stop)C.stop();clearTimeout(C.wait);clearTimeout(C.push);Object.assign(C,{push:0,tries:0,cid:'',ready:false,base:new Map(),items:null,meta:null,mbase:{},queue:new Map(),folk:new Map(),stop:null,err:''})}
 function listen(){if(!net||!user||!C.cid||C.stop)return;C.err='';if(!C.ready)C.items=C.meta=null;const cid=C.cid;C.stop=net.openBoard(C.cid,{blank:()=>!S.tiles.length&&!S.sections.length&&!S.stamps.length,onMeta,onItems,onError:code=>{C.stop=null;
   // A board made a moment ago, or offline, may be asked for before it reaches the database. Keep going and ask again.
   if(/permission-denied|not-found/.test(code)&&!noRules&&C.tries<6&&lists?.boards.has(cid)){setTimeout(()=>net.settled(8000).then(()=>{if(C.cid===cid)listen()}),250*2**C.tries++);return}
   C.ready=false;C.err=code;drawGate()}})}
 function onMeta(m){C.meta=m;const b=board();if(b.name!==m.name)editBoards(x=>x.list.find(q=>q.id===boardId).name=m.name);drawName();drawShare();
   if(!C.ready){begin1();return}
-  const was=C.mbase,now={font:m.font??null,size:m.size??null};C.mbase=now;if(!sameJ(was,now))rebase(d=>{for(const k of['font','size'])if(sameJ(d[k],was[k]))d[k]=now[k]});showRemote()}
-function onItems(map,all){if(all){C.tries=0;if(C.ready){C.base.forEach((b,id)=>{if(!map.has(id))C.queue.set(id,null)});map.forEach((v,k)=>C.queue.set(k,v))}else C.items=map}else map.forEach((v,k)=>C.queue.set(k,v));C.ready?takeIn():begin1()}
+  const was=C.mbase,now={font:m.font??null,size:m.size??null};C.mbase=now;if(!sameJ(was,now))rebase(d=>{for(const k of['font','size'])if(sameJ(d[k],was[k]))d[k]=now[k]});showRemote();syncMe()}
+function onItems(map,all){const folk=takeFolk(map,all);if(all){C.tries=0;if(C.ready){C.base.forEach((b,id)=>{if(!map.has(id))C.queue.set(id,null)});map.forEach((v,k)=>C.queue.set(k,v))}else C.items=map}else map.forEach((v,k)=>C.queue.set(k,v));if(!C.ready)return begin1();if(folk){render();mark(true);drawShare()}takeIn();if(folk)syncMe()}
 // The first full answer replaces the cached copy. Edits that didn't get out before the page closed are put back, unless someone changed the same thing since.
 function begin1(){if(!C.items||!C.meta||C.ready)return;const was=new Map(S.tiles.map((t,i)=>[t.id,i])),{d,base}=assemble(C.items,C.meta);C.base=base;
   d.tiles.sort((a,b)=>(was.get(a.id)??1e9)-(was.get(b.id)??1e9));C.mbase={font:d.font,size:d.size};const left=readJ(bkey(boardId)+'.unsent');store.del(bkey(boardId)+'.unsent');
   if(Array.isArray(left))left.forEach(([id,kind,str,old])=>{const l=d[KINDS[kind]],at=l?l.findIndex(o=>o.id===id):-1;if(!l||(C.base.get(id)?.str||null)!==old)return;if(at>=0)l.splice(at,1);if(str)try{l.push(JSON.parse(str))}catch(e){}});
-  const blankView=!store.get(vkey(boardId));S=clean(d);last=JSON.stringify(S);undoS=[];redoS=[];C.items=null;C.ready=true;C.err='';drawGate();render();mark(true);if(blankView)mode==='board'&&narrow.matches?fitPhone():fit();write();takeIn();drawShare();drawName();if(sendLater){sendLater=false;if(dockIn.value.trim())dock.requestSubmit()}}
+  const blankView=!store.get(vkey(boardId));S=clean(d);last=JSON.stringify(S);undoS=[];redoS=[];C.items=null;C.ready=true;C.err='';drawGate();render();mark(true);if(blankView)mode==='board'&&narrow.matches?fitPhone():fit();write();takeIn();drawShare();drawName();if(sendLater){sendLater=false;if(dockIn.value.trim())dock.requestSubmit()}syncMe()}
 
 // Our edits, sent a moment after they're saved here.
 function pushSoon(){if(C.ready&&!C.push)C.push=setTimeout(flush,350)}
@@ -1173,7 +1255,7 @@ function noteUnsent(){if(!C.ready)return;const{up,gone}=unsent(),old=id=>C.base.
 function rebase(f){const redo1=j=>{const d=JSON.parse(j);f(d);return JSON.stringify(clean(d))},step=e=>e.j?{...e,j:redo1(e.j)}:redo1(e);f(S);S=clean(S);last=redo1(last);undoS=undoS.map(step);redoS=redoS.map(step)}
 // Takes each field from the other person, unless it was also changed here.
 function fold(d,{id,was,now}){const l=d[KINDS[(now||was).kind]],i=l.findIndex(o=>o.id===id);if(!now){if(i>=0)l.splice(i,1);return}
-  if(i<0){if(!was)l.push(JSON.parse(now.str));return}for(const k in now.obj)if(!was||sameJ(l[i][k],was.obj[k]))l[i][k]=JSON.parse(JSON.stringify(now.obj[k]??null))}
+  if(i<0){if(!was)l.push(JSON.parse(now.str));return}for(const k in now.obj)if(k==='by'&&l[i].by)continue;else if(!was||sameJ(l[i][k],was.obj[k]))l[i][k]=JSON.parse(JSON.stringify(now.obj[k]??null))}
 function takeIn(){clearTimeout(C.wait);if(!C.ready||!C.queue.size)return;if(g&&g.moved||pinch){C.wait=setTimeout(takeIn,150);return}
   const q=[...C.queue],mv=[];C.queue.clear();
   for(const[id,v]of q){const was=C.base.get(id)||null,now=v&&readItem(id,v);if(v&&!now||(now?was&&was.str===now.str:!was))continue;now?C.base.set(id,now):C.base.delete(id);mv.push({id,was,now,by:v?v.by:''})}
@@ -1211,7 +1293,7 @@ function doSign(say1){if(!net)return;say1('');net.signIn().then(()=>say1(''),e=>
 async function askSignOut(){if(ask.open)ask.close();leave();flush();const done=hold('Checking that everything is saved…'),safe=!boards().list.some(b=>!b.cloud)&&!localTpl().length&&await net.settled(5000);done();
   say(safe?'Sign out?':'Sign out before everything is saved?',[h('p',{},safe?'Your whiteboards are saved to your account. They leave this browser until you sign in again.':'Some changes haven’t reached your account yet. Signing out now would lose them. Check your connection and wait a moment, or save a backup file first.')],safe?'Sign out':'Sign out anyway',signOutHere,safe?null:['Save a backup',backup])}
 async function signOutHere(){hold('Signing out…');gone=true;if(C.stop)C.stop();C.ready=false;await net.leaveAccount().catch(e=>console.error(e));
-  boards().list.forEach(b=>[bkey(b.id),vkey(b.id),bkey(b.id)+'.unsent',bkey(b.id)+'.unreadable'].forEach(store.del));store.set(IKEY,JSON.stringify({cur:null,list:listed().list.filter(b=>!yours(b))}));setLocalTpl([]);[SKEY,BKEY,NKEY].forEach(store.del);location.replace(location.pathname)}
+  boards().list.forEach(b=>[bkey(b.id),vkey(b.id),bkey(b.id)+'.unsent',bkey(b.id)+'.unreadable'].forEach(store.del));store.set(IKEY,JSON.stringify({cur:null,list:listed().list.filter(b=>!yours(b))}));setLocalTpl([]);[SKEY,BKEY,NKEY,MKEY].forEach(store.del);location.replace(location.pathname)}
 
 /* ---------- the share window ---------- */
 function openShare(){if(!canShare)return say('Sharing works on the web version',[h('p',{},'This copy is a file on your device, so other people can’t reach it. Open the web version to share a whiteboard:'),h('p',{},h('a',{href:WEB,target:'_blank',rel:'noopener'},WEB.slice(8))),h('p',{},'To bring your whiteboards along, save a backup here and load it there.')],'Got it');
@@ -1229,7 +1311,7 @@ function drawShare(){if(!shareBox||!ask.open||!shareBox.isConnected)return;const
   else if(!C.meta)out.push(p('Connecting…'));
   else if(!shared())out.push(p('Type the email of the person to share this with. It has to be the one they use with Google. You can add more people after.'),mail('Share',async v=>{await net.invite(C.cid,v);return`Shared with ${v}. Now send them the link.`}),p('You’ll both see changes as they happen. Your other whiteboards stay private.'));
   else{const own=C.meta.owner===user.uid,link=location.origin+location.pathname+'#board='+C.cid;
-    out.push(h('ul',{class:'folk'},people().map(e=>h('li',{},h('span',{},e,h('small',{},[e===me()&&'You',e===C.meta.ownerEmail&&'Owner'].filter(Boolean).join(', '))),own&&e!==me()&&h('button',{class:'btn bad','aria-label':'Remove '+e,onclick:ev=>{const x=ev.currentTarget;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove them?';return}run(async()=>{await net.uninvite(C.cid,e);return`${e} can’t open this whiteboard anymore.`})}},'Remove')))));
+    out.push(h('ul',{class:'folk'},people().map(e=>h('li',{},...badge(e).map(b=>(b.title='',b.firstChild.remove(),b)),h('span',{},e,h('small',{},[e===me()&&'You',e===C.meta.ownerEmail&&'Owner'].filter(Boolean).join(', '))),e===me()&&h('button',{class:'btn',onclick:()=>{ask.close();const b=$(narrow.matches?'#menuBtn':'#textBtn').getBoundingClientRect();menu(b.right-290,b.bottom+6,myItems())}},'Your color and font…'),own&&e!==me()&&h('button',{class:'btn bad','aria-label':'Remove '+e,onclick:ev=>{const x=ev.currentTarget;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Remove them?';return}run(async()=>{await net.uninvite(C.cid,e);net.write(C.cid,[],[pid(e)]).catch(()=>{});return`${e} can’t open this whiteboard anymore.`})}},'Remove')))));
     if(own)out.push(mail('Invite',async v=>{await net.invite(C.cid,v);return`${v} is invited. Now send them the link.`}));
     const li=h('input',{class:'fld',readonly:true,'aria-label':'Link',value:link,onfocus:e=>e.target.select()});
     out.push(h('h3',{},'Link to send'),h('div',{class:'invite'},li,h('button',{class:'btn',onclick:async()=>{try{await navigator.clipboard.writeText(link);note('Link copied.')}catch(e){li.focus();li.select();note('Press Copy to copy the selected link.')}}},'Copy link')),h('p',{class:'hint'},'The app doesn’t send emails, so send the link yourself. It only opens for the people listed here.'));
@@ -1237,11 +1319,11 @@ function drawShare(){if(!shareBox||!ask.open||!shareBox.isConnected)return;const
   const st=h('p',{class:'msg',role:'status'},shareMsg);out.splice(noRules||!user?out.length:Math.min(out.length,2),0,shareMsg&&st);
   shareBox.replaceChildren(...out.filter(Boolean));if(had&&$('#mail'))$('#mail').focus()}
 const hold=t=>{ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},t)));ask._busy=true;if(!ask.open)ask.showModal();return()=>{ask._busy=false;ask.close()}};
-function askStop(){ask.close();say('Stop sharing this whiteboard?',[h('p',{},'Everyone else loses access right away. It stays in your account, private to you.')],'Stop sharing',async()=>{const done=hold('Stopping…'),cid=C.cid;try{await net.onlyMe(cid);done();toast(`“${short(board().name,30)}” is private again`)}catch(e){done();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}})}
+function askStop(){ask.close();say('Stop sharing this whiteboard?',[h('p',{},'Everyone else loses access right away. It stays in your account, private to you.')],'Stop sharing',async()=>{const done=hold('Stopping…'),cid=C.cid,ids=people().map(pid);try{await net.onlyMe(cid);net.write(cid,[],ids).catch(()=>{});done();toast(`“${short(board().name,30)}” is private again`)}catch(e){done();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}})}
 async function takeDown(){leave();const b=board(),done=hold('Deleting…');flush();busy.add(b.cloud);C.ready=false;
   try{await net.destroy(b.cloud);removeHere(b);done();toast(`Deleted “${short(b.name,30)}” for everyone`)}
   catch(e){console.error(e);busy.delete(b.cloud);done();closeCloud();openCloud();toast('That didn’t go through. '+(why(e)||'The database refused.'),null,null,9000)}}
-function askLeave(){if(ask.open)ask.close();const b=board();say(`Leave “${short(b.name,40)}”?`,[h('p',{},'It goes away for you and stays for everyone else. The owner can invite you again.')],'Leave',async()=>{leave();const done=hold('Leaving…');busy.add(b.cloud);try{await net.leaveBoard(b.cloud);removeHere(b);done();toast(`You left “${short(b.name,30)}”`)}catch(e){done();toast('That didn’t go through. '+why(e))}busy.delete(b.cloud)})}
+function askLeave(){if(ask.open)ask.close();const b=board();say(`Leave “${short(b.name,40)}”?`,[h('p',{},'It goes away for you and stays for everyone else. The owner can invite you again.')],'Leave',async()=>{leave();const done=hold('Leaving…');busy.add(b.cloud);try{net.write(b.cloud,[],[pid(me())]).catch(()=>{});await net.leaveBoard(b.cloud);removeHere(b);done();toast(`You left “${short(b.name,30)}”`)}catch(e){done();toast('That didn’t go through. '+why(e))}busy.delete(b.cloud)})}
 
 /* ---------- who does what ---------- */
 function give(ids,who){ids.forEach(i=>{const t=T(i);if(t)t.who=who});commit();if(dlg.open)drawFocus()}
@@ -1278,7 +1360,7 @@ $('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
   say('Load this backup?',[h('p',{},`It holds ${what}. Add it next to what you have, or replace ${have.length>1?`all ${have.length} of your whiteboards`:'your whiteboard'} (${plural(old,'tile')}).${boards().list.some(b=>b.cloud)?' Shared whiteboards stay as they are.':''}`)],one?'Add as a new whiteboard':'Add as new whiteboards',add,['Replace mine',swap])});
 function say(title,body,yes,fn,alt){ask.replaceChildren(h('div',{class:'card say',tabindex:-1},h('h2',{},title),...body,h('div',{class:'acts'},fn&&h('button',{class:'btn',onclick:()=>ask.close()},'Cancel'),alt&&h('button',{class:'btn',onclick:()=>{ask.close();alt[1]()}},alt[0]),h('button',{class:'btn pri',onclick:()=>{ask.close();fn&&fn()}},yes))));ask.showModal();ask.firstChild.focus()}
 function help(){const t=coarse.matches;say('How it works',[h('ul',{},(t?['Type in the bar at the bottom. Each thought becomes a tile.','Tap a tile to open it and break it into subtasks.','Press and hold a tile for quick actions, such as moving it to a section.','Add a calendar from the menu at the top right. Give a tile a date by opening it.','Switch to the board from the menu at the top right to drag tiles around.']:
-  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','Calendar adds a month to the board. Drop a tile on a day to give it that date, and double-click a day to see or add to it. A tile from a section stays there too.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
+  ['Just start typing. Enter adds the thought to the unsorted pile.','Double-click an empty spot to write a thought right there.','Double-click a tile to open it and break it into subtasks. Right-click for quick actions.','Drag a tile’s bottom right corner to stretch it. Its subtasks show up as you make it taller. Double-click the corner to reset it.','Calendar adds a month to the board. Drop a tile on a day to give it that date, and double-click a day to see or add to it. A tile from a section stays there too. Open a tile to give it a last day as well.','With the grid on, tiles snap into line. Turn it off to place them freely.','When one task has to come first, press Connect and click the two tiles in order. You can also drag the dot on a tile’s edge.','Drag the dots at the start of the toolbar to move it. Bring it near a side to snap it there.','Drag the empty board to move it. Pinch, or hold Ctrl or ⌘ and scroll, to zoom.','Hold Shift and drag to select several tiles.','Text changes the font and size of the selected tiles, or of everything when nothing is selected. On a shared whiteboard it sets your own color, font and size, for the tiles you create.','Right-click a tile and choose Color to give it its own color.','Stamp puts emojis anywhere. Press Esc to stop, then click a stamp to resize or delete it.']).concat(['Paste a list and every line becomes its own tile.','Share puts one whiteboard online for the people you invite. '+(canShare?'Your other whiteboards are private to your account and follow you to any device you sign in on.':'This copy keeps everything in this browser only, so save a backup file to move it or keep it safe.')]).map(x=>h('li',{},x)))],'Got it')}
 
 /* ---------- focus view ---------- */
 let openId=null;
@@ -1305,14 +1387,17 @@ function drawFocus(){const id=openId,t=T(id);if(!t)return;const old=dlg.querySel
   const needs=t.needs.map(T).filter(Boolean),holds=S.tiles.filter(x=>x.needs.includes(id)&&!x.done),from=t.from&&T(t.from);
   const card=h('div',{class:'card',tabindex:-1},
     h('div',{class:'top'},title,h('button',{class:'icon','aria-label':'Close',title:'Close',onclick:()=>dlg.close()},ic('x'))),
-    h('div',{class:'when'},[`Created ${day(t.created)} at ${clock(t.created)}`,t.est&&'About '+dur(t.est),t.done&&`Done ${day(t.done)} at ${clock(t.done)}`].filter(Boolean).join(' · ')),
+    h('div',{class:'when'},[`Created ${day(t.created)} at ${clock(t.created)}${maker(t)?' by '+(t.by===me()?'you':called(t.by)):''}`,t.est&&'About '+dur(t.est),t.done&&`Done ${day(t.done)} at ${clock(t.done)}`].filter(Boolean).join(' · ')),
     h('div',{class:'body'},
       from&&h('p',{class:'hint'},'Pulled out of ',h('button',{style:'text-decoration:underline',onclick:()=>openTile(from.id)},from.text)),
       h('h3',{},t.subs.length?`Subtasks (${t.subs.filter(s=>s.done).length} of ${t.subs.length} done)`:'Break it into subtasks'),subs,add,
       h('h3',{},'Connect a tile that has to happen first'),needs.length?links(needs,true):null,h('div',{style:needs.length?'margin-top:6px':''},need,sug),
       holds.length?h('div',{},h('h3',{},'Comes after this'),links(holds)):null,
       shared()&&C.meta?h('div',{},h('h3',{},'Who’s doing this?'),h('div',{class:'chips'},[...new Set([...people(),t.who])].filter(Boolean).map(e=>h('button',{class:'chip'+(t.who===e?' on':''),'aria-pressed':String(t.who===e),title:e,onclick:()=>give([id],T(id).who===e?null:e)},h('span',{},called(e)))))):null,
-      h('h3',{},'When?'),h('div',{class:'chips'},[['Today',today()],['Tomorrow',plusDays(today(),1)]].map(([n,d])=>h('button',{class:'chip'+(t.due===d?' on':''),'aria-pressed':String(t.due===d),onclick:()=>setDue([id],T(id).due===d?null:d)},n)),h('input',{class:'fld',type:'date',id:'due','aria-label':'Pick a date',value:t.due||'',onchange:e=>{const v=e.target.value;if(!v||isDay(v))setDue([id],v||null)}}),t.due&&h('button',{class:'chip',onclick:()=>setDue([id],null)},'No date')),t.due&&!t.done&&t.due<today()?h('p',{class:'hint'},`${whenText(t.due)}. It’s on today’s list until you finish it or pick another day.`):null,
+      h('h3',{},'When?'),h('div',{class:'chips'},[['Today',today()],['Tomorrow',plusDays(today(),1)]].map(([n,d])=>h('button',{class:'chip'+(t.due===d?' on':''),'aria-pressed':String(t.due===d),onclick:()=>setDue([id],T(id).due===d?null:d)},n)),h('input',{class:'fld',type:'date',id:'due','aria-label':'First day',value:t.due||'',onchange:e=>{const v=e.target.value;if(!v||isDay(v))setDue([id],v||null)}}),t.due&&h('button',{class:'chip',onclick:()=>setDue([id],null)},'No date')),
+      t.due&&h('div',{class:'chips',style:'margin-top:8px'},h('label',{for:'end'},'Last day (optional)'),h('input',{class:'fld',type:'date',id:'end',min:t.due,value:t.end||'',onchange:e=>{const v=e.target.value,k=T(id);if(v&&!isDay(v))return;if(v&&v<k.due){toast(EARLY);e.target.value=k.end||'';return}setDue([id],k.due,v||null)}}),t.end&&h('button',{class:'chip',onclick:()=>setDue([id],T(id).due,null)},'Just one day')),
+      isLate(t)?h('p',{class:'hint'},`${whenText(lastDay(t))}. It’s on today’s list until you finish it or pick another day.`):null,
+      h('h3',{},'Color'),tileSw([id]),t.bg&&h('div',{class:'chips',style:'margin-top:6px'},h('button',{class:'chip',onclick:()=>paint([id],null)},'Reset color')),
       h('label',{class:'lab',for:'nt'},'Notes'),h('textarea',{class:'fld',id:'nt',value:t.notes,placeholder:'Anything worth remembering',oninput:e=>{T(id).notes=e.target.value;soon()},onchange:commit}),
       h('div',{class:'two'},
         h('div',{},h('h3',{},'How long might it take? (optional)'),h('div',{class:'chips'},pre.map(m=>h('button',{class:'chip'+(t.est===m?' on':''),'aria-pressed':String(t.est===m),onclick:()=>set('est',T(id).est===m?null:m)},dur(m))),est)),
@@ -1331,7 +1416,7 @@ ask.addEventListener('cancel',e=>{if(ask._busy)e.preventDefault()});
 /* ---------- chrome ---------- */
 // The toolbar floats, or snaps to a side when it's dragged near one. Phones keep it fixed at the top.
 const bar=$('#bar'), EDGE=54;
-function layoutBar(){const st=bar.style,root=document.documentElement.style;st.left=st.top=st.right=st.bottom='';bar.classList.remove('v','r','snug','tight','min');root.setProperty('--tbb','0px');root.setProperty('--tbr','0px');if(narrow.matches)return;
+function layoutBar(){const st=bar.style,root=document.documentElement.style;st.left=st.top=st.right=st.bottom='';bar.classList.remove('v','r','snug','tight','min');root.setProperty('--tbb','0px');root.setProperty('--tbr','0px');if(narrow.matches||!bar.offsetWidth)return; // hidden, so there is nothing to measure
   const d=ui.dock,vert=d==='left'||d==='right',H=innerHeight;bar.classList.toggle('v',vert);bar.classList.toggle('r',d==='right');bar.classList.toggle('min',ui.min);
   $('#minBtn').replaceChildren(ic(ui.min?'plus':'minus'));$('#minBtn').title=ui.min?'Show the toolbar':'Shrink the toolbar';$('#minBtn').setAttribute('aria-label',$('#minBtn').title);
   const nameW=$('#name').offsetWidth+24,room=innerWidth-12-(d==='top'?nameW:12);if(!vert&&bar.offsetWidth>room)bar.classList.add('snug');if(!vert&&bar.offsetWidth>room)bar.classList.add('tight');
@@ -1353,7 +1438,7 @@ function setView(m){endDraft(true);mode=m;const l=m==='list';document.body.class
   applyView();render()}
 function drawGrid(){vp.classList.toggle('grid',grid);$('#gridBtn').replaceChildren(ic('grid'),h('span',{class:'t'},'Grid: '+(grid?'on':'off')));$('#gridBtn').setAttribute('aria-pressed',grid);$('#gridBtn').setAttribute('aria-label','Grid');layoutBar()}
 function toggleGrid(){grid=!grid;drawGrid();applyView()}
-$('#calBtn').append(ic('cal'),h('span',{class:'t'},'Calendar'));$('#calBtn').addEventListener('click',openCal);$('#secBtn').append(ic('sec'),h('span',{class:'t'},'Section'));$('#findBtn').append(ic('find'));$('#find').prepend(ic('find'));$('#doneBtn').append(ic('check'),h('span',{class:'t'},'Show done'),h('span',{class:'n'}));$('#undoBtn').append(ic('back'));$('#linkBtn').append(ic('join'),h('span',{class:'t'},'Connect'));$('#linkBtn').addEventListener('click',()=>{if(tool&&tool.connect){setMode(null);render()}else startConnect()});$('#dumpBtn').append(ic('dump'),h('span',{class:'t'},'Dump mode'));$('#bakBtn').append(ic('down'),h('span',{class:'t'},'Backup'));$('#menuBtn').append(ic('more'));$('#dock button').append(ic('plus'));
+$('#calBtn').append(ic('cal'),h('span',{class:'t'},'Calendar'));$('#calBtn').addEventListener('click',openCal);$('#secBtn').append(ic('sec'),h('span',{class:'t'},'Section'));$('#findBtn').append(ic('find'));$('#find').prepend(ic('find'));$('#doneBtn').append(ic('check'),h('span',{class:'t'},'Show done'),h('span',{class:'n'}));$('#undoBtn').append(ic('back'));$('#linkBtn').append(ic('join'),h('span',{class:'t'},'Connect'));$('#linkBtn').addEventListener('click',()=>{if(tool&&tool.connect){setMode(null);render()}else startConnect()});$('#dumpBtn').append(ic('dump'),h('span',{class:'t'},'Dump mode'));$('#upBtn').append(ic('up'),h('span',{class:'t'},'Upload'));$('#helloUp').append(ic('up'),'Upload a backup file');[$('#upBtn'),$('#helloUp')].forEach(b=>b.addEventListener('click',pickFile));['pointerdown','mousedown','dblclick'].forEach(n=>$('#helloUp').addEventListener(n,e=>e.stopPropagation()));$('#bakBtn').append(ic('down'),h('span',{class:'t'},'Backup'));$('#menuBtn').append(ic('more'));$('#dock button').append(ic('plus'));
 $('#zoom').append(h('button',{class:'z','aria-label':'Zoom out',onclick:()=>zoomAt(innerWidth/2,innerHeight/2,V.z/1.2)},ic('minus')),h('button',{class:'z',id:'pct',title:'Back to 100%',onclick:()=>zoomAt(innerWidth/2,innerHeight/2,1)}),h('button',{class:'z','aria-label':'Zoom in',onclick:()=>zoomAt(innerWidth/2,innerHeight/2,V.z*1.2)},ic('plus')),h('button',{'aria-label':'Show everything',title:'Show everything',onclick:fit},ic('fit')));
 $('#secBtn').addEventListener('click',e=>{e.currentTarget.blur();if(tool==='draw')setMode(null);else newSection()});
 $('#gridBtn').addEventListener('click',toggleGrid);$('#undoBtn').addEventListener('click',undo);$('#dumpBtn').addEventListener('click',()=>dumpMode(true));$('#dumpEnd').addEventListener('click',()=>dumpMode(false));
